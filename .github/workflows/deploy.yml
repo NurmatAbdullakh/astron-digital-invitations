@@ -68,9 +68,9 @@ jobs:
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
-          printf '%s\\n' "$DEPLOY_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy exact main revision
@@ -80,14 +80,14 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes -o IdentitiesOnly=yes \\
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
           set -Eeuo pipefail
           APP_DIR=/opt/astron/digital-invitations
           if [[ ! -d "$APP_DIR/.git" ]]; then
             mkdir -p "$(dirname "$APP_DIR")"
-            git clone --branch main --depth 1 \\
-              https://github.com/NurmatAbdullakh/astron-digital-invitations.git \\
+            git clone --branch main --depth 1 \
+              https://github.com/NurmatAbdullakh/astron-digital-invitations.git \
               "$APP_DIR"
           fi
 
