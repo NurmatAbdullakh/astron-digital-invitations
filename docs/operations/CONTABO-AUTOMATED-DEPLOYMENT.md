@@ -52,7 +52,7 @@ Never paste private keys into issues, commits, workflow files, or chat. Do not d
 
 ## Deployment behavior
 
-On a push to `main` (or a manual workflow dispatch), GitHub Actions:
+On a push to `main` (or a manual workflow dispatch from `main`), GitHub Actions:
 1. Connects using the pinned host key and dedicated SSH identity.
 2. Clones the public repository if the project checkout is absent.
 3. Fetches and checks out the exact latest `origin/main`.
