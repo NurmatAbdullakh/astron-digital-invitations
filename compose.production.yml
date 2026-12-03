@@ -60,14 +60,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+      target: migration
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${ASTRON_DB_USER:-astron_app}:${ASTRON_DB_PASSWORD:?Set ASTRON_DB_PASSWORD in .env}@postgres:5432/${ASTRON_DB_NAME:-astron_invitations}
       DATABASE_SSL: disable
       DATABASE_POOL_MAX: "2"
-    command: ["npm", "run", "db:migrate"]
     depends_on:
       postgres:
         condition: service_healthy
