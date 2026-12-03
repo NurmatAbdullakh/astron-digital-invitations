@@ -18,7 +18,9 @@ function parsePoolMax(value: string | undefined): number {
   return parsed;
 }
 
-export function getDatabaseConfig(env: DatabaseEnvironment = process.env): PoolConfig {
+export function getDatabaseConfig(
+  env: DatabaseEnvironment | NodeJS.ProcessEnv = process.env,
+): PoolConfig {
   const connectionString = env.DATABASE_URL?.trim();
   if (!connectionString) {
     throw new Error("DATABASE_URL is required for database operations.");
