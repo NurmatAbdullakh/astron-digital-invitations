@@ -3,6 +3,12 @@ import type { PoolConfig } from "pg";
 const DEFAULT_POOL_MAX = 10;
 const MAX_POOL_MAX = 50;
 
+interface DatabaseEnvironment {
+  DATABASE_URL?: string;
+  DATABASE_SSL?: string;
+  DATABASE_POOL_MAX?: string;
+}
+
 function parsePoolMax(value: string | undefined): number {
   if (!value) return DEFAULT_POOL_MAX;
   const parsed = Number(value);
@@ -12,7 +18,9 @@ function parsePoolMax(value: string | undefined): number {
   return parsed;
 }
 
-export function getDatabaseConfig(env: NodeJS.ProcessEnv = process.env): PoolConfig {
+export function getDatabaseConfig(
+  env: DatabaseEnvironment | NodeJS.ProcessEnv = process.env,
+): PoolConfig {
   const connectionString = env.DATABASE_URL?.trim();
   if (!connectionString) {
     throw new Error("DATABASE_URL is required for database operations.");
