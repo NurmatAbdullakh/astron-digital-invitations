@@ -28,3 +28,14 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Verify standalone server output
+        run: test -s .next/standalone/server.js
+      - name: Validate production Compose configuration
+        env:
+          NEXT_PUBLIC_SITE_URL: https://invitation.169.58.113.208.nip.io
+          ASTRON_DB_PASSWORD: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        run: docker compose -f compose.production.yml config --quiet
+      - name: Build production web image
+        run: docker build --build-arg NEXT_PUBLIC_SITE_URL=https://invitation.169.58.113.208.nip.io -t astron-invitations:web-ci .
+      - name: Build migration image
+        run: docker build --target migration -t astron-invitations:migration-ci .

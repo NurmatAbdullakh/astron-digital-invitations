@@ -1,0 +1,82 @@
+name: astron-invitations
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ASTRON_DB_NAME:-astron_invitations}
+      POSTGRES_USER: ${ASTRON_DB_USER:-astron_app}
+      POSTGRES_PASSWORD: ${ASTRON_DB_PASSWORD:?Set ASTRON_DB_PASSWORD in /opt/astron/digital-invitations/.env}
+    volumes:
+      - astron_invitations_pgdata:/var/lib/postgresql/data
+    networks:
+      - astron_private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    stop_grace_period: 1m
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+      DATABASE_URL: postgresql://${ASTRON_DB_USER:-astron_app}:${ASTRON_DB_PASSWORD:?Set ASTRON_DB_PASSWORD in .env}@postgres:5432/${ASTRON_DB_NAME:-astron_invitations}
+      DATABASE_SSL: disable
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+    ports:
+      - "127.0.0.1:3100:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - astron_private
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+
+  migrate:
+    profiles: ["release"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migration
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${ASTRON_DB_USER:-astron_app}:${ASTRON_DB_PASSWORD:?Set ASTRON_DB_PASSWORD in .env}@postgres:5432/${ASTRON_DB_NAME:-astron_invitations}
+      DATABASE_SSL: disable
+      DATABASE_POOL_MAX: "2"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - astron_private
+    restart: "no"
+
+networks:
+  astron_private:
+    driver: bridge
+
+volumes:
+  astron_invitations_pgdata:
+    name: astron_invitations_pgdata
