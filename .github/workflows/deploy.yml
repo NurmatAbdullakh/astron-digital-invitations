@@ -39,6 +39,7 @@ jobs:
         run: npm run build
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Deploy production
     needs: validate
     runs-on: ubuntu-latest
