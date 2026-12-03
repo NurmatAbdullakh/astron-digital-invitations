@@ -28,3 +28,15 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 CMD ["node", "server.js"]
+
+# A separate migration image keeps migration tooling out of the web runtime image.
+FROM node:22-alpine AS migration
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
+COPY --from=dependencies --chown=nextjs:nodejs /app/node_modules ./node_modules
+COPY --chown=nextjs:nodejs package.json ./package.json
+COPY --chown=nextjs:nodejs migrations ./migrations
+USER nextjs
+CMD ["npm", "run", "db:migrate"]
