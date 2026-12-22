@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
+import TiltCard from "@/components/motion/TiltCard";
 import { getInvitationTemplate, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const locales = ["uz", "ru", "en"] as const;
@@ -54,10 +55,14 @@ export default async function TemplatePreviewPage({
       <section className="template-detail-layout">
         <div className="template-detail-artwork">
           <div className="template-detail-sample">{t.preview}</div>
-          <InvitationArtwork template={template} theme={selected.theme}
-            invitationLabel={t.invite} dateCaption={t.date} hosts={hosts} title={eventName}
-            date={date} time="18:00" locationLabel={t.location} venue="Villa Garden"
-            address="Tashkent" message={t.note} footerLabel="ASTRON STUDIO" />
+          <div className="detail-float">
+            <TiltCard max={5}>
+              <InvitationArtwork template={template} theme={selected.theme}
+                invitationLabel={t.invite} dateCaption={t.date} hosts={hosts} title={eventName}
+                date={date} time="18:00" locationLabel={t.location} venue="Villa Garden"
+                address="Tashkent" message={t.note} footerLabel="ASTRON STUDIO" />
+            </TiltCard>
+          </div>
         </div>
         <div className="template-detail-copy">
           <span className="catalog-card-index">ASTRON SIGNATURE COLLECTION · 0{index + 1}</span>
@@ -65,7 +70,7 @@ export default async function TemplatePreviewPage({
           <p>{t.descriptions[index]}</p>
           <div className="template-detail-meta"><span>✦</span><span>{eventName}</span></div>
           <p className="template-detail-helper">{lang === "ru" ? "Это пример оформления. На следующем шаге вы добавите свои имена, дату и место проведения." : lang === "uz" ? "Bu dizayn namunasi. Keyingi bosqichda o‘z ismlaringiz, sana va manzilni kiritasiz." : "This is a design sample. In the next step, you’ll add your names, date and venue."}</p>
-          <Link className="template-detail-cta" href={`/${locale}/create?type=${category}&template=${template}`}>{t.use} <span aria-hidden="true">↗</span></Link>
+          <Link className="template-detail-cta btn-sheen" href={`/${locale}/create?type=${category}&template=${template}`}>{t.use} <span aria-hidden="true">↗</span></Link>
           <Link className="template-detail-secondary" href={`/${locale}/templates?category=${category}`}>{t.back}</Link>
         </div>
       </section>

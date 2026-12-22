@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
+import Confetti from "@/components/motion/Confetti";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
@@ -103,6 +104,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
 
   return (
     <main className="order-page">
+      <Confetti fire={Boolean(publicUrl)} />
       <header className="order-header">
         <Link className="brand" href={`/${locale}/templates`}><span className="brand-mark">a.</span><span>astron</span></Link>
       </header>
@@ -119,12 +121,13 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
         {status && status.status === "paid" && <><h1>{t.waitingTitle}</h1><div className="order-spinner" aria-hidden="true" /><p>{t.waitingHelp}</p></>}
         {failed && <><h1>{t.failedTitle}</h1><p>{t.failedHelp}</p><Link className="order-primary" href={retryHref}>{t.retry} →</Link></>}
         {publicUrl && <>
+          <svg className="order-check" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" /><path d="M13 22.5l6 6 12-13" /></svg>
           <h1>{t.publishedTitle}</h1>
           <p>{t.publishedHelp}</p>
           <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
           {notice && <p className="order-notice" role="status">{notice}</p>}
           <div className="order-actions">
-            <button type="button" className="order-primary" onClick={() => void share()}>{t.share} ↗</button>
+            <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
             <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
           </div>
           {qr && <figure className="order-qr">

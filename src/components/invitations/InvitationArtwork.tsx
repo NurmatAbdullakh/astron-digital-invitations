@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { initialsOf } from "@/lib/invitations/initials";
 
 type InvitationArtworkProps = {
   template: "botanical" | "editorial" | "minimal";
@@ -29,11 +30,12 @@ function BotanicalOrnament() {
   );
 }
 
-function EditorialOrnament() {
+function EditorialOrnament({ name }: { name: string }) {
+  const [first, second] = initialsOf(name);
   return (
     <div className="artwork-editorial-seal" aria-hidden="true">
       <span className="artwork-seal-ring" />
-      <span className="artwork-seal-letter">A<span>&</span>M</span>
+      <span className="artwork-seal-letter">{first ?? "✳"}{second ? <><span>&</span>{second}</> : null}</span>
       <i>✳</i>
     </div>
   );
@@ -77,7 +79,7 @@ function EditorialLayout({ hosts, title, date, time, locationLabel, venue, addre
           <h1>{hosts || title}</h1>
           <p className="preview-title">{title}</p>
         </div>
-        <EditorialOrnament />
+        <EditorialOrnament name={hosts || title} />
       </div>
       <div className="artwork-editorial-date">
         <span>{dateCaption}</span><strong>{date}</strong>{time && <small>{time}</small>}

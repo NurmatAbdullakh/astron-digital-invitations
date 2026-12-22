@@ -263,7 +263,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
       <div className={`guided-layout ${previewOpen ? "is-preview-open" : ""}`}>
         <section className="guided-form-panel" aria-labelledby="guided-step-title">
           <div className="guided-step-meta"><span>{t.eyebrow}</span><span>0{stepIndex + 1} / 0{steps.length}</span></div>
-          <div className="guided-step-copy"><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
+          <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
           {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
           {step === "date" && <div className="guided-fields"><label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label><input id="invitation-date" autoFocus type="date" value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
@@ -279,7 +279,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
               <input id="checkout-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setError(""); }} placeholder={t.phonePlaceholder} maxLength={20} aria-invalid={error === t.phoneError} aria-describedby="checkout-help" />
               <p id="checkout-help" className="guided-checkout-help">{t.payHelp}</p>
               <p className="guided-pay-caption" id="checkout-pay-caption">{t.payWith}</p>
-              <div className="guided-pay-buttons" role="group" aria-labelledby="checkout-pay-caption">{offer.providers.map((provider) => <button key={provider} type="button" className={`guided-pay guided-pay-${provider}`} disabled={paying} onClick={() => void pay(provider)}>{provider === "click" ? "Click" : "Payme"} <span aria-hidden="true">→</span></button>)}</div>
+              <div className="guided-pay-buttons" role="group" aria-labelledby="checkout-pay-caption">{offer.providers.map((provider) => <button key={provider} type="button" className={`guided-pay guided-pay-${provider} btn-sheen`} disabled={paying} onClick={() => void pay(provider)}>{provider === "click" ? "Click" : "Payme"} <span aria-hidden="true">→</span></button>)}</div>
               {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
             </div>}
             {shareUrl && <p className="guided-success" role="status">{notice}</p>}
@@ -293,10 +293,10 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             <div className="guided-footer-actions">
               {stepIndex > 0 && <button type="button" className="guided-back" onClick={previous}>← {t.previous}</button>}
               {isOptional && <button type="button" className="guided-skip" onClick={next}>{t.skip}</button>}
-              {step !== "review" ? <button type="button" className="guided-next" onClick={next}>{t.next} <span>→</span></button>
+              {step !== "review" ? <button type="button" className="guided-next btn-sheen" onClick={next}>{t.next} <span>→</span></button>
                 : offer !== null ? null
-                : !shareUrl ? <button type="button" className="guided-next" onClick={makeShareUrl}>{t.share} <span>↗</span></button>
-                : <button type="button" className="guided-next" onClick={() => void nativeShare()}>{locale === "ru" ? "Поделиться" : locale === "uz" ? "Ulashish" : "Share"} <span>↗</span></button>}
+                : !shareUrl ? <button type="button" className="guided-next btn-sheen" onClick={makeShareUrl}>{t.share} <span>↗</span></button>
+                : <button type="button" className="guided-next btn-sheen" onClick={() => void nativeShare()}>{locale === "ru" ? "Поделиться" : locale === "uz" ? "Ulashish" : "Share"} <span>↗</span></button>}
             </div>
           </div>
           {step === "review" && shareUrl && <button type="button" className="guided-copy-secondary" onClick={() => void copyLink()}>{t.copy}</button>}

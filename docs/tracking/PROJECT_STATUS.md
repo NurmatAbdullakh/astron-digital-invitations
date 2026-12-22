@@ -8,6 +8,6 @@
 | Click/Payme checkout, publishing, QR | PR #12, CI green |
 | Admin, security headers, launch checklist | PR #13, CI green |
 | AI workspace adoption | This PR |
-| Product visual design and motion | TASK-ASTRON-UX-001 |
+| Product visual design and motion | TASK-ASTRON-UX-001 (spec), TASK-ASTRON-FE-001 (build), stacked PR |
 
 Blockers: see `BLOCKERS.md`.
