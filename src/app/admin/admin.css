@@ -1,0 +1,28 @@
+.admin{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d241c;background:#fafaf7;min-height:100vh;padding:24px clamp(12px,3vw,40px);font-size:13px}
+.admin h1{font-size:22px;margin:0}
+.admin h2{font-size:15px;margin:28px 0 10px}
+.admin a{color:#2c5a26}
+.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.admin-summary{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.admin-summary li{display:flex;gap:6px;align-items:baseline;border:1px solid #e0e1d8;background:#fff;padding:6px 10px}
+.admin-summary span{color:#6a7066}
+.admin-summary em{font-style:normal;color:#2c5a26}
+.admin-search label{display:block;color:#4d5449;margin-bottom:6px}
+.admin-search div{display:flex;flex-wrap:wrap;gap:8px}
+.admin-search input{flex:1;min-width:220px;min-height:38px;border:1px solid #d4d6cc;padding:0 10px;font:inherit}
+.admin-search select,.admin-search button{min-height:38px;border:1px solid #d4d6cc;background:#fff;padding:0 12px;font:inherit}
+.admin-search button{background:#1d241c;color:#fff;border-color:#1d241c;cursor:pointer}
+.admin-note{color:#6a7066;margin:10px 0}
+.admin-table{width:100%;border-collapse:collapse;background:#fff;display:block;overflow-x:auto}
+.admin-table th,.admin-table td{text-align:left;padding:8px 10px;border-bottom:1px solid #ecede6;white-space:nowrap;vertical-align:top}
+.admin-table th{font-size:11px;color:#6a7066;font-weight:500;background:#f4f4ef}
+.admin-mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:normal !important;word-break:break-all}
+.admin-status{display:inline-block;padding:2px 8px;border-radius:999px;background:#eceee6;font-size:11px}
+.admin-status-paid{background:#dcefd6;color:#24521d}
+.admin-status-pending_payment{background:#f5ecd2;color:#6b5312}
+.admin-status-cancelled,.admin-status-failed,.admin-status-expired{background:#f3dcd8;color:#7a2a1d}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.admin-grid dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;background:#fff;border:1px solid #e0e1d8;padding:14px}
+.admin-grid dt{color:#6a7066}
+.admin-grid dd{margin:0;overflow-wrap:anywhere}
+.admin :focus-visible{outline:2px solid #4c7a42;outline-offset:2px}

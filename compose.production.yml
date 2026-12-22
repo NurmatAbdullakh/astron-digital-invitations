@@ -44,6 +44,9 @@ services:
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
       CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
       CLICK_PAY_URL: ${CLICK_PAY_URL:-https://my.click.uz/services/pay}
+      # Internal admin at /admin (HTTP Basic). Off (404) unless both are set; password ≥ 16 chars.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
       - "127.0.0.1:3100:3000"
     depends_on:
