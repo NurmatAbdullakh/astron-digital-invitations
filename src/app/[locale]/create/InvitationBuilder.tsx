@@ -5,7 +5,7 @@ import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
-import { loadServerDraft, serverRefKey, syncDraft, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { formatSum, loadCheckoutOffer, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
@@ -15,6 +15,7 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 
 const copy = {
   uz: {
+    priceLabel: "Narxi", phoneLabel: "Telefon raqamingiz", phonePlaceholder: "+998 90 123 45 67", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi. Raqam faqat buyurtma bo‘yicha aloqa uchun kerak.", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", phoneError: "Telefon raqamini to‘g‘ri kiriting.", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
     syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
@@ -33,6 +34,7 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
+    priceLabel: "Стоимость", phoneLabel: "Ваш телефон", phonePlaceholder: "+998 90 123 45 67", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом. Номер нужен только для связи по заказу.", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", phoneError: "Введите корректный номер телефона.", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
     syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
@@ -51,6 +53,7 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
+    priceLabel: "Price", phoneLabel: "Your phone number", phonePlaceholder: "+998 90 123 45 67", payHelp: "After payment your invitation is published at a permanent link with a QR code. We use the number only to contact you about this order.", payWith: "Choose how to pay", paying: "Opening the payment page…", phoneError: "Enter a valid phone number.", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
     syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
@@ -92,6 +95,10 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState("");
   const [syncState, setSyncState] = useState<"idle" | "saving" | SyncOutcome>("idle");
+  const [offer, setOffer] = useState<CheckoutOffer | "loading" | null>("loading");
+  const [phone, setPhone] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [paidOrderId, setPaidOrderId] = useState("");
   const dirty = useRef(false);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
@@ -128,6 +135,13 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     });
     return () => { cancelled = true; };
   }, [storageKey, t.restored, templateId, type]);
+
+  // Price and providers come from the server; without them the free preview link stays available.
+  useEffect(() => {
+    let cancelled = false;
+    void loadCheckoutOffer().then((value) => { if (!cancelled) setOffer(value?.available ? value : null); });
+    return () => { cancelled = true; };
+  }, []);
 
   const persist = useCallback(async (value: Invitation) => {
     let storedLocally = true;
@@ -194,6 +208,27 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
       setShareUrl(url.toString()); setNotice(t.shareReady);
     } catch { setNotice(t.shareError); }
   }
+  function toDraft(value: Invitation): InvitationDraftInput {
+    return {
+      locale, eventType: value.type as InvitationEventType, templateId: value.template,
+      details: { title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message },
+    };
+  }
+  async function pay(provider: "click" | "payme") {
+    if (!form.hosts.trim() || !validDate(form.date)) {
+      setStepIndex(!form.hosts.trim() ? 0 : 2); setError(t.required); return;
+    }
+    if (!/^\+?[\d\s()-]{9,20}$/.test(phone.trim())) { setError(t.phoneError); return; }
+    setError(""); setNotice(t.paying); setPaying(true); dirty.current = false;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
+    const result = await startCheckout(serverRefKey(storageKey), toDraft(form), provider, phone.trim());
+    if (result.ok) { window.location.assign(result.payUrl); return; }
+    setPaying(false); setNotice("");
+    if (result.reason === "paid") { setPaidOrderId(readServerRef(serverRefKey(storageKey))?.id ?? ""); setNotice(t.checkoutPaid); return; }
+    if (result.reason === "unavailable") { setOffer(null); setNotice(t.checkoutUnavailable); return; }
+    if (result.reason === "incomplete") { setStepIndex(0); setError(t.required); return; }
+    setError(result.reason === "phone" ? t.phoneError : t.checkoutOffline);
+  }
   async function copyLink() {
     if (!shareUrl) return;
     try { await navigator.clipboard.writeText(shareUrl); setNotice(t.copied); }
@@ -238,6 +273,15 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           {step === "review" && <div className="guided-review-card">
             <div><span>{t.templateNames[["botanical", "editorial", "minimal"].indexOf(templateId)]}</span><strong>{form.hosts}</strong></div>
             <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
+            {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
+              <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
+              <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
+              <input id="checkout-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setError(""); }} placeholder={t.phonePlaceholder} maxLength={20} aria-invalid={error === t.phoneError} aria-describedby="checkout-help" />
+              <p id="checkout-help" className="guided-checkout-help">{t.payHelp}</p>
+              <p className="guided-pay-caption" id="checkout-pay-caption">{t.payWith}</p>
+              <div className="guided-pay-buttons" role="group" aria-labelledby="checkout-pay-caption">{offer.providers.map((provider) => <button key={provider} type="button" className={`guided-pay guided-pay-${provider}`} disabled={paying} onClick={() => void pay(provider)}>{provider === "click" ? "Click" : "Payme"} <span aria-hidden="true">→</span></button>)}</div>
+              {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
+            </div>}
             {shareUrl && <p className="guided-success" role="status">{notice}</p>}
             {shareUrl && <div className="guided-share-url"><input readOnly aria-label={t.copy} value={shareUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>}
           </div>}
@@ -250,6 +294,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
               {stepIndex > 0 && <button type="button" className="guided-back" onClick={previous}>← {t.previous}</button>}
               {isOptional && <button type="button" className="guided-skip" onClick={next}>{t.skip}</button>}
               {step !== "review" ? <button type="button" className="guided-next" onClick={next}>{t.next} <span>→</span></button>
+                : offer !== null ? null
                 : !shareUrl ? <button type="button" className="guided-next" onClick={makeShareUrl}>{t.share} <span>↗</span></button>
                 : <button type="button" className="guided-next" onClick={() => void nativeShare()}>{locale === "ru" ? "Поделиться" : locale === "uz" ? "Ulashish" : "Share"} <span>↗</span></button>}
             </div>

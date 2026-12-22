@@ -34,6 +34,16 @@ services:
       DATABASE_URL: postgresql://${ASTRON_DB_USER:-astron_app}:${ASTRON_DB_PASSWORD:?Set ASTRON_DB_PASSWORD in .env}@postgres:5432/${ASTRON_DB_NAME:-astron_invitations}
       DATABASE_SSL: disable
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      # Checkout stays off until the Product Owner sets a price and merchant credentials.
+      INVITATION_PRICE_UZS: ${INVITATION_PRICE_UZS:-}
+      PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
+      PAYME_KEY: ${PAYME_KEY:-}
+      PAYME_CHECKOUT_URL: ${PAYME_CHECKOUT_URL:-https://checkout.paycom.uz}
+      PAYME_ACCOUNT_FIELD: ${PAYME_ACCOUNT_FIELD:-order_id}
+      CLICK_SERVICE_ID: ${CLICK_SERVICE_ID:-}
+      CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
+      CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
+      CLICK_PAY_URL: ${CLICK_PAY_URL:-https://my.click.uz/services/pay}
     ports:
       - "127.0.0.1:3100:3000"
     depends_on:

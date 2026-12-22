@@ -167,3 +167,44 @@
 @media(prefers-reduced-motion:reduce){
   .catalog-filter,.catalog-preview-overlay,.guided-progress-track span,.guided-fields input,.guided-next{transition:none}
 }
+
+/* Checkout on the review step (Issue #6, Phase 3) */
+.guided-checkout{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid #e7e8e1}
+.guided-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.guided-price span{font-size:9px;letter-spacing:.12em;color:#78836f;text-transform:uppercase}
+.guided-price strong{font:500 22px var(--serif)}
+.guided-checkout label{font-size:11px;color:#4e554a}
+.guided-checkout input{width:100%;min-height:44px;border:1px solid #d7d9cf;background:#fff;padding:0 12px;font:inherit;font-size:16px}
+.guided-checkout-help{font-size:11px;line-height:1.5;color:#6f766b;margin:0}
+.guided-pay-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:6px}
+.guided-pay{min-height:48px;border:1px solid #1f2a1f;background:#1f2a1f;color:#fffefa;font:inherit;font-size:13px;cursor:pointer}
+.guided-pay{font-weight:600;letter-spacing:.02em}
+.guided-pay-caption{font-size:11px;color:#4e554a;margin:6px 0 0}
+.guided-pay:hover:not(:disabled){background:#33422f}
+.guided-pay:disabled{opacity:.55;cursor:wait}
+.guided-pay:focus-visible,.guided-checkout input:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}
+.guided-order-link{font-size:12px;color:#2f4a2b}
+
+/* Order result page (Issue #6, Phase 4) */
+.order-page{min-height:100vh;background:#f6f5ef;color:#1f2a1f;padding:20px}
+.order-header{max-width:560px;margin:0 auto 20px}
+.order-card{max-width:560px;margin:0 auto;background:#fffefa;border:1px solid #e1e2d9;padding:28px 22px;display:flex;flex-direction:column;gap:14px}
+.order-eyebrow{font-size:9px;letter-spacing:.14em;color:#78836f}
+.order-card h1{font:500 28px/1.15 var(--serif);margin:0}
+.order-card p{font-size:13px;line-height:1.55;color:#4e554a;margin:0}
+.order-spinner{width:28px;height:28px;border:2px solid #d7d9cf;border-top-color:#1f2a1f;border-radius:50%;animation:order-spin 1s linear infinite}
+@keyframes order-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.order-spinner{animation:none}}
+.order-link{display:flex;gap:8px}
+.order-link input{flex:1;min-width:0;min-height:44px;border:1px solid #d7d9cf;padding:0 10px;font:inherit;font-size:13px;background:#fff}
+.order-link button,.order-secondary{min-height:44px;padding:0 14px;border:1px solid #1f2a1f;background:#fff;color:#1f2a1f;font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.order-actions{display:flex;flex-wrap:wrap;gap:8px}
+.order-primary{min-height:48px;padding:0 18px;border:1px solid #1f2a1f;background:#1f2a1f;color:#fffefa;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;align-self:flex-start}
+.order-qr{margin:6px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.order-qr img{width:220px;height:220px;border:1px solid #e1e2d9}
+.order-qr a,.order-notice{font-size:12px;color:#2f4a2b}
+.order-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 0;padding-top:14px;border-top:1px solid #e7e8e1}
+.order-meta dt{font-size:9px;letter-spacing:.1em;color:#8a9085;text-transform:uppercase;margin-bottom:4px}
+.order-meta dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.order-support{font-size:11px !important;color:#6f766b !important}
+.order-link button:focus-visible,.order-primary:focus-visible,.order-secondary:focus-visible,.order-qr a:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}

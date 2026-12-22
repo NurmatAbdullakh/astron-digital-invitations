@@ -169,21 +169,23 @@ Implemented in TASK-ASTRON-DRAFT-001 (`feat/phase-2-guest-drafts`); order creati
 
 ### Phase 3 — Checkout and provider adapters
 
-- Add server-side product/package pricing and immutable order amount/currency snapshot.
-- Define provider-neutral payment interface.
-- Implement Click and Payme adapters from their current official merchant documentation.
-- Implement provider callback authentication, transaction verification, idempotency, amount/currency checks, and replay protection.
-- Test sandbox callbacks and all failure/retry states.
-- Production mode must fail closed if merchant configuration is absent; no mock-success fallback.
+Implemented in TASK-ASTRON-CHECKOUT-001 (`feat/phase-3-4-checkout-publishing`).
+
+- [x] Add server-side product/package pricing and immutable order amount/currency snapshot (`INVITATION_PRICE_UZS`, one package for now).
+- [x] Define provider-neutral payment interface (orders/payments/payment_events; adapters only translate protocol to `markPaidAndPublish` / `releaseOrder`).
+- [x] Implement Click and Payme adapters from their merchant protocols (Click SHOP API Prepare/Complete, Payme Merchant API JSON-RPC). Re-verify against current official docs at onboarding.
+- [x] Implement provider callback authentication, transaction verification, idempotency, amount/currency checks, and replay protection.
+- [x] Test callbacks and failure/retry states (simulated signed callbacks on PostgreSQL; provider sandbox runs need merchant test credentials).
+- [x] Production mode fails closed if price, merchant configuration or an HTTPS site URL is absent; no mock-success fallback.
 
 ### Phase 4 — Publication and customer delivery
 
-- Publish only after verified successful payment.
-- Serve the invitation by stable opaque slug from PostgreSQL.
-- Generate QR codes pointing only to canonical public URLs.
-- Add copy/share/download actions and a payment-confirmed result page.
-- Define edit-after-payment rules and safe token handling.
-- Keep private states out of sitemap and search indexing.
+- [x] Publish only after verified successful payment (single transaction: payment → order paid → slug → published).
+- [x] Serve the invitation by stable opaque slug from PostgreSQL.
+- [x] Generate QR codes pointing only to canonical public URLs.
+- [x] Add copy/share/download actions and a payment-confirmed result page (`/[locale]/order/[id]`).
+- [x] Define edit-after-payment rules and safe token handling (editable while `pending_payment`, locked from `paid`; token stays in localStorage and the Authorization header).
+- [x] Keep private states out of sitemap and search indexing (`noindex` on order and public pages; neither is in the sitemap).
 
 ### Phase 5 — Admin and operations
 

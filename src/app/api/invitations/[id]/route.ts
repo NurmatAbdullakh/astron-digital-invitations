@@ -1,6 +1,7 @@
 import { validateInvitationDraft } from "@/lib/invitations/draft";
 import { clientKey, createRateLimiter, errorResponse, isDatabaseUnavailable, json, readJsonBody } from "@/server/http";
 import { isUuid, readBearerToken } from "@/server/invitations/secrets";
+import { getGuestInvitationStatus } from "@/server/commerce/service";
 import { getGuestDraft, saveGuestDraft } from "@/server/invitations/service";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ function present(record: Awaited<ReturnType<typeof getGuestDraft>> & object) {
     templateId: record.templateId,
     details: record.details,
     updatedAt: record.updatedAt,
+    publicSlug: record.status === "published" ? record.publicSlug : null,
   };
 }
 
@@ -43,8 +45,13 @@ export async function GET(request: Request, context: Context) {
   const access = await authorize(request, context);
   if (!access) return errorResponse(404, "not_found");
   try {
-    const record = await getGuestDraft(access.id, access.token);
-    return record ? json(present(record)) : errorResponse(404, "not_found");
+    const found = await getGuestInvitationStatus(access.id, access.token);
+    if (!found) return errorResponse(404, "not_found");
+    const { order } = found;
+    return json({
+      ...present(found.record),
+      order: order ? { orderNumber: order.orderNumber, status: order.status, amountMinor: order.amountMinor, currency: order.currency, paidAt: order.paidAt } : null,
+    });
   } catch (error) {
     return failure(error, "read");
   }

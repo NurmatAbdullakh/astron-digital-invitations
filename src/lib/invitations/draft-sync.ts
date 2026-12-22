@@ -83,3 +83,95 @@ export async function loadServerDraft(key: string): Promise<InvitationDetails | 
     return null;
   }
 }
+
+// --- Checkout ---------------------------------------------------------------
+
+export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme"> };
+
+export async function loadCheckoutOffer(): Promise<CheckoutOffer | null> {
+  try {
+    const response = await fetch("/api/checkout", { cache: "no-store" });
+    return response.ok ? ((await response.json()) as CheckoutOffer) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The order page finds the guest's token by invitation id; it stays in this browser only. */
+export function accessKey(invitationId: string) {
+  return `astron:invitation-access:${invitationId}`;
+}
+
+export function readAccessToken(invitationId: string) {
+  try {
+    return window.localStorage.getItem(accessKey(invitationId));
+  } catch {
+    return null;
+  }
+}
+
+export type CheckoutStart =
+  | { ok: true; invitationId: string; payUrl: string }
+  | { ok: false; reason: "phone" | "incomplete" | "paid" | "unavailable" | "offline" };
+
+/** Saves the latest draft, opens an order at the server price and returns the payment link. */
+export async function startCheckout(key: string, draft: InvitationDraftInput, provider: "click" | "payme", phone: string): Promise<CheckoutStart> {
+  const saved = await syncDraft(key, draft);
+  if (saved !== "saved" && saved !== "locked") return { ok: false, reason: "offline" };
+  const ref = readServerRef(key);
+  if (!ref) return { ok: false, reason: "offline" };
+  try {
+    window.localStorage.setItem(accessKey(ref.id), ref.token);
+  } catch {
+    // Without storage the order page cannot show the result on return; payment still works.
+  }
+  try {
+    const response = await fetch(`/api/invitations/${ref.id}/checkout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ref.token}` },
+      body: JSON.stringify({ provider, contact: { phone } }),
+      cache: "no-store",
+    });
+    if (response.status === 201) {
+      const body = (await response.json()) as { payUrl?: unknown };
+      return typeof body.payUrl === "string" ? { ok: true, invitationId: ref.id, payUrl: body.payUrl } : { ok: false, reason: "offline" };
+    }
+    if (response.status === 409) return { ok: false, reason: "paid" };
+    if (response.status === 422) {
+      const body = (await response.json().catch(() => ({}))) as { field?: string; error?: string };
+      return { ok: false, reason: body.error === "invitation_incomplete" ? "incomplete" : "phone" };
+    }
+    if (response.status === 503) {
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      return { ok: false, reason: body.error === "checkout_unavailable" ? "unavailable" : "offline" };
+    }
+    return { ok: false, reason: "offline" };
+  } catch {
+    return { ok: false, reason: "offline" };
+  }
+}
+
+export type GuestStatus = {
+  status: "draft" | "pending_payment" | "paid" | "published" | "cancelled";
+  locale: "uz" | "ru" | "en";
+  eventType: string;
+  templateId: string;
+  publicSlug: string | null;
+  details: InvitationDetails;
+  order: { orderNumber: string; status: string; amountMinor: number; currency: string; paidAt: string | null } | null;
+};
+
+export async function loadGuestStatus(invitationId: string, token: string): Promise<GuestStatus | "not_found" | null> {
+  try {
+    const response = await fetch(`/api/invitations/${invitationId}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (response.status === 404) return "not_found";
+    return response.ok ? ((await response.json()) as GuestStatus) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatSum(amountMinor: number, locale: "uz" | "ru" | "en") {
+  const sum = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU", { maximumFractionDigits: 2 }).format(amountMinor / 100);
+  return locale === "en" ? `${sum} UZS` : locale === "ru" ? `${sum} сум` : `${sum} so‘m`;
+}

@@ -63,7 +63,7 @@ test("reads a draft only with its own live token", async () => {
   assert.equal(await findByAccess(client, second.record.id, hashAccessToken(second.token)), null);
 });
 
-test("updates a draft and refuses edits once it left the draft state", async () => {
+test("updates a draft until payment is confirmed, then locks it", async () => {
   const { record, token } = await createDraft();
   const changed = { ...draft, templateId: "minimal" as const, details: { ...draft.details, venue: "Villa Garden" } };
 
@@ -77,7 +77,10 @@ test("updates a draft and refuses edits once it left the draft state", async () 
   assert.equal((await updateDraft(client, record.id, hashAccessToken(createAccessToken()), changed)).kind, "not_found");
 
   await client.query("UPDATE invitations SET status = 'pending_payment' WHERE id = $1", [record.id]);
-  assert.deepEqual(await updateDraft(client, record.id, hashAccessToken(token), changed), { kind: "locked", status: "pending_payment" });
+  assert.equal((await updateDraft(client, record.id, hashAccessToken(token), changed)).kind, "updated", "still editable while awaiting payment");
+
+  await client.query("UPDATE invitations SET status = 'paid' WHERE id = $1", [record.id]);
+  assert.deepEqual(await updateDraft(client, record.id, hashAccessToken(token), changed), { kind: "locked", status: "paid" });
 });
 
 test("allocates a stable slug once and retries on collision", async () => {
