@@ -11,6 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_SITE_URL: https://example.com
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: astron_ci
+          POSTGRES_PASSWORD: astron_ci
+          POSTGRES_DB: astron_invitations_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U astron_ci -d astron_invitations_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,6 +36,17 @@ jobs:
         run: npm install
       - name: Unit tests
         run: npm run test:unit
+      - name: Migrations up, down and up again
+        env:
+          DATABASE_URL: postgresql://astron_ci:astron_ci@localhost:5432/astron_invitations_ci
+        run: |
+          npm run db:migrate
+          npx node-pg-migrate down --migrations-dir migrations
+          npm run db:migrate
+      - name: Integration tests (PostgreSQL)
+        env:
+          DATABASE_URL_TEST: postgresql://astron_ci:astron_ci@localhost:5432/astron_invitations_ci
+        run: npm run test:integration
       - name: Typecheck
         run: npm run typecheck
       - name: Lint

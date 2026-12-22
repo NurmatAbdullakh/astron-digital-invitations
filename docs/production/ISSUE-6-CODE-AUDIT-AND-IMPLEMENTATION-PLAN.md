@@ -158,12 +158,14 @@ Deliver small, reviewable vertical slices. Every slice gets its own PR, migratio
 
 ### Phase 2 — Guest draft and durable invitation
 
-- Create server-side draft/order without requiring registration.
-- Issue secure guest access/edit token; store only its hash.
-- Autosave/sync wizard draft to the server without losing the current local draft.
-- Add recovery and validation behavior.
-- Add unique opaque slug allocation and stable public record lookup.
-- Keep drafts private and non-indexable.
+Implemented in TASK-ASTRON-DRAFT-001 (`feat/phase-2-guest-drafts`); order creation moves to Phase 3 with pricing.
+
+- [x] Create server-side draft without requiring registration.
+- [x] Issue secure guest access/edit token; store only its hash.
+- [x] Autosave/sync wizard draft to the server without losing the current local draft.
+- [x] Add recovery and validation behavior (same-browser recovery; cross-device recovery is open).
+- [x] Add unique opaque slug allocation and stable public record lookup (published-only).
+- [x] Keep drafts private and non-indexable.
 
 ### Phase 3 — Checkout and provider adapters
 

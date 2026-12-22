@@ -20,7 +20,7 @@ Introduce the server-side PostgreSQL foundation required by Issue #6 without cha
 - [x] Add liveness and database readiness endpoints.
 - [x] Add database configuration unit tests.
 - [ ] CI executes unit tests, typecheck, lint, and production build successfully.
-- [ ] Review migration against a real PostgreSQL 17 instance and verify up/down behavior.
+- [x] Review migration against a real PostgreSQL 17 instance and verify up/down behavior. (2026-12-22, postgres:17-alpine: up → down → up clean; now also a CI step, see TASK-ASTRON-DRAFT-001.)
 - [ ] Product Owner reviews the ADR and Phase 1 PR.
 
 ## Non-goals

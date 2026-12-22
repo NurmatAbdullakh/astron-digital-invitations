@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node-pg-migrate up --migrations-dir migrations",
-    "test:unit": "tsx --test src/server/db/config.test.ts"
+    "test:unit": "tsx --test \"src/**/*.test.ts\"",
+    "test:integration": "tsx --test \"src/**/*.itest.ts\""
   },
   "dependencies": {
     "next": "^16.0.0",

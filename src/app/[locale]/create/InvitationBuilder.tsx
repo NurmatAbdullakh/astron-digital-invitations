@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
+import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
+import { loadServerDraft, serverRefKey, syncDraft, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
@@ -14,7 +16,8 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 const copy = {
   uz: {
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
-    save: "Qoralamani saqlash", saved: "Qoralama shu qurilmada saqlandi", restored: "Qoralama tiklandi", local: "Ma’lumotlar faqat ushbu brauzerda saqlanadi.",
+    save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
+    syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
     preview: "Jonli ko‘rinish", showPreview: "Taklifnomani ko‘rish", hidePreview: "Tahrirga qaytish",
     required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimlarni taklif qilamiz?", hostsHelp: "Ismlar taklifnomangizning markazida bo‘ladi.", hostsLabel: "Ismlar", hostsPlaceholder: "Masalan: Aziza va Mirjalol",
     titleTitle: "Bayramingizni qanday ataymiz?", titleHelp: "Taklifnomada ko‘rinadigan sarlavha. Istasangiz, tavsiya qilingan nomni o‘zgartiring.", titleLabel: "Taklifnoma sarlavhasi",
@@ -31,7 +34,8 @@ const copy = {
   },
   ru: {
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
-    save: "Сохранить черновик", saved: "Черновик сохранён на этом устройстве", restored: "Черновик восстановлен", local: "Данные хранятся только в этом браузере.",
+    save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
+    syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
     preview: "Предпросмотр", showPreview: "Посмотреть приглашение", hidePreview: "Вернуться к редактированию",
     required: "Пожалуйста, заполните это поле.", hostsTitle: "Кого приглашаем?", hostsHelp: "Имена будут в центре вашего приглашения.", hostsLabel: "Имена", hostsPlaceholder: "Например: Анна и Михаил",
     titleTitle: "Как назовём ваш праздник?", titleHelp: "Заголовок, который увидят гости. Вы можете изменить предложенный вариант.", titleLabel: "Заголовок приглашения",
@@ -48,7 +52,8 @@ const copy = {
   },
   en: {
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
-    save: "Save draft", saved: "Draft saved on this device", restored: "Draft restored", local: "Your details are stored only in this browser.",
+    save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
+    syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
     preview: "Live preview", showPreview: "View invitation", hidePreview: "Back to editing",
     required: "Please complete this field.", hostsTitle: "Who are we celebrating?", hostsHelp: "Your names will be at the heart of the invitation.", hostsLabel: "Names", hostsPlaceholder: "For example: Anna & Michael",
     titleTitle: "What should we call the event?", titleHelp: "This is the headline guests will see. You can edit the suggested title.", titleLabel: "Invitation headline",
@@ -86,6 +91,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState("");
+  const [syncState, setSyncState] = useState<"idle" | "saving" | SyncOutcome>("idle");
+  const dirty = useRef(false);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
   useEffect(() => {
@@ -111,11 +118,36 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     } catch { /* Ignore invalid or unavailable local drafts. */ }
     queueMicrotask(() => {
       if (cancelled) return;
-      if (restored) { setForm(restored); setNotice(t.restored); }
-      setDraftLoaded(true);
+      if (restored) { setForm(restored); setNotice(t.restored); setDraftLoaded(true); return; }
+      // No local copy: this browser may still hold a server draft reference.
+      void loadServerDraft(serverRefKey(storageKey)).then((details) => {
+        if (cancelled) return;
+        if (details) { setForm({ type, template: templateId, ...details }); setNotice(t.restored); }
+        setDraftLoaded(true);
+      });
     });
     return () => { cancelled = true; };
   }, [storageKey, t.restored, templateId, type]);
+
+  const persist = useCallback(async (value: Invitation) => {
+    let storedLocally = true;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(value)); } catch { storedLocally = false; }
+    const draft: InvitationDraftInput = {
+      locale, eventType: value.type as InvitationEventType, templateId: value.template,
+      details: { title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message },
+    };
+    setSyncState("saving");
+    const outcome = await syncDraft(serverRefKey(storageKey), draft);
+    setSyncState(outcome === "offline" && !storedLocally ? "lost" : outcome);
+    return outcome;
+  }, [locale, storageKey]);
+
+  // Autosave: local copy plus server draft, a moment after the guest stops typing.
+  useEffect(() => {
+    if (!draftLoaded || !dirty.current) return;
+    const timer = window.setTimeout(() => { dirty.current = false; void persist(form); }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [draftLoaded, form, persist]);
 
   const dateLabel = useMemo(() => {
     if (!form.date) return t.dateCaption;
@@ -125,12 +157,14 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   }, [form.date, locale, t.dateCaption]);
 
   function update<K extends keyof Invitation>(key: K, value: Invitation[K]) {
+    dirty.current = true;
     setForm((current) => ({ ...current, [key]: value }));
     setNotice(""); setError(""); setShareUrl("");
   }
-  function saveDraft() {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(form)); setNotice(t.saved); }
-    catch { setNotice(locale === "ru" ? "Не удалось сохранить черновик." : locale === "uz" ? "Qoralamani saqlab bo‘lmadi." : "Could not save this draft."); }
+  async function saveDraft() {
+    dirty.current = false;
+    const outcome = await persist(form);
+    if (outcome === "saved") setNotice(t.saved);
   }
   function validateStep() {
     if (steps[stepIndex] === "hosts" && !form.hosts.trim()) { setError(t.required); return false; }
@@ -209,8 +243,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           </div>}
           {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
           {notice && !shareUrl && <p className="guided-notice" role="status">{notice}</p>}
+          {(syncState === "offline" || syncState === "lost" || syncState === "locked") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : t.syncLocked}</p>}
           <div className="guided-step-footer">
-            <div className="guided-footer-left"><button type="button" className="guided-save" onClick={saveDraft}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{t.local}</span>}</div>
+            <div className="guided-footer-left"><button type="button" className="guided-save" onClick={() => void saveDraft()}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{syncState === "saving" ? t.syncSaving : syncState === "saved" ? t.syncSaved : syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "locked" ? t.syncLocked : t.local}</span>}</div>
             <div className="guided-footer-actions">
               {stepIndex > 0 && <button type="button" className="guided-back" onClick={previous}>← {t.previous}</button>}
               {isOptional && <button type="button" className="guided-skip" onClick={next}>{t.skip}</button>}
