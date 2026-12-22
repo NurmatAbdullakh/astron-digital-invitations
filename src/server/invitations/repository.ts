@@ -55,8 +55,9 @@ export async function recordAuditEvent(
   event: { aggregateId: string; eventType: string; actorType: "system" | "customer" | "admin" | "payment_provider"; metadata?: Record<string, unknown> },
 ) {
   await db.query(
-    `INSERT INTO audit_events (aggregate_type, aggregate_id, event_type, actor_type, metadata)
-     VALUES ('invitation', $1, $2, $3, $4::jsonb)`,
+    // clock_timestamp(), not now(): several events in one transaction keep their order.
+    `INSERT INTO audit_events (aggregate_type, aggregate_id, event_type, actor_type, metadata, created_at)
+     VALUES ('invitation', $1, $2, $3, $4::jsonb, clock_timestamp())`,
     [event.aggregateId, event.eventType, event.actorType, JSON.stringify(event.metadata ?? {})],
   );
 }

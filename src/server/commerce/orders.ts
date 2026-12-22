@@ -212,8 +212,8 @@ export async function recordPaymentEvent(
   event: { provider: "click" | "payme"; externalEventId: string; paymentId: string | null; eventType: string; payloadSha256: string; status: "processed" | "ignored" | "failed"; error?: string },
 ) {
   await db.query(
-    `INSERT INTO payment_events (provider, external_event_id, payment_id, event_type, payload_sha256, processing_status, processed_at, processing_error)
-     VALUES ($1, $2, $3, $4, $5, $6, now(), $7)
+    `INSERT INTO payment_events (provider, external_event_id, payment_id, event_type, payload_sha256, processing_status, received_at, processed_at, processing_error)
+     VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp(), clock_timestamp(), $7)
      ON CONFLICT (provider, external_event_id) DO NOTHING`,
     [event.provider, event.externalEventId.slice(0, 180), event.paymentId, event.eventType.slice(0, 80), event.payloadSha256, event.status, event.error?.slice(0, 500) ?? null],
   );
