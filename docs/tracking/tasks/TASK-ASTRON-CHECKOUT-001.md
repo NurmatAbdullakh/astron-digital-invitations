@@ -1,7 +1,17 @@
+---
+id: TASK-ASTRON-CHECKOUT-001
+title: Paid checkout (Click, Payme) and publishing
+feature: checkout
+status: IN_REVIEW
+priority: CRITICAL
+assignee: BACKEND_ENGINEER
+sprint: SPRINT-ISSUE-6
+depends_on: [TASK-ASTRON-DRAFT-001]
+labels: [issue-6]
+---
+
 # TASK-ASTRON-CHECKOUT-001 — Paid checkout (Click, Payme) and publishing
 
-- **Status:** IN_REVIEW
-- **Priority:** P0
 - **Owner:** Development Department
 - **Issue:** #6, Phases 3–4 of `docs/production/ISSUE-6-CODE-AUDIT-AND-IMPLEMENTATION-PLAN.md`
 - **Branch:** `feat/phase-3-4-checkout-publishing` (stacked on `feat/phase-2-guest-drafts`)

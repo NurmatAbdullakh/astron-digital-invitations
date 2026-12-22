@@ -1,7 +1,17 @@
+---
+id: TASK-ASTRON-ADMIN-001
+title: Admin, security headers, launch readiness
+feature: operations
+status: IN_REVIEW
+priority: CRITICAL
+assignee: BACKEND_ENGINEER
+sprint: SPRINT-ISSUE-6
+depends_on: [TASK-ASTRON-CHECKOUT-001]
+labels: [issue-6]
+---
+
 # TASK-ASTRON-ADMIN-001 — Admin, security headers, launch readiness
 
-- **Status:** IN_REVIEW
-- **Priority:** P0
 - **Owner:** Development Department
 - **Issue:** #6, Phases 5–6
 - **Branch:** `feat/phase-5-6-admin-hardening` (stacked on `feat/phase-3-4-checkout-publishing`)

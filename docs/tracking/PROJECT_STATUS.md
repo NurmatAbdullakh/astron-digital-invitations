@@ -1,0 +1,13 @@
+# Project status — 2026-12-22
+
+| Area | State |
+|---|---|
+| Catalogue, builder, public preview | On `main` |
+| PostgreSQL + Contabo deploy | On `main` |
+| Guest drafts | PR #11, CI green, waiting for owner review |
+| Click/Payme checkout, publishing, QR | PR #12, CI green |
+| Admin, security headers, launch checklist | PR #13, CI green |
+| AI workspace adoption | This PR |
+| Product visual design and motion | TASK-ASTRON-UX-001 |
+
+Blockers: see `BLOCKERS.md`.

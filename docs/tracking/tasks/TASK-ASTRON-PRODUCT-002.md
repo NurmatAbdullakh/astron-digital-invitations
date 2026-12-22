@@ -2,7 +2,7 @@
 id: TASK-ASTRON-PRODUCT-002
 title: Catalogue-first guided invitation experience
 feature: digital-invitations-product-journey
-status: IN_REVIEW
+status: DONE
 priority: CRITICAL
 assignee: FRONTEND_ENGINEER
 sprint: SPRINT-ASTRON-MVP-003

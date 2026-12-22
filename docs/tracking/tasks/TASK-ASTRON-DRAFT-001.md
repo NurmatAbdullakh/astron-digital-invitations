@@ -1,7 +1,17 @@
+---
+id: TASK-ASTRON-DRAFT-001
+title: Guest drafts and durable invitation records
+feature: persistence
+status: IN_REVIEW
+priority: CRITICAL
+assignee: BACKEND_ENGINEER
+sprint: SPRINT-ISSUE-6
+depends_on: [TASK-ASTRON-DB-001]
+labels: [issue-6]
+---
+
 # TASK-ASTRON-DRAFT-001 — Guest drafts and durable invitation records
 
-- **Status:** IN_REVIEW
-- **Priority:** P0
 - **Owner:** Development Department
 - **Issue:** #6, Phase 2 of `docs/production/ISSUE-6-CODE-AUDIT-AND-IMPLEMENTATION-PLAN.md`
 - **Branch:** `feat/phase-2-guest-drafts`

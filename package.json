@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "node-pg-migrate up --migrations-dir migrations",
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
-    "test:integration": "tsx --test \"src/**/*.itest.ts\""
+    "test:integration": "tsx --test \"src/**/*.itest.ts\"",
+    "validate": "node scripts/validate-tasks.mjs",
+    "dashboard:build": "node scripts/generate-dashboard.mjs",
+    "dashboard:serve": "node scripts/serve-dashboard.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",

@@ -1,7 +1,17 @@
+---
+id: TASK-ASTRON-DB-001
+title: PostgreSQL persistence foundation on Contabo
+feature: persistence
+status: DONE
+priority: CRITICAL
+assignee: BACKEND_ENGINEER
+sprint: SPRINT-ISSUE-6
+depends_on: []
+labels: [issue-6]
+---
+
 # TASK-ASTRON-DB-001 — PostgreSQL persistence foundation on Contabo
 
-- **Status:** IN_REVIEW
-- **Priority:** P0
 - **Owner:** Development Department
 - **Product Owner decision:** Contabo VPS approved
 - **Branch:** `feat/phase-1-postgres-foundation`
