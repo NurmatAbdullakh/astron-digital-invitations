@@ -314,3 +314,5 @@ body:has(.template-detail-page){background:#0d0b0a}
 .cine-empty-art span{width:86px;aspect-ratio:2/3;margin:0 -10px;border:1px dashed rgba(246,239,228,.3);border-radius:12px;background:#17130f;rotate:-8deg}
 .cine-empty-art span+span{border:1px solid #f0cd85;rotate:0deg;translate:0 -8px;z-index:1;background:radial-gradient(ellipse at 50% 30%,rgba(240,205,133,.34),#17130f 75%)}
 .cine-empty-art span+span+span{border:1px dashed rgba(246,239,228,.3);background:#17130f;rotate:8deg;translate:0;z-index:0}
+.guided-pending{margin-bottom:18px}
+.guided-pending .guided-footer-actions{flex-wrap:wrap;margin-top:10px}

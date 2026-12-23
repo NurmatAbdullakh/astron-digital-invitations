@@ -6,7 +6,7 @@ import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { dateParts } from "@/lib/invitations/content";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
-import { formatSum, loadCheckoutOffer, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
@@ -17,6 +17,7 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 const copy = {
   uz: {
     priceLabel: "Narxi", phoneLabel: "Telefon raqamingiz", phonePlaceholder: "+998 90 123 45 67", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi. Raqam faqat buyurtma bo‘yicha aloqa uchun kerak.", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", phoneError: "Telefon raqamini to‘g‘ri kiriting.", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
+    openPaid: "Bu taklifnoma allaqachon to‘langan — uni ochish", pending: "Bu taklifnoma to‘lovni kutmoqda.", resumePayment: "To‘lovni davom ettirish", startNew: "Yangisini yaratish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
     syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
@@ -36,6 +37,7 @@ const copy = {
   },
   ru: {
     priceLabel: "Стоимость", phoneLabel: "Ваш телефон", phonePlaceholder: "+998 90 123 45 67", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом. Номер нужен только для связи по заказу.", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", phoneError: "Введите корректный номер телефона.", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
+    openPaid: "Это приглашение уже оплачено — открыть его", pending: "Это приглашение ожидает оплаты.", resumePayment: "Продолжить оплату", startNew: "Создать новое",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
     syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
@@ -55,6 +57,7 @@ const copy = {
   },
   en: {
     priceLabel: "Price", phoneLabel: "Your phone number", phonePlaceholder: "+998 90 123 45 67", payHelp: "After payment your invitation is published at a permanent link with a QR code. We use the number only to contact you about this order.", payWith: "Choose how to pay", paying: "Opening the payment page…", phoneError: "Enter a valid phone number.", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
+    openPaid: "This invitation is already paid — open it", pending: "This invitation is awaiting payment.", resumePayment: "Continue payment", startNew: "Create a new one",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
     syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
@@ -83,12 +86,16 @@ function validDate(value: string) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+function emptyForm(locale: Locale, type: string, template: InvitationTemplateId): Invitation {
+  return { type, template, title: copy[locale].titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "" };
+}
+
 export default function InvitationBuilder({ locale, initialType, initialTemplate }: { locale: Locale; initialType: string; initialTemplate?: string }) {
   const t = copy[locale];
   const type = eventTypes.includes(initialType as (typeof eventTypes)[number]) ? initialType : "wedding";
   const templateId: InvitationTemplateId = isInvitationTemplateId(initialTemplate) ? initialTemplate : "botanical";
   const selectedTemplate = getInvitationTemplate(templateId);
-  const [form, setForm] = useState<Invitation>({ type, template: templateId, title: t.titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "" });
+  const [form, setForm] = useState<Invitation>(() => emptyForm(locale, type, templateId));
   const [stepIndex, setStepIndex] = useState(0);
   const [notice, setNotice] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -100,6 +107,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [phone, setPhone] = useState("");
   const [paying, setPaying] = useState(false);
   const [paidOrderId, setPaidOrderId] = useState("");
+  const [paidHref, setPaidHref] = useState("");
+  const [askPending, setAskPending] = useState(false);
   const dirty = useRef(false);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
@@ -124,18 +133,28 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
         }
       }
     } catch { /* Ignore invalid or unavailable local drafts. */ }
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       if (cancelled) return;
-      if (restored) { setForm(restored); setNotice(t.restored); setDraftLoaded(true); return; }
-      // No local copy: this browser may still hold a server draft reference.
-      void loadServerDraft(serverRefKey(storageKey)).then((details) => {
-        if (cancelled) return;
-        if (details) { setForm({ type, template: templateId, ...details }); setNotice(t.restored); }
-        setDraftLoaded(true);
-      });
+      if (restored) { setForm(restored); setNotice(t.restored); }
+      // Autosave waits for this answer: a paid invitation must not be edited.
+      const ref = readServerRef(serverRefKey(storageKey));
+      const result = ref ? await loadGuestStatus(ref.id, ref.token) : null;
+      if (cancelled) return;
+      const server = result === "not_found" ? null : result;
+      // No local copy: show the server one.
+      if (!restored && server) { setForm({ type, template: templateId, ...server.details }); setNotice(t.restored); }
+      const action = builderAction(ref, server?.status ?? null);
+      if (action === "ask") { setAskPending(true); return; }
+      if (action === "new" && ref && detachInvitation(storageKey, ref)) {
+        dirty.current = false;
+        setForm(emptyForm(locale, type, templateId)); setNotice("");
+        if (server?.status === "published" && server.publicSlug) setPaidHref(`/${server.locale}/i/${server.publicSlug}`);
+        else if (server?.status !== "cancelled") setPaidHref(`/${locale}/order/${ref.id}`);
+      }
+      setDraftLoaded(true);
     });
     return () => { cancelled = true; };
-  }, [storageKey, t.restored, templateId, type]);
+  }, [locale, storageKey, t.restored, templateId, type]);
 
   // Price and providers come from the server; without them the free preview link stays available.
   useEffect(() => {
@@ -225,6 +244,18 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     if (result.reason === "incomplete") { setStepIndex(0); setError(t.required); return; }
     setError(result.reason === "phone" ? t.phoneError : t.checkoutOffline);
   }
+  function resumePayment() {
+    setAskPending(false); setDraftLoaded(true);
+    if (form.hosts.trim() && validDate(form.date)) setStepIndex(steps.length - 1);
+  }
+  function startNew() {
+    const ref = readServerRef(serverRefKey(storageKey));
+    if (ref && !detachInvitation(storageKey, ref)) { resumePayment(); return; }
+    dirty.current = false;
+    setForm(emptyForm(locale, type, templateId)); setStepIndex(0);
+    setNotice(""); setError(""); setShareUrl(""); setSyncState("idle");
+    setAskPending(false); setDraftLoaded(true);
+  }
   async function copyLink() {
     if (!shareUrl) return;
     try { await navigator.clipboard.writeText(shareUrl); setNotice(t.copied); }
@@ -259,6 +290,11 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
       <div className={`guided-layout ${previewOpen ? "is-preview-open" : ""}`}>
         <section className="guided-form-panel" aria-labelledby="guided-step-title">
           <div className="guided-step-meta"><span>{t.eyebrow}</span><span>0{stepIndex + 1} / 0{steps.length}</span></div>
+          {paidHref && <p className="guided-notice" role="status"><Link className="guided-order-link" href={paidHref}>{t.openPaid} →</Link></p>}
+          {askPending && <div className="guided-pending" role="status">
+            <p className="guided-notice">{t.pending}</p>
+            <div className="guided-footer-actions"><button type="button" className="guided-next btn-sheen" onClick={resumePayment}>{t.resumePayment}</button><button type="button" className="guided-back" onClick={startNew}>{t.startNew}</button></div>
+          </div>}
           <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
           {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}

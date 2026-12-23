@@ -66,24 +66,6 @@ export async function syncDraft(key: string, draft: InvitationDraftInput): Promi
   }
 }
 
-/** Loads the server copy when this browser has no local draft (e.g. storage was trimmed). */
-export async function loadServerDraft(key: string): Promise<InvitationDetails | null> {
-  const ref = readServerRef(key);
-  if (!ref) return null;
-  try {
-    const response = await fetch(`/api/invitations/${ref.id}`, { headers: { Authorization: `Bearer ${ref.token}` }, cache: "no-store" });
-    if (response.status === 404) {
-      writeServerRef(key, null);
-      return null;
-    }
-    if (!response.ok) return null;
-    const body = (await response.json()) as { details?: InvitationDetails };
-    return body.details ?? null;
-  } catch {
-    return null;
-  }
-}
-
 // --- Checkout ---------------------------------------------------------------
 
 export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme"> };
@@ -174,4 +156,32 @@ export async function loadGuestStatus(invitationId: string, token: string): Prom
 export function formatSum(amountMinor: number, locale: "uz" | "ru" | "en") {
   const sum = new Intl.NumberFormat(locale === "en" ? "en-US" : "ru-RU", { maximumFractionDigits: 2 }).format(amountMinor / 100);
   return locale === "en" ? `${sum} UZS` : locale === "ru" ? `${sum} сум` : `${sum} so‘m`;
+}
+
+// --- Reopening the builder ----------------------------------------------------
+
+export type BuilderAction = "reuse" | "new" | "ask";
+
+/**
+ * What the builder does with the invitation this browser already has for a combination.
+ * An unknown answer (offline, expired) keeps it: syncDraft deals with a missing one.
+ */
+export function builderAction(ref: ServerDraftRef | null, status: GuestStatus["status"] | "not_found" | null): BuilderAction {
+  if (!ref || status === null || status === "not_found" || status === "draft") return "reuse";
+  return status === "pending_payment" ? "ask" : "new";
+}
+
+/**
+ * Frees the combination for a new draft. The old invitation keeps its access token,
+ * so it stays in "My invitations". Returns false when storage refuses the token.
+ */
+export function detachInvitation(draftKey: string, ref: ServerDraftRef) {
+  try {
+    window.localStorage.setItem(accessKey(ref.id), ref.token);
+    window.localStorage.removeItem(serverRefKey(draftKey));
+    window.localStorage.removeItem(draftKey);
+    return true;
+  } catch {
+    return false;
+  }
 }

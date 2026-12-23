@@ -38,4 +38,10 @@ PO request: present the catalogue like a film streaming site (hero carousel, cat
 - Owner: Team Lead → Product Owner.
 - Evidence: `tsc`, `eslint`, `test:unit` (includes search tests), `validate`, `build`; `docs/design/screenshots/catalogue-{390,1280}.jpg`, `catalogue-search-390.jpg`, `preview-dark-390.jpg`, `my-390.jpg`. The published card in `my-390.jpg` is a test-database row marked published by hand, not a real payment.
 - Not verified: real iOS/Android devices, screen reader, the pending-payment card, clicking through Continue/Open and typing in the search field in a browser.
-- Known limit (existing behaviour): the builder keeps one draft per language, event type and template, so after paying for one, a second invitation with the same combination reopens the paid invitation, which can no longer be edited.
+
+## Fix: a second invitation after payment (approved by the PO)
+- Bug: the builder keeps one draft per language, event type and template, so after payment the same combination reopened the paid invitation, which cannot be edited.
+- Fix: on open the builder checks the server status. `paid`, `published` and `cancelled` start an empty draft (with a link to the paid one); `pending_payment` asks «Продолжить оплату» / «Создать новое»; drafts are unchanged. The old invitation keeps its access token, so it stays in «Мои приглашения».
+- Evidence: `tsc`, `eslint`, `test:unit` (46, includes `draft-sync.test.ts`), `validate`, `build`; headless Chrome against the test database (published and pending rows set by hand, then deleted): published → empty draft, notice, both listed in `/ru/my`; pending → both choices work; draft restored as before.
+- Not verified: a real payment, uz/en in a browser, visual check of the new notice.
+- Known limit: if an old pending payment is later cancelled after «Создать новое», that old entry's «Продолжить» in `/my` opens the builder's current draft, not the old one.
