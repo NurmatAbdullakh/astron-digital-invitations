@@ -21,6 +21,7 @@ const copy = {
     noAccessTitle: "Buyurtma topilmadi", noAccessHelp: "Buyurtma holatini faqat taklifnoma yaratilgan qurilma va brauzerda ko‘rish mumkin.",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
     copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
+    trialTitle: "Sinov versiyasi {date} gacha", trialHelp: "Mehmonlar taklifnomani ochishi mumkin. Muddat tugashidan oldin to‘lang — havola o‘zgarmaydi.", trialPay: "To‘lash va doimiy saqlash", trialEndedTitle: "Sinov davri tugadi", trialEndedHelp: "Mehmonlar taklifnoma hozircha faol emasligini ko‘rishadi. To‘lang — o‘sha havola yana ishlaydi.",
     retry: "Qayta to‘lash", edit: "Taklifnomani tahrirlash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
@@ -32,6 +33,7 @@ const copy = {
     noAccessTitle: "Заказ не найден", noAccessHelp: "Статус заказа можно посмотреть только на том устройстве и в том браузере, где создавали приглашение.",
     offline: "Нет связи с сервером. Пробуем снова…",
     copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
+    trialTitle: "Пробная версия до {date}", trialHelp: "Гости уже могут открыть приглашение. Оплатите до окончания — ссылка останется прежней.", trialPay: "Оплатить и сохранить навсегда", trialEndedTitle: "Пробный период закончился", trialEndedHelp: "Гости видят, что приглашение пока не активно. Оплатите — и та же ссылка снова заработает.",
     retry: "Оплатить снова", edit: "Изменить приглашение", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
@@ -43,6 +45,7 @@ const copy = {
     noAccessTitle: "Order not found", noAccessHelp: "The order status is available only on the device and browser where the invitation was created.",
     offline: "Server unavailable. Trying again…",
     copy: "Copy link", copied: "Link copied", share: "Share", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
+    trialTitle: "Trial until {date}", trialHelp: "Guests can already open the invitation. Pay before it ends — the link stays the same.", trialPay: "Pay and keep it for good", trialEndedTitle: "The trial has ended", trialEndedHelp: "Guests see that the invitation is not active yet. Pay and the same link works again.",
     retry: "Pay again", edit: "Edit invitation", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
   },
 } as const;
@@ -83,27 +86,32 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
 
   const publicUrl = state !== "loading" && state !== "not_found" && state.status === "published" && state.publicSlug && origin
     ? `${origin}/${state.locale}/i/${state.publicSlug}` : "";
+  // Free trial: an unpaid invitation whose link already works (publicSlug is only sent while it runs).
+  const unpaid = state !== "loading" && state !== "not_found" && (state.status === "draft" || state.status === "pending_payment");
+  const trialUrl = unpaid && state.trialEndsAt && state.publicSlug && origin ? `${origin}/${state.locale}/i/${state.publicSlug}` : "";
+  const trialEnded = unpaid && Boolean(state.trialEndsAt) && !state.publicSlug;
+  const shareUrl = publicUrl || trialUrl;
 
   useEffect(() => {
-    if (!publicUrl) return;
+    if (!shareUrl) return;
     let cancelled = false;
-    void QRCode.toDataURL(publicUrl, { width: 640, margin: 2, errorCorrectionLevel: "M", color: { dark: "#1f2a1f", light: "#ffffff" } })
+    void QRCode.toDataURL(shareUrl, { width: 640, margin: 2, errorCorrectionLevel: "M", color: { dark: "#1f2a1f", light: "#ffffff" } })
       .then((url) => { if (!cancelled) setQr(url); })
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, [publicUrl]);
+  }, [shareUrl]);
 
   async function copyLink() {
-    try { await navigator.clipboard.writeText(publicUrl); setNotice(t.copied); } catch { setNotice(publicUrl); }
+    try { await navigator.clipboard.writeText(shareUrl); setNotice(t.copied); } catch { setNotice(shareUrl); }
   }
   async function share() {
     if (!navigator.share) { await copyLink(); return; }
-    try { await navigator.share({ url: publicUrl }); } catch { /* cancelled */ }
+    try { await navigator.share({ url: shareUrl }); } catch { /* cancelled */ }
   }
 
   const status = state === "loading" || state === "not_found" ? null : state;
   const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}` : `/${locale}/templates`;
-  const failed = status && (status.status === "draft" || status.status === "cancelled");
+  const failed = status && (status.status === "draft" || status.status === "cancelled") && !trialUrl && !trialEnded;
 
   return (
     <main className="order-page">
@@ -140,9 +148,21 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
             <figcaption><a href={qr} download={`astron-invitation-${status?.publicSlug ?? "qr"}.png`}>{t.download}</a></figcaption>
           </figure>}
         </>}
-        {publicUrl && <RsvpSummary locale={locale} invitationId={invitationId} />}
-        {publicUrl && <GuestList locale={locale} invitationId={invitationId} />}
-        {publicUrl && <WishesList locale={locale} invitationId={invitationId} />}
+        {trialUrl && status?.status === "draft" && <>
+          <h1>{t.trialTitle.replace("{date}", new Intl.DateTimeFormat(locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(status.trialEndsAt ?? "")))}</h1>
+          <p>{t.trialHelp}</p>
+          <div className="order-link"><input readOnly aria-label={t.copy} value={trialUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
+          {notice && <p className="order-notice" role="status">{notice}</p>}
+          <div className="order-actions">
+            <Link className="order-primary btn-sheen" href={retryHref}>{t.trialPay} →</Link>
+            <a className="order-secondary" href={trialUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
+            <button type="button" className="order-secondary" onClick={() => void share()}>{t.share} ↗</button>
+          </div>
+        </>}
+        {trialEnded && status?.status === "draft" && <><h1>{t.trialEndedTitle}</h1><p>{t.trialEndedHelp}</p><Link className="order-primary" href={retryHref}>{t.trialPay} →</Link></>}
+        {shareUrl && <RsvpSummary locale={locale} invitationId={invitationId} />}
+        {shareUrl && <GuestList locale={locale} invitationId={invitationId} />}
+        {shareUrl && <WishesList locale={locale} invitationId={invitationId} />}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}
         {status?.order && <dl className="order-meta">
           <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>

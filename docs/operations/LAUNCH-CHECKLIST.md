@@ -10,7 +10,7 @@ Merging to `main` deploys the app to the Contabo VPS (`deploy.yml`). Checkout st
 ## 2. Database (operator on the VPS)
 
 - [ ] Take a backup and read it back (`CONTABO-POSTGRESQL-RUNBOOK.md`, "Backup and restore policy").
-- [ ] Apply migrations `001`–`005` (guest replies, guest list, photos and guest book): `docker compose -f compose.production.yml --profile release run --rm migrate`.
+- [ ] Apply migrations `001`–`006` (guest replies, guest list, photos and guest book, free trial): `docker compose -f compose.production.yml --profile release run --rm migrate`.
 - [ ] Nginx site has `client_max_body_size 2m;` (photo uploads, see `ops/nginx-invitation.conf.example`), then `nginx -t` and reload.
 - [ ] `GET /api/ready` → 200.
 
@@ -24,6 +24,7 @@ Merging to `main` deploys the app to the Contabo VPS (`deploy.yml`). Checkout st
 | `INVITATION_PRICE_UZS` | Whole sum, 1 000 – 10 000 000. Leave empty to keep checkout off. |
 | `PAYME_MERCHANT_ID`, `PAYME_KEY` | From the Payme business cabinet. Use the **test** key with `PAYME_CHECKOUT_URL=https://checkout.test.paycom.uz` first. |
 | `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY` | From the Click merchant cabinet. |
+| `TRIAL_DAYS`, `TRIAL_GUEST_LIMIT` | Free trial. Leave `TRIAL_DAYS` empty (trial off) until the Product Owner approves it; 1–14 days, guest cap defaults to 20. |
 
 Then redeploy (workflow dispatch) so the container picks up the new environment.
 

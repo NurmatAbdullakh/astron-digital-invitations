@@ -5,7 +5,8 @@ import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { invitationDetailLimits, invitationMusicThemes, isAllowedGiftUrl, isAllowedMapUrl, isValidCardNumber, isValidTime, normalizeCardNumber, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type InvitationMusicTheme, type ScheduleItem } from "@/lib/invitations/draft";
-import { accessKey, forgetServerDraft, formatSum, loadCheckoutOffer, loadGuestStatus, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type ServerDraftRef, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { accessKey, forgetServerDraft, formatSum, loadCheckoutOffer, loadGuestStatus, loadServerDraft, readServerRef, serverRefKey, startCheckout, startTrial, syncDraft, type CheckoutOffer, type ServerDraftRef, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { pluralize } from "@/lib/invitations/extras-copy";
 import { InvitationMusic } from "@/lib/music/engine";
 import PhotoUploader from "./PhotoUploader";
 
@@ -42,6 +43,8 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 
 const copy = {
   uz: {
+    trialTitle: "Bepul sinab ko‘ring", trialHelp: "Havola darhol ishlaydi — {days} {daysWord}, {guests} tagacha mehmon. Yoqsa, to‘lang — o‘sha havola doimiy qoladi.", trialStart: "Sinov davrini boshlash", trialStarting: "Ishga tushirilmoqda…", daysWord: "kun",
+    trialActive: "Sinov versiyasi {date} gacha", trialActiveHelp: "Mehmonlar taklifnomani ochishi mumkin. Muddat tugashidan oldin to‘lang — havola o‘zgarmaydi.", trialEnded: "Sinov davri tugadi — to‘lang, havola yana ishlaydi.", trialTooSoon: "Sinov davri tadbirgacha {days} kundan ko‘p qolganda mavjud.", trialUsed: "Bu taklifnoma uchun sinov davri allaqachon bo‘lgan.", trialError: "Sinov davrini boshlab bo‘lmadi. Qayta urinib ko‘ring.", trialDate: "Sinov davrida tadbir sanasi uning tugashidan keyin bo‘lishi kerak.", trialOpen: "Taklifnomani ochish", trialGuests: "Mehmonlar va javoblar", trialCopy: "Havolani nusxalash",
     mediaTitle: "Suratlar va musiqa", mediaHelp: "Bir nechta suratingizni qo‘shing va kayfiyatga mos musiqani tanlang. Bu qadam ixtiyoriy.",
     photosLabel: "Suratlar", photosHelp: "6 tagacha surat. Biz ularni kichraytiramiz va joylashuv ma’lumotlarini olib tashlaymiz.", photosAdd: "Surat qo‘shish", photosUploading: "Yuklanmoqda…", photosRemove: "Suratni o‘chirish", photosError: "Suratni yuklab bo‘lmadi. Boshqa suratni tanlang.", photosFull: "6 ta surat — bu maksimum.", photosOffline: "Server bilan aloqa yo‘q. Birozdan so‘ng qayta urinib ko‘ring.", photosLocked: "Bu taklifnomaga endi surat qo‘shib bo‘lmaydi.", photosCount: "{n} / {max}",
     musicLabel: "Fon musiqasi", musicHelp: "Mehmon taklifnomani ochganda yoqiladi; uni istalgan payt o‘chirsa bo‘ladi. Musiqa brauzerda yaratiladi.", musicNone: "Musiqasiz", musicNames: { tender: "Nafislik — sokin pianino", waltz: "Vals — yengil va bayramona", silk: "Ipak yo‘li — sharqona ohang" }, musicListen: "Tinglash", musicStop: "To‘xtatish",
@@ -72,6 +75,8 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
+    trialTitle: "Попробуйте бесплатно", trialHelp: "Ссылка заработает сразу — на {days} {daysWord}, до {guests} гостей. Понравится — оплатите, и та же ссылка останется навсегда.", trialStart: "Начать пробный период", trialStarting: "Запускаем…", daysWord: "день|дня|дней",
+    trialActive: "Пробная версия до {date}", trialActiveHelp: "Гости уже могут открыть приглашение. Оплатите до окончания — ссылка не изменится.", trialEnded: "Пробный период закончился — оплатите, и ссылка снова заработает.", trialTooSoon: "Пробный период доступен, если до события больше {days} дней.", trialUsed: "Пробный период для этого приглашения уже был.", trialError: "Не удалось начать пробный период. Попробуйте ещё раз.", trialDate: "Во время пробного периода дата события должна быть позже его окончания.", trialOpen: "Открыть приглашение", trialGuests: "Гости и ответы", trialCopy: "Скопировать ссылку",
     mediaTitle: "Фото и музыка", mediaHelp: "Добавьте несколько ваших фото и выберите музыку под настроение. Этот шаг необязательный.",
     photosLabel: "Фотографии", photosHelp: "До 6 фото. Мы уменьшим их и уберём данные о месте съёмки.", photosAdd: "Добавить фото", photosUploading: "Загружаем…", photosRemove: "Удалить фото", photosError: "Не удалось загрузить фото. Выберите другое.", photosFull: "6 фото — это максимум.", photosOffline: "Нет связи с сервером. Попробуйте чуть позже.", photosLocked: "В это приглашение больше нельзя добавлять фото.", photosCount: "{n} из {max}",
     musicLabel: "Фоновая музыка", musicHelp: "Включится, когда гость откроет приглашение; её можно выключить в любой момент. Музыка создаётся прямо в браузере.", musicNone: "Без музыки", musicNames: { tender: "Нежность — спокойное фортепиано", waltz: "Вальс — лёгкий и праздничный", silk: "Шёлковый путь — восточный мотив" }, musicListen: "Послушать", musicStop: "Стоп",
@@ -102,6 +107,8 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
+    trialTitle: "Try it free", trialHelp: "Your link works right away — for {days} {daysWord}, up to {guests} guests. Like it? Pay and the same link stays for good.", trialStart: "Start free trial", trialStarting: "Starting…", daysWord: "day|days",
+    trialActive: "Trial until {date}", trialActiveHelp: "Guests can already open the invitation. Pay before it ends — the link stays the same.", trialEnded: "The trial has ended — pay and the link works again.", trialTooSoon: "The trial is available when the event is more than {days} days away.", trialUsed: "This invitation has already had its trial.", trialError: "Could not start the trial. Please try again.", trialDate: "During the trial the event date must be after the trial ends.", trialOpen: "Open invitation", trialGuests: "Guests and replies", trialCopy: "Copy link",
     mediaTitle: "Photos and music", mediaHelp: "Add a few of your photos and pick music for the mood. This step is optional.",
     photosLabel: "Photos", photosHelp: "Up to 6 photos. We make them smaller and remove location data.", photosAdd: "Add photos", photosUploading: "Uploading…", photosRemove: "Remove photo", photosError: "Could not upload this photo. Try another one.", photosFull: "6 photos is the maximum.", photosOffline: "Server unavailable. Please try again shortly.", photosLocked: "Photos can no longer be added to this invitation.", photosCount: "{n} of {max}",
     musicLabel: "Background music", musicHelp: "Starts when a guest opens the invitation; they can turn it off any time. The music is made in the browser.", musicNone: "No music", musicNames: { tender: "Tender — calm piano", waltz: "Waltz — light and festive", silk: "Silk Road — an eastern tune" }, musicListen: "Listen", musicStop: "Stop",
@@ -161,6 +168,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [paidOrderId, setPaidOrderId] = useState("");
   // Set when this browser's invitation is already paid: the builder then edits it in place.
   const [live, setLive] = useState<{ id: string; slug: string | null } | null>(null);
+  // Free trial of an unpaid invitation: its link works until endsAt.
+  const [trial, setTrial] = useState<{ id: string; slug: string | null; endsAt: string; active: boolean } | null>(null);
+  const [trialBusy, setTrialBusy] = useState(false);
   const dirty = useRef(false);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
@@ -224,6 +234,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
         dirty.current = false;
         setForm({ type, template: templateId, ...status.details });
         setLive({ id: ref.id, slug: status.publicSlug });
+      } else if (status.trialEndsAt) {
+        try { window.localStorage.setItem(accessKey(ref.id), ref.token); } catch { /* storage blocked */ }
+        setTrial({ id: ref.id, slug: status.publicSlug, endsAt: status.trialEndsAt, active: Boolean(status.publicSlug) });
       }
     });
     return () => { cancelled = true; };
@@ -355,6 +368,27 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     if (result.reason === "incomplete") { setStepIndex(0); setError(t.required); return; }
     setError(result.reason === "phone" ? t.phoneError : t.checkoutOffline);
   }
+  async function beginTrial() {
+    if (!form.hosts.trim() || !validDate(form.date)) {
+      setStepIndex(!form.hosts.trim() ? 0 : 2); setError(t.required); return;
+    }
+    setError(""); setNotice(""); setTrialBusy(true); dirty.current = false;
+    try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
+    const result = await startTrial(serverRefKey(storageKey), toDraft(form));
+    setTrialBusy(false);
+    if (result.ok) {
+      setTrial({ id: readServerRef(serverRefKey(storageKey))?.id ?? "", slug: result.publicSlug, endsAt: result.trialEndsAt, active: true });
+      return;
+    }
+    const days = offer && offer !== "loading" ? offer.trialDays ?? 0 : 0;
+    if (result.reason === "incomplete") { setStepIndex(0); setError(t.required); return; }
+    setError(result.reason === "too_soon" ? t.trialTooSoon.replace("{days}", String(days)) : result.reason === "used" ? t.trialUsed : result.reason === "paid" ? t.checkoutPaid : t.trialError);
+  }
+  async function copyTrialLink() {
+    if (!trial?.slug) return;
+    const url = `${window.location.origin}/${locale}/i/${trial.slug}`;
+    try { await navigator.clipboard.writeText(url); setNotice(t.copied); } catch { setNotice(url); }
+  }
   async function copyLink() {
     if (!shareUrl) return;
     try { await navigator.clipboard.writeText(shareUrl); setNotice(t.copied); }
@@ -446,6 +480,21 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
                 <button type="button" onClick={startNewInvitation}>{t.liveNew}</button>
               </div>
             </div>}
+            {!live && offer && offer !== "loading" && (offer.trialDays ?? 0) > 0 && <div className={`guided-trial ${trial?.active ? "is-active" : ""}`} role="status">
+              {trial?.active ? <>
+                <strong>{t.trialActive.replace("{date}", new Intl.DateTimeFormat(locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(trial.endsAt)))}</strong>
+                <p>{t.trialActiveHelp}</p>
+                <div className="guided-live-actions">
+                  {trial.slug && <a className="guided-live-primary" href={`/${locale}/i/${trial.slug}`} target="_blank" rel="noopener noreferrer">{t.trialOpen} ↗</a>}
+                  {trial.id && <Link href={`/${locale}/order/${trial.id}`}>{t.trialGuests} →</Link>}
+                  <button type="button" onClick={() => void copyTrialLink()}>{t.trialCopy}</button>
+                </div>
+              </> : trial ? <p>{t.trialEnded}</p> : <>
+                <strong>{t.trialTitle}</strong>
+                <p>{t.trialHelp.replace("{days}", String(offer.trialDays)).replace("{daysWord}", pluralize(t.daysWord, offer.trialDays ?? 0, locale)).replace("{guests}", String(offer.trialGuests ?? 20))}</p>
+                <button type="button" className="guided-trial-start btn-sheen" disabled={trialBusy} onClick={() => void beginTrial()}>{trialBusy ? t.trialStarting : t.trialStart}</button>
+              </>}
+            </div>}
             {!live && offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
               <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
@@ -460,7 +509,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           </div>}
           {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
           {notice && !shareUrl && <p className="guided-notice" role="status">{notice}</p>}
-          {(syncState === "offline" || syncState === "lost" || syncState === "locked" || syncState === "expired" || syncState === "incomplete") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "expired" ? t.liveExpired : syncState === "incomplete" ? t.liveIncomplete : t.syncLocked}</p>}
+          {(syncState === "offline" || syncState === "lost" || syncState === "locked" || syncState === "expired" || syncState === "incomplete" || syncState === "trialDate") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "expired" ? t.liveExpired : syncState === "incomplete" ? t.liveIncomplete : syncState === "trialDate" ? t.trialDate : t.syncLocked}</p>}
           <div className="guided-step-footer">
             <div className="guided-footer-left"><button type="button" className="guided-save" onClick={() => void saveDraft()}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{syncState === "saving" ? t.syncSaving : syncState === "saved" ? (live ? t.liveSaved : t.syncSaved) : syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "locked" ? t.syncLocked : t.local}</span>}</div>
             <div className="guided-footer-actions">

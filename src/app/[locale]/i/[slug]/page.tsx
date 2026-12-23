@@ -10,7 +10,7 @@ import { hasGift, invitationLocales, type InvitationLocale } from "@/lib/invitat
 import { sealText } from "@/lib/invitations/initials";
 import { getInvitationTemplate } from "@/lib/invitations/templates";
 import { getGuestForLink } from "@/server/guests/service";
-import { getPublishedInvitation } from "@/server/invitations/service";
+import { getPublishedInvitation, hasTrialEnded } from "@/server/invitations/service";
 import { getInvitationPhotos } from "@/server/photos/service";
 import { getPublicWishes } from "@/server/wishes/service";
 import { extrasCopy } from "@/lib/invitations/extras-copy";
@@ -22,9 +22,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 const translations = {
-  uz: { invite: "SIZNI TAKLIF ETAMIZ", date: "TADBIR SANASI", place: "MANZIL", note: "Sizni kutib qolamiz", back: "Siz ham taklifnoma yarating", open: "Taklifnomani ochish" },
-  ru: { invite: "ПРИГЛАШАЕМ ВАС", date: "ДАТА СОБЫТИЯ", place: "МЕСТО ПРОВЕДЕНИЯ", note: "Будем рады вас видеть", back: "Создайте своё приглашение", open: "Открыть приглашение" },
-  en: { invite: "YOU ARE INVITED", date: "EVENT DATE", place: "LOCATION", note: "We look forward to seeing you", back: "Create your own invitation", open: "Open invitation" },
+  uz: { invite: "SIZNI TAKLIF ETAMIZ", date: "TADBIR SANASI", place: "MANZIL", note: "Sizni kutib qolamiz", back: "Siz ham taklifnoma yarating", open: "Taklifnomani ochish", trial: "Taklifnomaning sinov versiyasi", pausedTitle: "Taklifnoma hozircha faol emas", pausedHelp: "Uni tez orada ochish mumkin bo‘ladi. Havolani sizga yuborgan kishiga murojaat qiling." },
+  ru: { invite: "ПРИГЛАШАЕМ ВАС", date: "ДАТА СОБЫТИЯ", place: "МЕСТО ПРОВЕДЕНИЯ", note: "Будем рады вас видеть", back: "Создайте своё приглашение", open: "Открыть приглашение", trial: "Пробная версия приглашения", pausedTitle: "Приглашение пока не активно", pausedHelp: "Скоро его снова можно будет открыть. Если вопрос срочный — напишите тому, кто прислал ссылку." },
+  en: { invite: "YOU ARE INVITED", date: "EVENT DATE", place: "LOCATION", note: "We look forward to seeing you", back: "Create your own invitation", open: "Open invitation", trial: "Trial version of this invitation", pausedTitle: "This invitation is not active yet", pausedHelp: "It will be available again soon. If it is urgent, ask the person who sent you the link." },
 } as const;
 
 const dateLocales: Record<InvitationLocale, string> = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" };
@@ -41,9 +41,20 @@ export default async function PublishedInvitationPage({ params, searchParams }: 
     // Storage unavailable: show the standard not-found page rather than an error stack.
     notFound();
   }
-  if (!invitation) notFound();
-
   const t = translations[locale as InvitationLocale];
+  if (!invitation) {
+    // A free trial that ended without payment: guests who got the link see a calm note, no details.
+    if (await hasTrialEnded(slug).catch(() => false)) {
+      return (
+        <main className="public-invitation-page public-invitation-paused">
+          <section><span aria-hidden="true">✉</span><h1>{t.pausedTitle}</h1><p>{t.pausedHelp}</p></section>
+          <footer className="public-invite-footer"><span>Astron · Digital invitations</span><Link href={`/${locale}/templates`}>{t.back} ↗</Link></footer>
+        </main>
+      );
+    }
+    notFound();
+  }
+
   // A personal link (?g=code) greets the guest by name; anything else shows the general invitation.
   const guestCode = typeof query.g === "string" ? query.g : undefined;
   const guestRow = await getGuestForLink(slug, guestCode).catch(() => null);
@@ -64,6 +75,7 @@ export default async function PublishedInvitationPage({ params, searchParams }: 
 
   return (
     <main className="public-invitation-page">
+      {invitation.status !== "published" && <p className="public-trial-ribbon">{t.trial} · Astron</p>}
       <EnvelopeIntro openLabel={t.open} initials={sealText(details.hosts || details.title)} addressee={guest ? { label: extrasCopy[locale as InvitationLocale].to, name: guest.name } : undefined}>
         <InvitationArtwork template={template.id} theme={template.theme} invitationLabel={t.invite}
           dateCaption={t.date} hosts={details.hosts || details.title} title={details.title}

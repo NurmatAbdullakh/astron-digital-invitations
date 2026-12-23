@@ -6,7 +6,7 @@ import { extrasCopy } from "@/lib/invitations/extras-copy";
 import { guestLimits, guestLink, parseGuestNames, type InvitationGuest } from "@/lib/invitations/guests";
 import { readAccessToken } from "@/lib/invitations/draft-sync";
 
-type Data = { publicSlug: string | null; locale: InvitationLocale; guests: InvitationGuest[] };
+type Data = { publicSlug: string | null; locale: InvitationLocale; limit?: number; guests: InvitationGuest[] };
 
 /** Owner's guest list: personal links to send, and who has replied. */
 export default function GuestList({ locale, invitationId }: { locale: InvitationLocale; invitationId: string }) {
@@ -42,7 +42,7 @@ export default function GuestList({ locale, invitationId }: { locale: Invitation
     setBusy(true); setError("");
     try {
       const response = await request({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names }) });
-      if (response?.status === 409) { setError(t.guestsFull); return; }
+      if (response?.status === 409) { const body = (await response.json().catch(() => ({}))) as { limit?: number }; setError(t.guestsFull.replace("{n}", String(body.limit ?? data?.limit ?? guestLimits.perInvitation))); return; }
       if (!response?.ok) { setError(t.guestsError); return; }
       const body = (await response.json()) as { guests: InvitationGuest[] };
       setData((current) => current ? { ...current, guests: body.guests } : current);

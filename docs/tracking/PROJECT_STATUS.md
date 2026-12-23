@@ -12,5 +12,6 @@
 | RSVP, programme, countdown, directions | TASK-ASTRON-RSVP-001, stacked PR |
 | Personal guest links, edits after payment | TASK-ASTRON-GUESTS-001, stacked PR |
 | Photo gallery, music, guest book, gift details | TASK-ASTRON-EXTRAS-001, stacked PR |
+| Free trial (off until the PO turns it on) | TASK-ASTRON-TRIAL-001, stacked PR |
 
 Blockers: see `BLOCKERS.md`.

@@ -19,7 +19,7 @@ export const extrasCopy = {
     ownerTitle: "Mehmonlar javoblari", ownerEmpty: "Hozircha javob yo‘q. Havolani mehmonlarga yuboring.", ownerComing: "Keladi", ownerGuests: "Mehmonlar", ownerDeclined: "Kelmaydi", ownerOff: "Bu taklifnomada javob shakli o‘chirilgan.", ownerRefresh: "Yangilash",
     guestsTitle: "Mehmonlar ro‘yxati", guestsHelp: "Har bir mehmon o‘z ismi yozilgan shaxsiy havolani oladi, javobi esa ro‘yxatda ko‘rinadi.", guestsInput: "Mehmonlar — har biri yangi qatorda", guestsPlaceholder: "Dilshod va Nigora\nSardor aka oilasi bilan", guestsAdd: "Ro‘yxatga qo‘shish", guestsAdding: "Qo‘shilmoqda…",
     guestsCount: "Ro‘yxatda", guestsAnswered: "javob berdi", guestsWaiting: "Javob kutilmoqda", guestsComing: "Keladi", guestsDeclined: "Kelmaydi", guestsCopy: "Nusxalash", guestsCopied: "Nusxalandi", guestsShare: "Ulashish", guestsRemove: "O‘chirish", guestsRemoveConfirm: "{name} ro‘yxatdan o‘chirilsinmi?",
-    guestsError: "Ro‘yxatni saqlab bo‘lmadi. Har bir ism 80 belgidan oshmasin, bir martada 200 tagacha.", guestsFull: "Ro‘yxat to‘lgan (1000 mehmon).", guestsMessage: "{name}, sizni bayramimizga taklif qilamiz!",
+    guestsError: "Ro‘yxatni saqlab bo‘lmadi. Har bir ism 80 belgidan oshmasin, bir martada 200 tagacha.", guestsFull: "Ro‘yxat to‘lgan: ko‘pi bilan {n} mehmon.", guestsMessage: "{name}, sizni bayramimizga taklif qilamiz!",
   },
   ru: {
     musicOn: "Включить музыку", musicOff: "Выключить музыку",
@@ -37,7 +37,7 @@ export const extrasCopy = {
     ownerTitle: "Ответы гостей", ownerEmpty: "Ответов пока нет. Отправьте ссылку гостям.", ownerComing: "Придут", ownerGuests: "Гостей", ownerDeclined: "Не придут", ownerOff: "В этом приглашении форма ответа выключена.", ownerRefresh: "Обновить",
     guestsTitle: "Список гостей", guestsHelp: "Каждый гость получит личную ссылку со своим именем, а его ответ появится в списке.", guestsInput: "Гости — каждый с новой строки", guestsPlaceholder: "Дильшод и Нигора\nСемья Каримовых", guestsAdd: "Добавить в список", guestsAdding: "Добавляем…",
     guestsCount: "В списке", guestsAnswered: "ответили", guestsWaiting: "Ждём ответа", guestsComing: "Придут", guestsDeclined: "Не придут", guestsCopy: "Скопировать", guestsCopied: "Скопировано", guestsShare: "Отправить", guestsRemove: "Удалить", guestsRemoveConfirm: "Удалить {name} из списка?",
-    guestsError: "Не удалось сохранить список. Каждое имя — до 80 символов, за раз — до 200 гостей.", guestsFull: "Список заполнен (1000 гостей).", guestsMessage: "{name}, приглашаем вас на наш праздник!",
+    guestsError: "Не удалось сохранить список. Каждое имя — до 80 символов, за раз — до 200 гостей.", guestsFull: "Список заполнен: максимум {n} гостей.", guestsMessage: "{name}, приглашаем вас на наш праздник!",
   },
   en: {
     musicOn: "Play music", musicOff: "Stop music",
@@ -55,7 +55,7 @@ export const extrasCopy = {
     ownerTitle: "Guest replies", ownerEmpty: "No replies yet. Send the link to your guests.", ownerComing: "Coming", ownerGuests: "Guests", ownerDeclined: "Not coming", ownerOff: "Replies are turned off for this invitation.", ownerRefresh: "Refresh",
     guestsTitle: "Guest list", guestsHelp: "Each guest gets a personal link with their name, and their reply shows up in this list.", guestsInput: "Guests — one per line", guestsPlaceholder: "Anna & Tom\nThe Karimov family", guestsAdd: "Add to list", guestsAdding: "Adding…",
     guestsCount: "On the list", guestsAnswered: "replied", guestsWaiting: "Waiting for reply", guestsComing: "Coming", guestsDeclined: "Not coming", guestsCopy: "Copy", guestsCopied: "Copied", guestsShare: "Send", guestsRemove: "Remove", guestsRemoveConfirm: "Remove {name} from the list?",
-    guestsError: "Could not save the list. Each name up to 80 characters, up to 200 guests at a time.", guestsFull: "The list is full (1,000 guests).", guestsMessage: "{name}, you are invited to our celebration!",
+    guestsError: "Could not save the list. Each name up to 80 characters, up to 200 guests at a time.", guestsFull: "The list is full: up to {n} guests.", guestsMessage: "{name}, you are invited to our celebration!",
   },
 } as const satisfies Record<InvitationLocale, Record<string, string>>;
 

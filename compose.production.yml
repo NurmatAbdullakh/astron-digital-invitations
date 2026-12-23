@@ -44,6 +44,9 @@ services:
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
       CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
       CLICK_PAY_URL: ${CLICK_PAY_URL:-https://my.click.uz/services/pay}
+      # Free trial stays off until the Product Owner approves it: TRIAL_DAYS 1..14, guest cap during the trial.
+      TRIAL_DAYS: ${TRIAL_DAYS:-}
+      TRIAL_GUEST_LIMIT: ${TRIAL_GUEST_LIMIT:-20}
       # Internal admin at /admin (HTTP Basic). Off (404) unless both are set; password ≥ 16 chars.
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

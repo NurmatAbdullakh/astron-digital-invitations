@@ -2,6 +2,7 @@ import { validateInvitationDraft } from "@/lib/invitations/draft";
 import { clientKey, createRateLimiter, errorResponse, isDatabaseUnavailable, json, readJsonBody } from "@/server/http";
 import { isUuid, readBearerToken } from "@/server/invitations/secrets";
 import { getGuestInvitationStatus } from "@/server/commerce/service";
+import { shareableSlug } from "@/server/invitations/repository";
 import { getGuestDraft, saveGuestDraft } from "@/server/invitations/service";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,8 @@ function present(record: Awaited<ReturnType<typeof getGuestDraft>> & object) {
     templateId: record.templateId,
     details: record.details,
     updatedAt: record.updatedAt,
-    publicSlug: record.status === "published" ? record.publicSlug : null,
+    publicSlug: shareableSlug(record),
+    trialEndsAt: record.trialEndsAt,
   };
 }
 
