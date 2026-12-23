@@ -4,12 +4,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Stage = "sealed" | "opening" | "open";
 
+// Fixed (not random) start delays, so the falling pieces look scattered yet render the same everywhere.
+const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90, 450, 240, 10, 360, 180, 510, 70, 280, 130, 400, 220, 40, 330, 170, 460, 110, 250];
+
 /**
  * Envelope opening for the public invitation (design spec E10). The invitation is
  * rendered from the start; the envelope is a decorative overlay with a real button.
- * Reduced motion skips straight to the open invitation.
+ * Reduced motion skips straight to the open invitation. Colours come from the template
+ * tokens (--t-env-*, see templates.css); `pieces` is 30 for the confetti template.
  */
-export default function EnvelopeIntro({ children, openLabel, initials }: { children: ReactNode; openLabel: string; initials: string }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14 }: { children: ReactNode; openLabel: string; initials: string; pieces?: number }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -54,7 +58,9 @@ export default function EnvelopeIntro({ children, openLabel, initials }: { child
       )}
       {stage !== "sealed" && (
         <div className="envelope-sparkles" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, index) => <i key={index} style={{ "--i": index } as React.CSSProperties} />)}
+          {Array.from({ length: pieces }, (_, index) => (
+            <i key={index} style={{ "--i": index, "--c": `var(--t-deco-${(index % 4) + 1}, var(--t-deco-1, var(--gold-soft)))`, "--delay": `${pieceDelays[index % pieceDelays.length]}ms` } as React.CSSProperties} />
+          ))}
         </div>
       )}
     </div>

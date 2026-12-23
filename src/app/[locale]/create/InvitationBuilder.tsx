@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import InvitationArtwork from "@/components/invitations/InvitationArtwork";
+import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
+import { dateParts } from "@/lib/invitations/content";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
 import { formatSum, loadCheckoutOffer, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
@@ -28,8 +29,8 @@ const copy = {
     messageTitle: "Mehmonlarga tilak qoldiramizmi?", messageHelp: "Qisqa va samimiy xabar yozing. Bu qadam ixtiyoriy.", messageLabel: "Shaxsiy xabar", messagePlaceholder: "Quvonchimizga sherik bo‘ling!", optional: "Ixtiyoriy", skip: "O‘tkazib yuborish",
     reviewTitle: "Taklifnomangiz tayyor ko‘rinadi", reviewHelp: "Barcha ma’lumotlarni tekshiring. O‘zgartirish kerak bo‘lsa, istalgan qadamga qayting.",
     share: "Havolani yaratish", copy: "Havolani nusxalash", copied: "Havola nusxalandi", shareReady: "Taklifnoma havolasi tayyor.", shareError: "Havolani yaratib bo‘lmadi. Matnni qisqartirib ko‘ring.",
-    eventNames: ["To‘y", "Tug‘ilgan kun", "Oilaviy bayram", "Korporativ", "Bitiruv"], templateNames: ["Botanika", "Editorial", "Minimal"],
-    invitation: "SIZNI TAKLIF ETAMIZ", dateCaption: "BAХTLI KUNIMIZ", location: "MANZIL", note: "Sizni quvonchli kunimizda kutamiz",
+    eventNames: ["To‘y", "Tug‘ilgan kun", "Oilaviy bayram", "Korporativ", "Bitiruv"],
+    note: "Sizni quvonchli kunimizda kutamiz",
     previewTitle: "Taklifnoma ko‘rinishi", edit: "O‘zgartirish", finish: "Tayyor!", finishHelp: "Havolani yaqinlaringizga yuboring. Ushbu MVP havolasi taklifnoma ma’lumotlarini URL ichida saqlaydi.",
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
@@ -47,8 +48,8 @@ const copy = {
     messageTitle: "Оставим пожелание гостям?", messageHelp: "Добавьте короткое личное сообщение. Этот шаг необязательный.", messageLabel: "Личное сообщение", messagePlaceholder: "Будем рады разделить этот день с вами!", optional: "Необязательно", skip: "Пропустить",
     reviewTitle: "Так будет выглядеть ваше приглашение", reviewHelp: "Проверьте детали. Вы можете вернуться к любому шагу и всё изменить.",
     share: "Создать ссылку", copy: "Скопировать ссылку", copied: "Ссылка скопирована", shareReady: "Ссылка на приглашение готова.", shareError: "Не удалось создать ссылку. Попробуйте сократить текст.",
-    eventNames: ["Свадьба", "День рождения", "Семейный праздник", "Корпоратив", "Выпускной"], templateNames: ["Ботаника", "Editorial", "Минимализм"],
-    invitation: "ПРИГЛАШАЕМ ВАС", dateCaption: "НАШ ОСОБЕННЫЙ ДЕНЬ", location: "МЕСТО", note: "Будем рады разделить этот день с вами",
+    eventNames: ["Свадьба", "День рождения", "Семейный праздник", "Корпоратив", "Выпускной"],
+    note: "Будем рады разделить этот день с вами",
     previewTitle: "Предпросмотр приглашения", edit: "Изменить", finish: "Готово!", finishHelp: "Отправьте ссылку близким. В этой версии данные приглашения хранятся прямо в ссылке.",
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
@@ -66,8 +67,8 @@ const copy = {
     messageTitle: "A note for your guests?", messageHelp: "Add a short personal message. This step is optional.", messageLabel: "Personal message", messagePlaceholder: "We would love to celebrate with you!", optional: "Optional", skip: "Skip this step",
     reviewTitle: "Your invitation is coming together", reviewHelp: "Review the details. You can return to any step and make changes.",
     share: "Create share link", copy: "Copy invitation link", copied: "Link copied", shareReady: "Your invitation link is ready.", shareError: "Could not create the link. Try shortening the text.",
-    eventNames: ["Wedding", "Birthday", "Family celebration", "Corporate", "Graduation"], templateNames: ["Botanical", "Editorial", "Minimal"],
-    invitation: "YOU ARE INVITED", dateCaption: "OUR SPECIAL DAY", location: "LOCATION", note: "We would love to celebrate with you",
+    eventNames: ["Wedding", "Birthday", "Family celebration", "Corporate", "Graduation"],
+    note: "We would love to celebrate with you",
     previewTitle: "Invitation preview", edit: "Edit", finish: "All ready!", finishHelp: "Send the link to your guests. In this MVP, invitation details are stored in the link itself.",
     titleDefault: ["Our wedding", "Birthday celebration", "Family celebration", "Celebration", "Graduation party"]
   }
@@ -163,12 +164,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     return () => window.clearTimeout(timer);
   }, [draftLoaded, form, persist]);
 
-  const dateLabel = useMemo(() => {
-    if (!form.date) return t.dateCaption;
-    const value = new Date(`${form.date}T12:00:00`);
-    if (Number.isNaN(value.getTime())) return t.dateCaption;
-    return new Intl.DateTimeFormat(locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US", { day: "numeric", month: "long", year: "numeric" }).format(value);
-  }, [form.date, locale, t.dateCaption]);
+  const dateLabel = useMemo(() => dateParts(form.date, locale)?.full ?? "", [form.date, locale]);
 
   function update<K extends keyof Invitation>(key: K, value: Invitation[K]) {
     dirty.current = true;
@@ -203,7 +199,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     }
     try {
       const url = new URL(`/${locale}/invite`, window.location.origin);
-      url.searchParams.set("data", JSON.stringify({ ...form, title: form.title.trim() || eventName, hosts: form.hosts.trim(), theme: selectedTemplate.theme }));
+      url.searchParams.set("data", JSON.stringify({ ...form, title: form.title.trim() || eventName, hosts: form.hosts.trim()}));
       if (url.toString().length > 5000) { setNotice(t.shareError); return; }
       setShareUrl(url.toString()); setNotice(t.shareReady);
     } catch { setNotice(t.shareError); }
@@ -243,9 +239,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
 
   const step = steps[stepIndex];
   const eventName = t.eventNames[eventIndex(type)];
+  // Until the host types, the live preview shows the builder's placeholder names.
   const hostsValue = form.hosts || (locale === "ru" ? "Анна и Михаил" : locale === "uz" ? "Aziza va Mirjalol" : "Anna & Michael");
   const titleValue = form.title || eventName;
-  const dateValue = form.date ? dateLabel : t.dateCaption;
   const isOptional = step === "time" || step === "venue" || step === "message";
   const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
   const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, review: t.reviewHelp }[step];
@@ -271,8 +267,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           {step === "venue" && <div className="guided-fields guided-related-fields"><label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} /></div>}
           {step === "message" && <div className="guided-fields"><label htmlFor="invitation-message">{t.messageLabel} <span className="guided-optional">· {t.optional}</span></label><textarea id="invitation-message" autoFocus value={form.message} onChange={(e) => update("message", e.target.value)} placeholder={t.messagePlaceholder} maxLength={220} rows={3} /></div>}
           {step === "review" && <div className="guided-review-card">
-            <div><span>{t.templateNames[["botanical", "editorial", "minimal"].indexOf(templateId)]}</span><strong>{form.hosts}</strong></div>
-            <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
+            <div><span>{selectedTemplate.name[locale]}</span><strong>{form.hosts}</strong></div>
+            <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
             {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
               <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
@@ -303,7 +299,10 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
         </section>
         <aside className="guided-preview-panel" aria-label={t.preview}>
           <div className="guided-preview-heading"><span>{t.preview}</span><span>✦ ASTRON</span></div>
-          <div className="guided-preview-stage"><InvitationArtwork template={templateId} theme={selectedTemplate.theme} invitationLabel={t.invitation} dateCaption={t.dateCaption} hosts={hostsValue} title={titleValue} date={dateValue} time={form.time} locationLabel={t.location} venue={form.venue} address={form.address} message={form.message || t.note} footerLabel="ASTRON STUDIO" compact /></div>
+          <div className="guided-preview-stage">
+            <TemplateThumb className="tpl-frame" template={selectedTemplate} locale={locale} eventType={type as InvitationEventType}
+              details={{ hosts: hostsValue, title: titleValue, date: form.date, time: form.time, venue: form.venue, address: form.address }} />
+          </div>
           <p className="guided-preview-caption">{t.previewTitle}</p>
         </aside>
       </div>

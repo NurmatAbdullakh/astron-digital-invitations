@@ -1,4 +1,6 @@
-const connectors = new Set(["и", "va", "and", "&", "+", "-", "—"]);
+/** Words that join two hosts ("Aziza va Mirjalol"); also used to split names in the templates. */
+export const joinerWords = ["va", "и", "and", "&", "+"] as const;
+const connectors = new Set<string>([...joinerWords, "-", "—"]);
 
 /**
  * Up to two initials for a seal, taken from the hosts line:

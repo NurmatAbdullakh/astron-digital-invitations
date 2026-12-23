@@ -5,10 +5,13 @@ import "./globals.css";
 import "./category.css";
 import "./catalog-first.css";
 import "./motion.css";
+import "./templates.css";
+import { templateFontVariables } from "./template-fonts";
 
 // Self-hosted at build time (CSP font-src 'self'); both have Cyrillic for the Russian UI.
-const serif = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const sans = Manrope({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
+// Manrope is the variable font (200–800): the templates use 200, 300 and 800 as well.
+const serif = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const sans = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-sans", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -29,5 +32,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8f7f2" };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="ru" className={`${serif.variable} ${sans.variable}`}><body>{children}</body></html>;
+  return <html lang="ru" className={`${serif.variable} ${sans.variable} ${templateFontVariables}`}><body>{children}</body></html>;
 }

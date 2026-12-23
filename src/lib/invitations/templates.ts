@@ -1,34 +1,236 @@
+import type { InvitationEventType, InvitationLocale } from "./draft";
+
+// The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
+// draft.ts (server validation) imports this file, so it must stay free of React and next/font.
+
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "prata" | "unbounded" | "plexMono";
+
+export type TemplateTokens = {
+  bg: string; surface: string; soft: string; ink: string; muted: string;
+  accent: string; accentInk: string; line: string;
+  heroBg: string; heroInk: string; heroAccent: string;
+  /** Decorative only, never text (except the pairs checked in spec §3.3). */
+  deco: readonly string[];
+};
+export type TemplateShape = { radius: string; controlRadius: string; border: string; shadow: string };
+export type EnvelopeTokens = {
+  paper: string; paperDeep: string; flap: string; seal: string; sealDeep: string; sealInk: string;
+  sealShape: "round" | "square" | "star" | "medallion";
+};
+
+type Localized = Readonly<Record<InvitationLocale, string>>;
+
+export type InvitationTemplate = {
+  id: string;
+  order: number;
+  name: Localized;
+  description: Localized;
+  recommendedFor: readonly InvitationEventType[];
+  fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey };
+  tokens: TemplateTokens;
+  shape: TemplateShape;
+  envelope: EnvelopeTokens;
+};
+
 export const invitationTemplates = [
   {
-    id: "botanical",
+    id: "botanical", order: 1,
     name: { uz: "Botanika", ru: "Ботаника", en: "Botanical" },
-    description: { uz: "Nafis va tabiiy", ru: "Нежный и природный", en: "Soft and natural" },
-    theme: "sage",
-    marker: "✳",
+    description: {
+      uz: "Ravoq va yashil novdalar — nafis va tabiiy",
+      ru: "Арка и живые ветви — нежно и естественно",
+      en: "An arched window of climbing greenery — soft and natural",
+    },
+    recommendedFor: ["wedding", "family"],
+    fonts: { heading: "cormorant", body: "manrope" },
+    tokens: {
+      bg: "#F3F4EE", surface: "#FBFBF7", soft: "#E6EADF", ink: "#24332A", muted: "#56645A",
+      accent: "#4F6B4B", accentInk: "#FFFFFF", line: "#D9DFD2",
+      heroBg: "#F3F4EE", heroInk: "#24332A", heroAccent: "#4F6B4B",
+      deco: ["#A9B9A0", "#C8D3BF"],
+    },
+    shape: { radius: "20px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 18px 40px -28px rgba(36,51,42,.35)" },
+    envelope: { paper: "#F1F2EA", paperDeep: "#E2E7DA", flap: "#DCE3D3", seal: "#4F6B4B", sealDeep: "#3C5239", sealInk: "#FFFFFF", sealShape: "round" },
   },
   {
-    id: "editorial",
-    name: { uz: "Editorial", ru: "Редакционный", en: "Editorial" },
-    description: { uz: "Zamonaviy va dadil", ru: "Современный и выразительный", en: "Modern and bold" },
-    theme: "sand",
-    marker: "A",
+    id: "editorial", order: 2,
+    name: { uz: "Editorial", ru: "Журнал", en: "Editorial" },
+    description: {
+      uz: "Jurnal muqovasidek: katta harflar va aniq setka",
+      ru: "Как обложка журнала: крупный шрифт и строгая сетка",
+      en: "Like a magazine cover: big type and a strict grid",
+    },
+    recommendedFor: ["wedding", "birthday", "corporate"],
+    fonts: { heading: "playfair", body: "manrope" },
+    tokens: {
+      bg: "#F5F0E8", surface: "#FFFFFF", soft: "#EDE4D8", ink: "#1B1916", muted: "#5C554D",
+      accent: "#A3442A", accentInk: "#FFFFFF", line: "#D9CFC2",
+      heroBg: "#F5F0E8", heroInk: "#1B1916", heroAccent: "#A3442A",
+      deco: ["#A3442A"],
+    },
+    shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-ink)", shadow: "none" },
+    envelope: { paper: "#EFE7DA", paperDeep: "#E3D8C8", flap: "#E8DECF", seal: "#1B1916", sealDeep: "#1B1916", sealInk: "#F5F0E8", sealShape: "square" },
   },
   {
-    id: "minimal",
+    id: "minimal", order: 3,
     name: { uz: "Minimal", ru: "Минимализм", en: "Minimal" },
-    description: { uz: "Sodda va ixcham", ru: "Просто и лаконично", en: "Simple and clean" },
-    theme: "rose",
-    marker: "✧",
+    description: {
+      uz: "Faqat sana va ismlar — ko‘p havo, ortiqcha hech narsa yo‘q",
+      ru: "Только дата и имена — много воздуха, ничего лишнего",
+      en: "Just the date and the names — lots of air, nothing extra",
+    },
+    recommendedFor: ["wedding", "family", "corporate", "graduation"],
+    fonts: { heading: "manrope", body: "manrope" },
+    tokens: {
+      bg: "#FBF8F7", surface: "#FFFFFF", soft: "#F3ECEB", ink: "#1F1B1C", muted: "#695F61",
+      accent: "#94505A", accentInk: "#FFFFFF", line: "#EAE2E2",
+      heroBg: "#FBF8F7", heroInk: "#1F1B1C", heroAccent: "#94505A",
+      deco: ["#94505A"],
+    },
+    shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-line)", shadow: "none" },
+    envelope: { paper: "#FFFFFF", paperDeep: "#F3ECEB", flap: "#F6F0EF", seal: "#94505A", sealDeep: "#94505A", sealInk: "#FFFFFF", sealShape: "round" },
   },
-] as const;
+  {
+    id: "night", order: 4,
+    name: { uz: "Yulduzli tun", ru: "Звёздная ночь", en: "Starry Night" },
+    description: {
+      uz: "To‘q osmon, yulduzlar va oltin — kechki bayram uchun",
+      ru: "Тёмное небо, звёзды и золото — для вечернего праздника",
+      en: "Midnight sky, stars and gold — for an evening celebration",
+    },
+    recommendedFor: ["wedding", "birthday", "corporate"],
+    fonts: { heading: "prata", body: "manrope" },
+    tokens: {
+      bg: "#0E1729", surface: "#16223A", soft: "#1D2C48", ink: "#F4ECDD", muted: "#B8B1A4",
+      accent: "#D8B46A", accentInk: "#1A1409", line: "#2B3A57",
+      heroBg: "#0E1729", heroInk: "#F4ECDD", heroAccent: "#D8B46A",
+      deco: ["#D8B46A", "#F4ECDD"],
+    },
+    shape: { radius: "6px", controlRadius: "6px", border: "1px solid var(--t-line)", shadow: "0 20px 50px -30px rgba(0,0,0,.6)" },
+    envelope: { paper: "#1D2C48", paperDeep: "#16223A", flap: "#22335A", seal: "#D8B46A", sealDeep: "#A8843F", sealInk: "#1A1409", sealShape: "round" },
+  },
+  {
+    id: "heritage", order: 5,
+    name: { uz: "Naqsh", ru: "Узоры", en: "Heritage" },
+    description: {
+      uz: "Milliy naqshlar, anor rangi va zarhal — oilaviy bayram uchun",
+      ru: "Национальные узоры, гранатовый цвет и золото — для семейного торжества",
+      en: "Uzbek-inspired patterns, pomegranate and gold — for family celebrations",
+    },
+    recommendedFor: ["family", "wedding"],
+    fonts: { heading: "prata", body: "manrope" },
+    tokens: {
+      bg: "#F8F1E6", surface: "#FFFBF4", soft: "#F1E3CF", ink: "#2B1F1A", muted: "#65554B",
+      accent: "#1F4E79", accentInk: "#FFFFFF", line: "#E6D6BF",
+      heroBg: "#8E2F25", heroInk: "#FFF6E8", heroAccent: "#E9C46A",
+      deco: ["#C9A227", "#2F7D7A", "#8E2F25", "#E9C46A"],
+    },
+    shape: { radius: "4px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 14px 34px -24px rgba(43,31,26,.4)" },
+    envelope: { paper: "#8E2F25", paperDeep: "#7A271F", flap: "#9A3A2E", seal: "#E9C46A", sealDeep: "#C9A227", sealInk: "#2B1F1A", sealShape: "medallion" },
+  },
+  {
+    id: "confetti", order: 6,
+    name: { uz: "Konfetti", ru: "Конфетти", en: "Confetti" },
+    description: {
+      uz: "Yorqin ranglar, katta harflar va konfetti — quvnoq bayram uchun",
+      ru: "Яркие цвета, крупные буквы и конфетти — для весёлого праздника",
+      en: "Bright colours, big letters and confetti — for a joyful party",
+    },
+    recommendedFor: ["birthday", "graduation"],
+    fonts: { heading: "unbounded", body: "manrope" },
+    tokens: {
+      bg: "#FFF3D1", surface: "#FFFFFF", soft: "#FFE7A8", ink: "#1D1A38", muted: "#4A4668",
+      accent: "#C8285A", accentInk: "#FFFFFF", line: "#1D1A38",
+      heroBg: "#FFF3D1", heroInk: "#1D1A38", heroAccent: "#C8285A",
+      deco: ["#FFB020", "#5BA3FF", "#14A38B", "#E8487A"],
+    },
+    shape: { radius: "20px", controlRadius: "999px", border: "2px solid var(--t-ink)", shadow: "6px 6px 0 var(--t-ink)" },
+    envelope: { paper: "#FFD6E2", paperDeep: "#FFC2D3", flap: "#FFB3C8", seal: "#FFB020", sealDeep: "#E89A0C", sealInk: "#1D1A38", sealShape: "star" },
+  },
+  {
+    id: "summit", order: 7,
+    name: { uz: "Sammit", ru: "Саммит", en: "Summit" },
+    description: {
+      uz: "Qat’iy setka va aniq ma’lumotlar — korporativ tadbir uchun",
+      ru: "Строгая сетка и ясная информация — для корпоративного события",
+      en: "A strong grid and clear facts — for company events",
+    },
+    recommendedFor: ["corporate"],
+    fonts: { heading: "manrope", body: "manrope", mono: "plexMono" },
+    tokens: {
+      bg: "#FFFFFF", surface: "#F4F5F7", soft: "#E8ECF4", ink: "#0F1720", muted: "#525B67",
+      accent: "#1D44D8", accentInk: "#FFFFFF", line: "#DDE1E7",
+      heroBg: "#0F1720", heroInk: "#FFFFFF", heroAccent: "#7D97FF",
+      deco: ["#1D44D8"],
+    },
+    shape: { radius: "8px", controlRadius: "8px", border: "1px solid var(--t-line)", shadow: "none" },
+    envelope: { paper: "#FFFFFF", paperDeep: "#E8ECF4", flap: "#F4F5F7", seal: "#1D44D8", sealDeep: "#1D44D8", sealInk: "#FFFFFF", sealShape: "square" },
+  },
+  {
+    id: "campus", order: 8,
+    name: { uz: "Kampus", ru: "Кампус", en: "Campus" },
+    description: {
+      uz: "Bitiruvchilar uchun: katta yil raqami, shapka va lenta",
+      ru: "Для выпускников: крупный год выпуска, шапочка и лента",
+      en: "For graduates: a big class year, a cap and a ribbon",
+    },
+    recommendedFor: ["graduation"],
+    fonts: { heading: "unbounded", body: "manrope", mono: "plexMono" },
+    tokens: {
+      bg: "#F4F1E8", surface: "#FFFFFF", soft: "#ECE6D6", ink: "#102A43", muted: "#4A5A6B",
+      accent: "#B42318", accentInk: "#FFFFFF", line: "#D8D2C2",
+      heroBg: "#102A43", heroInk: "#FFFFFF", heroAccent: "#F2B705",
+      deco: ["#F2B705"],
+    },
+    shape: { radius: "12px", controlRadius: "10px", border: "1px solid var(--t-line)", shadow: "0 12px 30px -22px rgba(16,42,67,.45)" },
+    envelope: { paper: "#102A43", paperDeep: "#0B1F33", flap: "#163556", seal: "#F2B705", sealDeep: "#C99700", sealInk: "#102A43", sealShape: "round" },
+  },
+] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
-export type InvitationTheme = (typeof invitationTemplates)[number]["theme"];
+export type InvitationTemplateEntry = (typeof invitationTemplates)[number];
 
 export function isInvitationTemplateId(value: unknown): value is InvitationTemplateId {
   return invitationTemplates.some((template) => template.id === value);
 }
 
-export function getInvitationTemplate(id: InvitationTemplateId) {
+/** Unknown ids fall back to the first template (botanical), as before. */
+export function getInvitationTemplate(id: string | undefined): InvitationTemplateEntry {
   return invitationTemplates.find((template) => template.id === id) ?? invitationTemplates[0];
+}
+
+/** The registry in catalogue order, filtered by recommended event type. */
+export function templatesFor(eventType: InvitationEventType | "all"): InvitationTemplateEntry[] {
+  return [...invitationTemplates]
+    .filter((template) => eventType === "all" || (template.recommendedFor as readonly InvitationEventType[]).includes(eventType))
+    .sort((a, b) => a.order - b.order);
+}
+
+const fontStacks: Record<TemplateFontKey, string> = {
+  manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
+  playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
+  cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',
+  prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
+  unbounded: 'var(--font-unbounded), "Unbounded", "Arial Black", system-ui, sans-serif',
+  plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
+};
+
+/** CSS custom properties of the token contract (spec §3.2), for a `style` attribute. */
+export function templateStyle(template: InvitationTemplate): Record<string, string> {
+  const { tokens: t, shape, envelope: e, fonts } = template;
+  const style: Record<string, string> = {
+    "--t-bg": t.bg, "--t-surface": t.surface, "--t-soft": t.soft,
+    "--t-ink": t.ink, "--t-muted": t.muted, "--t-accent": t.accent, "--t-accent-ink": t.accentInk,
+    "--t-line": t.line, "--t-hero-bg": t.heroBg, "--t-hero-ink": t.heroInk, "--t-hero-accent": t.heroAccent,
+    "--t-focus": t.accent,
+    "--t-font-heading": fontStacks[fonts.heading],
+    "--t-font-body": fontStacks[fonts.body],
+    "--t-font-mono": fontStacks[fonts.mono ?? "plexMono"],
+    "--t-radius": shape.radius, "--t-radius-control": shape.controlRadius,
+    "--t-border": shape.border, "--t-shadow": shape.shadow,
+    "--t-env-paper": e.paper, "--t-env-paper-deep": e.paperDeep, "--t-env-flap": e.flap,
+    "--t-env-seal": e.seal, "--t-env-seal-deep": e.sealDeep, "--t-env-seal-ink": e.sealInk,
+  };
+  t.deco.forEach((color, index) => { style[`--t-deco-${index + 1}`] = color; });
+  return style;
 }

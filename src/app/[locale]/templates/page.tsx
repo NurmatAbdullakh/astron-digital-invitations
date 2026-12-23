@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import InvitationArtwork from "@/components/invitations/InvitationArtwork";
+import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import TiltCard from "@/components/motion/TiltCard";
-import { invitationTemplates } from "@/lib/invitations/templates";
+import { invitationEventTypes, type InvitationEventType } from "@/lib/invitations/draft";
+import { designCount, eventTypeNames, recommendedLabel, sampleDetails } from "@/lib/invitations/invitation-copy";
+import { templatesFor } from "@/lib/invitations/templates";
 
 const copy = {
   uz: {
@@ -12,12 +14,8 @@ const copy = {
     title: "Taklifnomalar katalogi", description: "Bayramingizga mos raqamli taklifnoma dizaynini tanlang.",
     eyebrow: "ASTRON · DIGITAL INVITATIONS", heading: "Bayramingiz uchun o‘ziga xos taklifnoma",
     intro: "Avval dizaynlarni ko‘ring. Yoqtirganingizni tanlang — qolganini bir necha sodda qadamda tayyorlaymiz.",
-    all: "Farqi yo‘q", eventTypeLabel: "Tadbir turi", categories: ["To‘y", "Tug‘ilgan kun", "Oilaviy bayram", "Korporativ", "Bitiruv"],
-    preview: "Ko‘rib chiqish", use: "Shablonni tanlash", back: "Bosh sahifa", names: ["Botanika", "Editorial", "Minimal"],
-    descriptions: ["Nozik gullar va romantika", "Hashamatli klassika va nafislik", "Zamonaviy va sodda tipografika"],
-    invite: "SIZNI TAKLIF ETAMIZ", date: "BAХTLI KUNIMIZ", location: "MANZIL", note: "Sizni quvonchli kunimizda kutamiz",
-    wedding: "To‘y", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Korporativ", graduation: "Bitiruv",
-    count: "ta dizayn", chooseHint: "Har bir dizaynni avval ko‘rib chiqishingiz mumkin."
+    all: "Farqi yo‘q", eventTypeLabel: "Tadbir turi",
+    preview: "Ko‘rib chiqish", chooseHint: "Har bir dizaynni avval ko‘rib chiqishingiz mumkin."
   },
   ru: {
     nav: "Шаблоны", badges: ["3 языка", "Удобно с телефона", "Постоянная ссылка и QR-код"],
@@ -25,12 +23,8 @@ const copy = {
     title: "Каталог приглашений", description: "Выберите дизайн цифрового приглашения для вашего события.",
     eyebrow: "ASTRON · DIGITAL INVITATIONS", heading: "Приглашение для вашего особенного дня",
     intro: "Сначала посмотрите дизайны. Выберите понравившийся — остальное подготовим вместе за несколько простых шагов.",
-    all: "Неважно", eventTypeLabel: "Тип события", categories: ["Свадьба", "День рождения", "Семейный праздник", "Корпоратив", "Выпускной"],
-    preview: "Посмотреть", use: "Выбрать шаблон", back: "Главная", names: ["Ботаника", "Editorial", "Минимализм"],
-    descriptions: ["Нежные цветы и романтика", "Элегантная классика и роскошь", "Современная лаконичная типографика"],
-    invite: "ПРИГЛАШАЕМ ВАС", date: "НАШ ОСОБЕННЫЙ ДЕНЬ", location: "МЕСТО", note: "Будем рады разделить этот день с вами",
-    wedding: "Свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Корпоратив", graduation: "Выпускной",
-    count: "дизайна", chooseHint: "Откройте любой дизайн, чтобы увидеть его подробнее."
+    all: "Неважно", eventTypeLabel: "Тип события",
+    preview: "Посмотреть", chooseHint: "Откройте любой дизайн, чтобы увидеть его подробнее."
   },
   en: {
     nav: "Templates", badges: ["3 languages", "Made for phones", "Permanent link and QR code"],
@@ -38,16 +32,11 @@ const copy = {
     title: "Invitation catalogue", description: "Choose a digital invitation design for your celebration.",
     eyebrow: "ASTRON · DIGITAL INVITATIONS", heading: "A beautiful invitation for your special day",
     intro: "Explore the designs first. Choose your favourite and we’ll guide you through the rest in a few simple steps.",
-    all: "Any event", eventTypeLabel: "Event type", categories: ["Wedding", "Birthday", "Family celebration", "Corporate", "Graduation"],
-    preview: "Preview", use: "Choose template", back: "Home", names: ["Botanical", "Editorial", "Minimal"],
-    descriptions: ["Delicate florals and romance", "Timeless elegance and luxury", "Modern, minimal typography"],
-    invite: "YOU ARE INVITED", date: "OUR SPECIAL DAY", location: "LOCATION", note: "We would love to celebrate with you",
-    wedding: "Wedding", birthday: "Birthday", family: "Family celebration", corporate: "Corporate", graduation: "Graduation",
-    count: "designs", chooseHint: "Open any design to see a full preview before choosing."
+    all: "Any event", eventTypeLabel: "Event type",
+    preview: "Preview", chooseHint: "Open any design to see a full preview before choosing."
   }
 } as const;
 
-const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
 const locales = ["uz", "ru", "en"] as const;
 type Locale = keyof typeof copy;
 
@@ -78,10 +67,11 @@ export default async function TemplatesPage({
   if (!locales.includes(locale as Locale)) notFound();
   const lang = locale as Locale;
   const t = copy[lang];
-  const category = eventTypes.find((type) => type === query.category) ?? "all";
-  const categoryName = (type: string) => t[type as keyof typeof t] as string;
-  const dateSample = lang === "ru" ? "12 июня 2027" : lang === "uz" ? "12 · 06 · 2027" : "June 12, 2027";
-  const hostSample = lang === "ru" ? "Анна и Михаил" : lang === "uz" ? "Aziza va Mirjalol" : "Anna & Michael";
+  const category: InvitationEventType | "all" = invitationEventTypes.find((type) => type === query.category) ?? "all";
+  const shown = templatesFor(category);
+  // Cards and links show the selected event, or each template's own first recommended event.
+  const eventFor = (recommended: readonly InvitationEventType[]) => (category === "all" ? recommended[0]! : category);
+  const eventNames = eventTypeNames[lang];
   return (
     <main className="catalog-page">
       <header className="site-header catalog-header">
@@ -103,12 +93,10 @@ export default async function TemplatesPage({
           <ul className="hero-badges reveal-up" style={{ "--d": 3 } as React.CSSProperties}>{t.badges.map((badge) => <li key={badge}>{badge}</li>)}</ul>
         </div>
         <div className="hero-fan" aria-hidden="true">
-          {invitationTemplates.map((template) => (
+          {shown.slice(0, 3).map((template) => (
             <div className="hero-fan-card" key={template.id}>
               <div>
-                <InvitationArtwork template={template.id} theme={template.theme} invitationLabel={t.invite} dateCaption={t.date}
-                  hosts={hostSample} title={categoryName(category === "all" ? "wedding" : category)} date={dateSample} time="18:00"
-                  locationLabel={t.location} venue="Villa Garden" address="Tashkent" message={t.note} compact />
+                <TemplateThumb className="tpl-thumb" decorative template={template} locale={lang} eventType={eventFor(template.recommendedFor)} details={sampleDetails(eventFor(template.recommendedFor), lang)} />
               </div>
             </div>
           ))}
@@ -121,39 +109,42 @@ export default async function TemplatesPage({
             <span className="catalog-filter-label">{t.eventTypeLabel}</span>
             <div className="catalog-filters" aria-label={t.eventTypeLabel}>
               <Link className={category === "all" ? "catalog-filter is-active" : "catalog-filter"} href={`/${locale}/templates`} aria-current={category === "all" ? "page" : undefined}>{t.all}</Link>
-              {eventTypes.map((type, index) => (
+              {invitationEventTypes.map((type) => (
                 <Link key={type} className={category === type ? "catalog-filter is-active" : "catalog-filter"}
-                  href={`/${locale}/templates?category=${type}`} aria-current={category === type ? "page" : undefined}>{t.categories[index]}</Link>
+                  href={`/${locale}/templates?category=${type}`} aria-current={category === type ? "page" : undefined}>{eventNames[type]}</Link>
               ))}
             </div>
           </div>
-          <span className="catalog-count">{invitationTemplates.length} {t.count}</span>
+          <span className="catalog-count">{designCount(shown.length, lang)}</span>
         </div>
 
         <div className="catalog-grid">
-          {invitationTemplates.map((template, index) => (
-            <article className="catalog-card scroll-reveal" key={template.id}>
-              <Link className="catalog-art-link" href={`/${locale}/templates/${template.id}?category=${category === "all" ? "wedding" : category}`} aria-label={`${t.preview}: ${t.names[index]}`}>
-                <TiltCard className={`catalog-art-frame template-mini template-mini-${template.id}`}>
-                  <InvitationArtwork template={template.id} theme={template.theme}
-                    invitationLabel={t.invite} dateCaption={t.date} hosts={hostSample}
-                    title={categoryName(category === "all" ? "wedding" : category)}
-                    date={dateSample} time="18:00" locationLabel={t.location}
-                    venue={lang === "ru" ? "Villa Garden" : "Villa Garden"} address="Tashkent"
-                    message={t.note} compact />
-                </TiltCard>
-                <span className="catalog-preview-overlay">{t.preview} <span aria-hidden="true">↗</span></span>
-              </Link>
-              <div className="catalog-card-body">
-                <div className="catalog-card-copy">
-                  <span className="catalog-card-index">0{index + 1} / SIGNATURE</span>
-                  <h2>{t.names[index]}</h2>
-                  <p>{t.descriptions[index]}</p>
+          {shown.map((template) => {
+            const event = eventFor(template.recommendedFor);
+            const href = `/${locale}/templates/${template.id}?category=${event}`;
+            const name = template.name[lang];
+            return (
+              <article className="catalog-card scroll-reveal" key={template.id}>
+                <Link className="catalog-art-link" href={href} aria-label={`${t.preview}: ${name}`}>
+                  <TiltCard className="catalog-art-frame">
+                    <TemplateThumb className="tpl-thumb" decorative template={template} locale={lang} eventType={event} details={sampleDetails(event, lang)} />
+                  </TiltCard>
+                  <span className="catalog-preview-overlay" aria-hidden="true">{t.preview} <span>↗</span></span>
+                </Link>
+                <div className="catalog-card-body">
+                  <div className="catalog-card-copy">
+                    <span className="catalog-card-index">{String(template.order).padStart(2, "0")} / SIGNATURE</span>
+                    <h2>{name}</h2>
+                    <p>{template.description[lang]}</p>
+                    <ul className="template-chips" aria-label={recommendedLabel[lang]}>
+                      {template.recommendedFor.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventNames[type]}</li>)}
+                    </ul>
+                  </div>
+                  <Link className="catalog-use-link" href={href}>{t.preview} <span aria-hidden="true">→</span></Link>
                 </div>
-                <Link className="catalog-use-link" href={`/${locale}/templates/${template.id}?category=${category === "all" ? "wedding" : category}`}>{t.preview} <span aria-hidden="true">→</span></Link>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
         <p className="catalog-help">{t.chooseHint}</p>
       </section>

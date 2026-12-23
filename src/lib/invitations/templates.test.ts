@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { invitationEventTypes, invitationLocales } from "./draft";
+import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId, templatesFor, templateStyle } from "./templates";
+
+// WCAG 2.x relative luminance and contrast ratio.
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255)
+    .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("the registry holds the 8 templates in catalogue order", () => {
+  assert.deepEqual(invitationTemplates.map((template) => template.id),
+    "botanical editorial minimal night heritage confetti summit campus".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 8);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8]);
+});
+
+test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
+  for (const template of invitationTemplates) {
+    for (const locale of invitationLocales) {
+      assert.ok(template.name[locale].trim(), `${template.id} name.${locale}`);
+      assert.ok(template.description[locale].trim(), `${template.id} description.${locale}`);
+    }
+    assert.ok(template.recommendedFor.length > 0, `${template.id} recommendedFor`);
+  }
+});
+
+test("every event type is recommended by at least 2 templates (the catalogue filter shows ≥ 3 in practice)", () => {
+  for (const type of invitationEventTypes) {
+    assert.ok(templatesFor(type).length >= 2, type);
+  }
+  assert.equal(templatesFor("corporate").length, 4);
+  assert.equal(templatesFor("all").length, 8);
+  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
+});
+
+test("colour tokens are 6-digit hex values", () => {
+  const hex = /^#[0-9A-F]{6}$/i;
+  for (const template of invitationTemplates) {
+    const { deco, ...tokens } = template.tokens;
+    for (const [key, value] of Object.entries(tokens)) assert.match(value, hex, `${template.id}.tokens.${key}`);
+    for (const value of deco) assert.match(value, hex, `${template.id}.tokens.deco`);
+    for (const [key, value] of Object.entries(template.envelope)) {
+      if (key !== "sealShape") assert.match(value, hex, `${template.id}.envelope.${key}`);
+    }
+  }
+});
+
+test("text colours meet WCAG AA (spec §3.3)", () => {
+  for (const { id, tokens: t } of invitationTemplates) {
+    for (const text of ["ink", "muted", "accent"] as const) {
+      for (const background of ["bg", "surface", "soft"] as const) {
+        // Confetti's accent never sits on soft (spec §3.3: labels on tiles use ink).
+        if (id === "confetti" && text === "accent" && background === "soft") continue;
+        const ratio = contrast(t[text], t[background]);
+        assert.ok(ratio >= 4.5, `${id}: ${text} on ${background} is ${ratio.toFixed(2)}`);
+      }
+    }
+    assert.ok(contrast(t.accentInk, t.accent) >= 4.5, `${id}: accentInk on accent`);
+    assert.ok(contrast(t.heroInk, t.heroBg) >= 4.5, `${id}: heroInk on heroBg`);
+    assert.ok(contrast(t.heroAccent, t.heroBg) >= 3, `${id}: heroAccent on heroBg (large text, focus, decoration)`);
+  }
+});
+
+test("other text pairs used by the templates meet AA", () => {
+  const pairs: [string, string, string, number][] = [
+    ["heritage white on pomegranate", "#FFFFFF", "#8E2F25", 4.5],
+    ["heritage hero ink on envelope flap", "#FFF6E8", "#7A271F", 4.5],
+    ["confetti ink on yellow chip", "#1D1A38", "#FFB020", 4.5],
+    ["confetti ink on blue chip", "#1D1A38", "#5BA3FF", 4.5],
+    ["confetti ink on green chip", "#1D1A38", "#14A38B", 4.5],
+    ["summit ink on hero accent", "#0F1720", "#7D97FF", 4.5],
+    ["summit hero muted", "#C9CED6", "#0F1720", 4.5],
+    ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
+    ["campus hero title", "#D8DEE6", "#102A43", 4.5],
+    ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
+  ];
+  for (const [label, text, background, minimum] of pairs) {
+    assert.ok(contrast(text, background) >= minimum, `${label}: ${contrast(text, background).toFixed(2)}`);
+  }
+  // Footer links on their footer backgrounds.
+  const footers: [string, string, string][] = [
+    ["botanical", invitationTemplates[0].tokens.accent, invitationTemplates[0].tokens.soft],
+    ["night", invitationTemplates[3].tokens.accent, invitationTemplates[3].tokens.bg],
+    ["summit", invitationTemplates[6].tokens.heroAccent, invitationTemplates[6].tokens.ink],
+  ];
+  for (const [label, text, background] of footers) assert.ok(contrast(text, background) >= 4.5, `${label} footer link`);
+});
+
+test("existing ids keep resolving and unknown ids fall back to botanical", () => {
+  // The three ids already stored in drafts and paid invitations.
+  for (const id of "botanical editorial minimal".split(" ")) {
+    assert.ok(isInvitationTemplateId(id));
+    assert.equal(getInvitationTemplate(id).id, id);
+  }
+  assert.equal(isInvitationTemplateId("sage"), false);
+  assert.equal(getInvitationTemplate("unknown").id, "botanical");
+  assert.equal(getInvitationTemplate(undefined).id, "botanical");
+});
+
+test("templateStyle exposes the token contract as CSS custom properties", () => {
+  const style = templateStyle(getInvitationTemplate("heritage"));
+  assert.equal(style["--t-hero-bg"], "#8E2F25");
+  assert.equal(style["--t-deco-4"], "#E9C46A");
+  assert.match(style["--t-font-heading"]!, /--font-prata/);
+  assert.match(style["--t-font-mono"]!, /--font-plex-mono/);
+  assert.equal(style["--t-env-seal-ink"], "#2B1F1A");
+});

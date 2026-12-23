@@ -1,0 +1,75 @@
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { dateParts, startsAt } from "@/lib/invitations/content";
+import type { InvitationDetails, InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
+import { sealText } from "@/lib/invitations/initials";
+import { invitationCopy } from "@/lib/invitations/invitation-copy";
+import { templateStyle, type InvitationTemplateEntry } from "@/lib/invitations/templates";
+import Countdown from "./Countdown";
+import EnvelopeIntro from "./EnvelopeIntro";
+import { ClosingBlock, DateBlock, MessageBlock, PlaceBlock, TemplateFooter } from "./InvitationBlocks";
+import TemplateHero from "./TemplateHero";
+import { Divider, SectionMark } from "./TemplateOrnaments";
+
+type Props = {
+  template: InvitationTemplateEntry;
+  locale: InvitationLocale;
+  eventType: InvitationEventType;
+  details: InvitationDetails;
+  mode: "page";
+  /** The public invitation opens from an envelope; previews do not. */
+  envelope?: boolean;
+  /** Inside another page (the template preview's phone frame): a div, and the names are not the h1. */
+  embedded?: boolean;
+};
+
+/** The complete one-page invitation site: envelope, hero, blocks 2–6 and the footer (spec §1.1, §3.5). */
+export default function TemplatePage({ template, locale, eventType, details, envelope = false, embedded = false }: Props) {
+  const copy = invitationCopy[locale];
+  const id = template.id;
+  const date = dateParts(details.date, locale);
+  const message = details.message.trim();
+  const venue = details.venue.trim();
+  const address = details.address.trim();
+
+  // Blocks in page order; dividers go between the ones that are shown.
+  const blocks: { key: string; render: (index: number, divider: ReactNode) => ReactNode }[] = [
+    { key: "message", render: (index) => <MessageBlock template={id} index={index} text={message || copy.note} copy={copy} /> },
+  ];
+  if (date) {
+    blocks.push({ key: "date", render: (index) => <DateBlock template={id} index={index} date={date} time={details.time} locale={locale} copy={copy} /> });
+    // The countdown hides itself (with its divider) 24 h after the start.
+    blocks.push({ key: "countdown", render: (index, divider) => (
+      <Countdown startsAt={startsAt(details.date, details.time)} locale={locale} headingId="tpl-countdown-title" index={index}
+        copy={{ countdownTitle: copy.countdownTitle, countdownToday: copy.countdownToday, units: copy.units }}
+        mark={<SectionMark template={id} index={index} />} divider={divider} />
+    ) });
+  }
+  if (venue || address) blocks.push({ key: "place", render: (index) => <PlaceBlock template={id} index={index} venue={venue} address={address} copy={copy} /> });
+  // With the default message, "We look forward to seeing you!" would repeat it.
+  blocks.push({ key: "closing", render: (index) => <ClosingBlock template={id} index={index} hosts={details.hosts.trim()} line={message ? copy.closing : copy.closingShort} /> });
+
+  const content = (
+    <div className="tpl-root">
+      <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
+      <div className="tpl-body">
+        {blocks.map((block, position) => {
+          const divider = position > 0 ? <Divider template={id} /> : null;
+          if (block.key === "countdown") return <Fragment key={block.key}>{block.render(position + 1, divider)}</Fragment>;
+          return <Fragment key={block.key}>{divider}{block.render(position + 1, null)}</Fragment>;
+        })}
+      </div>
+      <TemplateFooter template={id} locale={locale} copy={copy} />
+    </div>
+  );
+
+  const Root = embedded ? "div" : "main";
+  return (
+    <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
+      {envelope ? (
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : 14}>
+          {content}
+        </EnvelopeIntro>
+      ) : content}
+    </Root>
+  );
+}

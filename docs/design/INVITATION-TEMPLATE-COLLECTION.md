@@ -1,0 +1,767 @@
+# Invitation template collection — implementation specification
+
+- **Task:** TASK-ASTRON-TEMPLATES-001
+- **Branch:** `feat/real-invitation-templates`, based on PR #15 (`feat/product-design-motion`)
+- **Owners:** Business Analyst (requirements) → UI/UX Designer (this spec) → Frontend Engineer
+- **Inputs:**
+  - Issue #6 (product brief, summarised in `docs/production/ISSUE-6-CODE-AUDIT-AND-IMPLEMENTATION-PLAN.md`);
+  - `docs/design/PRODUCT-VISUAL-DESIGN-AND-MOTION.md` (direction, motion and accessibility rules, still in force);
+  - the code on this branch:
+    - `src/lib/invitations/templates.ts`, `draft.ts`, `initials.ts`;
+    - `src/components/invitations/InvitationArtwork.tsx`, `EnvelopeIntro.tsx`;
+    - `src/app/[locale]/i/[slug]/page.tsx`, `templates/page.tsx`, `templates/[template]/page.tsx`, `create/InvitationBuilder.tsx`, `invite/page.tsx`;
+    - `src/app/globals.css`, `motion.css`, `catalog-first.css`.
+- **Figma:** N/A. No Figma file exists. This document and the reference screenshots attached to the task during implementation are the design source.
+
+---
+
+## 1. Intent, scope and collection rules
+
+The product is simple: **choose a ready template → fill in the wizard → pay → get a link and a QR code.**
+
+Today the 3 templates are one card (`InvitationArtwork`) where only the ornament and colour change. Each template must become a **complete one-page invitation site** with its own visual identity from the envelope to the footer.
+
+**Built only from the 7 existing fields** of `InvitationDetails`: `title`, `hosts`, `date`, `time`, `venue`, `address`, `message`. The PO's limits:
+
+- no new data fields;
+- no database migrations;
+- no new API;
+- no business logic.
+
+Customers cannot change colours, fonts or layouts. There are no AI-generated designs (Issue #6).
+
+### 1.1 Page structure (identical order for all 8 templates)
+
+| # | Block | Content | Shown when |
+|---|---|---|---|
+| 0 | Envelope intro | Existing `EnvelopeIntro`, restyled per template | Always (skipped with reduced motion, as today) |
+| 1 | Hero | Kicker («ПРИГЛАШАЕМ ВАС»), `hosts`, `title`, short date; template-specific layout | Always |
+| 2 | Message | `message`, or the default `note` copy when empty | Always |
+| 3 | Date & time | Full date, weekday, `time` | `date` is valid |
+| 4 | Countdown | Days, hours, minutes and seconds to the start, computed in the browser. Display only; nothing is stored or sent. | `date` is valid and less than 24 h have passed since the start |
+| 5 | Place | `venue`, `address`, «Открыть на карте» link | `venue` or `address` set; the link only when `address` is set |
+| 6 | Closing | Closing line + `hosts` as a signature | Always |
+| 7 | Footer | «Astron · Digital invitations» + "Create your own invitation" link (existing) | Always |
+
+### 1.2 Collection-wide rules (one quality family, Astron's calm premium direction)
+
+| Rule | Value for every template |
+|---|---|
+| Content column | Sections 2–6: `width: min(100% - 32px, 560px)`, 640 px at ≥ 768 px. The hero is full-bleed. |
+| Vertical rhythm | 56 px between sections on mobile, 88 px at ≥ 768 px. Card padding 28/22 px on mobile, 40/36 px on desktop. |
+| Motion | `--ease-paper` (`cubic-bezier(.22,1,.36,1)`). Transform and opacity only. One signature entrance played once after the envelope opens, plus at most one slow ambient loop. All off with `prefers-reduced-motion`. |
+| Text | Reading text ≥ 16 px (message ≥ 18 px), labels ≥ 12 px, paragraph line-height ≥ 1.5. |
+| Buttons and links | The map link is a button-styled `<a>`, ≥ 48 px high. The footer link has a ≥ 44 px hit area. |
+| Icons | Map pin SVG (`M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z` + circle r 2.6), coloured by tokens. No emoji. |
+| Minimum data | The page looks complete with only `hosts`, `title` and `date` (§5.3). |
+
+## 2. The collection at a glance
+
+| # | id | Name uz / ru / en | Recommended for | Heading / body font | Hero concept |
+|---|---|---|---|---|---|
+| 1 | `botanical` | Botanika / Ботаника / Botanical | wedding, family | Cormorant Garamond / Manrope | Centred arched window with line-drawn branches climbing its sides |
+| 2 | `editorial` | Editorial / Журнал / Editorial | wedding, birthday, corporate | Playfair Display / Manrope | Magazine cover: masthead, huge stacked names, accent cover block, ruled info strip |
+| 3 | `minimal` | Minimal / Минимализм / Minimal | wedding, family, corporate, graduation | Manrope only | Date-led: giant thin "12.06" numerals, names small beneath, left-aligned |
+| 4 | `night` | Yulduzli tun / Звёздная ночь / Starry Night | wedding, birthday, corporate | Prata / Manrope | Full-bleed midnight sky, CSS star field, gold crescent, centred gold names |
+| 5 | `heritage` | Naqsh / Узоры / Heritage | family, wedding | Prata / Manrope | Pomegranate band with geometric star border and a rosette medallion; cream lower half |
+| 6 | `confetti` | Konfetti / Конфетти / Confetti | birthday, graduation | Unbounded / Manrope | Tilted "sticker" card with a bold outline and hard shadow on butter yellow, confetti shapes, age badge |
+| 7 | `summit` | Sammit / Саммит / Summit | corporate | Manrope 800 / Manrope + IBM Plex Mono | Dark hero with visible grid lines; event title first; 2×2 facts grid |
+| 8 | `campus` | Kampus / Кампус / Campus | graduation | Unbounded / Manrope + IBM Plex Mono | Giant outlined class year, mortarboard, diagonal yellow ribbon with the facts |
+
+Event coverage: wedding 5 · birthday 3 · family 3 · corporate 4 · graduation 3. Every catalogue filter shows ≥ 3 designs.
+
+## 3. Architecture (for the engineer)
+
+### 3.1 Registry: `src/lib/invitations/templates.ts`
+
+This is the only place that knows about templates. `draft.ts` (server validation) imports it, so **no `next/font` or React imports here.**
+
+```ts
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "prata" | "unbounded" | "plexMono";
+export type TemplateTokens = {
+  bg: string; surface: string; soft: string; ink: string; muted: string;
+  accent: string; accentInk: string; line: string;
+  heroBg: string; heroInk: string; heroAccent: string;
+  deco: string[];                       // decorative only, never text
+};
+export type TemplateShape = { radius: string; controlRadius: string; border: string; shadow: string };
+export type EnvelopeTokens = { paper: string; paperDeep: string; flap: string; seal: string; sealDeep: string; sealInk: string;
+  sealShape: "round" | "square" | "star" | "medallion" };
+
+export const invitationTemplates = [
+  { id: "botanical", order: 1,
+    name: { uz: "Botanika", ru: "Ботаника", en: "Botanical" }, description: { uz, ru, en },
+    recommendedFor: ["wedding", "family"],
+    fonts: { heading: "cormorant", body: "manrope" /*, mono: "plexMono" */ },
+    tokens: { … }, shape: { … }, envelope: { … } },
+  …
+] as const satisfies readonly InvitationTemplate[];
+```
+
+- **Keep** `isInvitationTemplateId` and `getInvitationTemplate` (the fallback stays `botanical`), plus the `InvitationTemplateId` type.
+- **Add** `templatesFor(eventType | "all")`, which returns the registry in `order`, filtered by `recommendedFor`.
+- **Add** `templateStyle(template)`, which returns a `CSSProperties`-compatible record of the custom properties in §3.2. Font keys map to `var(--font-<key>)` with fallbacks.
+- **Remove** `theme`, `marker` and the `InvitationTheme` type. Update the consumers:
+  - `invite/page.tsx`: `theme` becomes optional and ignored. Drop the `["sage","rose","sand"]` check and the template/theme match check, so old preview links keep opening.
+  - `InvitationBuilder.tsx` (~line 206, the `theme: selectedTemplate.theme` in the preview URL): stop sending it.
+- **Remove** every hard-coded `["botanical", "editorial", "minimal"]` list and the per-page `names` / `descriptions` / `templateNames` arrays. They live in `templates/page.tsx`, `templates/[template]/page.tsx` and `InvitationBuilder.tsx`. Read from the registry.
+
+### 3.2 Token contract (CSS custom properties)
+
+The page root sets them: `<main className="tpl-page" data-template={id} style={templateStyle(t)}>`. CSP already allows inline styles (`style-src 'self' 'unsafe-inline'` in `next.config.ts`).
+
+| Property | Meaning |
+|---|---|
+| `--t-bg`, `--t-surface`, `--t-soft` | Page background, card surface, tinted fill (countdown tiles) |
+| `--t-ink`, `--t-muted` | Main text, secondary text |
+| `--t-accent`, `--t-accent-ink` | Highlights, map button; text on accent |
+| `--t-line` | Decorative hairlines and card borders (no contrast duty) |
+| `--t-hero-bg`, `--t-hero-ink`, `--t-hero-accent` | Hero colours (equal to bg, ink and accent for light heroes) |
+| `--t-focus` | `var(--t-accent)` on the page; `var(--t-hero-accent)` inside the hero and on a dark envelope |
+| `--t-font-heading`, `--t-font-body`, `--t-font-mono` | Font stacks |
+| `--t-radius`, `--t-radius-control`, `--t-border`, `--t-shadow` | Shape |
+| `--t-env-paper`, `--t-env-paper-deep`, `--t-env-flap`, `--t-env-seal`, `--t-env-seal-deep`, `--t-env-seal-ink` | Envelope |
+| `--t-deco-1` … `--t-deco-4` | Decorative colours |
+
+**Where the styles live:**
+- **New stylesheet** `src/app/templates.css`, imported in `layout.tsx` after `motion.css`.
+- **Shared layout** of the blocks in §1.1 (`.tpl-message`, `.tpl-date`, `.tpl-countdown`, `.tpl-place`, `.tpl-closing`, `.tpl-footer`) is written once using tokens only.
+- **Per-template differences** are grouped under `[data-template="…"]` selectors, one commented block per template.
+- **No per-template copies of block components.** Only the hero differs per template in React.
+
+**Envelope:** `.envelope-back`, `.envelope-pocket`, `.envelope-flap` and `.envelope-seal` in `motion.css` switch their hard-coded colours to `--t-env-*`, with today's values as `var()` fallbacks so nothing else changes. The seal shape is set per template with `[data-template] .envelope-seal` (radius or `clip-path`). `.envelope-sparkles i` uses `var(--t-deco-1, var(--gold-soft))`.
+
+### 3.3 Palettes and checked contrast
+
+Ratios are WCAG 2.x relative luminance, computed from these hex values. The unit test `templates.test.ts` must recompute them from the registry and fail below these thresholds:
+
+- **4.5:1:** ink, muted and accent on bg, surface and soft; accent-ink on accent; hero-ink on hero-bg.
+- **3:1:** hero-accent on hero-bg (used for large text, focus rings and decoration).
+
+| id | bg | surface | soft | ink | muted | accent | accent-ink | line | hero-bg / hero-ink / hero-accent |
+|---|---|---|---|---|---|---|---|---|---|
+| botanical | #F3F4EE | #FBFBF7 | #E6EADF | #24332A | #56645A | #4F6B4B | #FFFFFF | #D9DFD2 | = bg / ink / accent |
+| editorial | #F5F0E8 | #FFFFFF | #EDE4D8 | #1B1916 | #5C554D | #A3442A | #FFFFFF | #D9CFC2 | = bg / ink / accent |
+| minimal | #FBF8F7 | #FFFFFF | #F3ECEB | #1F1B1C | #695F61 | #94505A | #FFFFFF | #EAE2E2 | = bg / ink / accent |
+| night | #0E1729 | #16223A | #1D2C48 | #F4ECDD | #B8B1A4 | #D8B46A | #1A1409 | #2B3A57 | = bg / ink / accent |
+| heritage | #F8F1E6 | #FFFBF4 | #F1E3CF | #2B1F1A | #65554B | #1F4E79 | #FFFFFF | #E6D6BF | #8E2F25 / #FFF6E8 / #E9C46A |
+| confetti | #FFF3D1 | #FFFFFF | #FFE7A8 | #1D1A38 | #4A4668 | #C8285A | #FFFFFF | #1D1A38 | = bg / ink / accent |
+| summit | #FFFFFF | #F4F5F7 | #E8ECF4 | #0F1720 | #525B67 | #1D44D8 | #FFFFFF | #DDE1E7 | #0F1720 / #FFFFFF / #7D97FF |
+| campus | #F4F1E8 | #FFFFFF | #ECE6D6 | #102A43 | #4A5A6B | #B42318 | #FFFFFF | #D8D2C2 | #102A43 / #FFFFFF / #F2B705 |
+
+Checked ratios (rounded to 0.1; exact values all clear their threshold):
+
+| id | ink/bg | ink/surf | ink/soft | muted/bg | muted/surf | muted/soft | accent/bg | accent/surf | accent-ink/accent | hero-ink/hero-bg | hero-accent/hero-bg |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| botanical | 12.0 | 12.8 | 10.9 | 5.6 | 6.0 | 5.1 | 5.4 | 5.7 | 5.9 | 12.0 | 5.4 |
+| editorial | 15.5 | 17.5 | 13.9 | 6.5 | 7.3 | 5.8 | 5.4 | 6.1 | 6.1 | 15.5 | 5.4 |
+| minimal | 16.1 | 17.0 | 14.6 | 5.8 | 6.2 | 5.3 | 5.6 | 5.9 | 5.9 | 16.1 | 5.6 |
+| night | 15.2 | 13.5 | 11.9 | 8.4 | 7.4 | 6.5 | 9.1 | 8.0 | 9.3 | 15.2 | 9.1 |
+| heritage | 14.2 | 15.5 | 12.7 | 6.3 | 6.9 | 5.6 | 7.7 | 8.4 | 8.7 | 7.6 | 4.9 |
+| confetti | 15.1 | 16.7 | 13.7 | 8.0 | 8.9 | 7.3 | 4.9 | 5.4 | 5.4 | 15.1 | 4.9 |
+| summit | 18.0 | 16.5 | 15.2 | 6.9 | 6.3 | 5.8 | 7.3 | 6.7 | 7.3 | 18.0 | 6.7 |
+| campus | 13.0 | 14.6 | 11.8 | 6.3 | 7.1 | 5.7 | 5.8 | 6.6 | 6.6 | 14.6 | 8.1 |
+
+Other pairs used in §4, also checked:
+
+| Template | Pair | Ratio | Rule |
+|---|---|---|---|
+| heritage | `#FFFFFF` on `#8E2F25` | 8.1 | |
+| heritage | hero-ink on envelope flap `#7A271F` | 9.2 | |
+| confetti | ink on deco `#FFB020` | 9.1 | |
+| confetti | ink on deco `#5BA3FF` | 6.5 | |
+| confetti | ink on deco `#14A38B` | 5.3 | |
+| confetti | ink on `#E8487A` | 4.49 | Fails for small text: **pink is decorative only** |
+| confetti | accent on soft | 4.41 | In confetti, **accent text never sits on soft**; labels on tiles use ink |
+| summit | `#0F1720` on `#7D97FF` | 6.7 | |
+| summit | hero muted `#C9CED6` on hero-bg | 11.4 | |
+| campus | `#102A43` on `#F2B705` | 8.0 | |
+| campus | `#D8DEE6` on hero-bg | 10.8 | |
+
+Deco colours (never text unless listed above):
+
+| Template | Deco colours |
+|---|---|
+| botanical | `#A9B9A0` leaf lines, `#C8D3BF` leaf fill |
+| night | `#D8B46A`, `#F4ECDD` (stars) |
+| heritage | `#C9A227` gold, `#2F7D7A` turquoise, `#8E2F25` pomegranate, `#E9C46A` |
+| confetti | `#FFB020`, `#5BA3FF`, `#14A38B`, `#E8487A` |
+| summit | `#1D44D8` |
+| campus | `#F2B705` |
+
+### 3.4 Fonts
+
+All fonts come from `next/font/google`, are self-hosted at build (CSP `font-src 'self'` unchanged), and have Latin + Cyrillic support. This was checked in `node_modules/next/dist/compiled/@next/font/dist/google/font-data.json`. Google's `latin` subset includes U+02BB and U+2018, so the Uzbek oʻ / o‘ render.
+
+| Family | `next/font` export | Weights / styles | Used by |
+|---|---|---|---|
+| Manrope (existing) | `Manrope` | 200, 300, 400, 500, 600, 700, 800 (adds 200, 300, 800) | all (body); minimal, summit (headings) |
+| Playfair Display (existing) | `Playfair_Display` | 400, 500, 600, 700 + italic (adds 700) | editorial; Astron UI |
+| **Cormorant Garamond** | `Cormorant_Garamond` | 400, 500 + italic 400 | botanical |
+| **Prata** | `Prata` | 400 | night, heritage |
+| **Unbounded** | `Unbounded` | 600, 700, 800 | confetti, campus |
+| **IBM Plex Mono** | `IBM_Plex_Mono` | 400, 500 | summit, campus |
+
+That is **4 extra families** (limit 5).
+
+- Declare them in a new `src/app/template-fonts.ts` with `subsets: ["latin", "cyrillic"]`, `display: "swap"`, **`preload: false`**, and the variables `--font-cormorant`, `--font-prata`, `--font-unbounded` and `--font-plex-mono`.
+- Add the `.variable` classes to `<html>` in `layout.tsx`. A browser downloads a font file only when text uses it, so each page fetches only its own template's files.
+- Fallback stacks:
+  - serif: `Georgia, "Times New Roman", serif`;
+  - Unbounded: `"Arial Black", system-ui, sans-serif`;
+  - mono: `ui-monospace, Menlo, monospace`.
+
+### 3.5 Components
+
+```
+src/components/invitations/
+  TemplatePage.tsx        // root <main data-template style> + EnvelopeIntro + Hero + blocks 2–7; props: template, locale, eventType, details, mode
+  TemplateHero.tsx        // dispatcher: heroes[template.id]
+  heroes/BotanicalHero.tsx … CampusHero.tsx   // 8 files: layout + inline SVG ornaments only
+  TemplateOrnaments.tsx   // <SectionMark template/> above block titles, <Divider template/> between blocks
+  InvitationBlocks.tsx    // Message, DateTime, Place, Closing, Footer — shared markup, styled by tokens
+  Countdown.tsx           // "use client"; display-only timer (§3.6)
+```
+
+- **Hero props** (identical for all 8):
+
+  ```ts
+  { template; locale; eventType; hosts; title; date /*ISO*/; time; venue; labels; mode: "page" | "compact" }
+  ```
+
+  `labels` is the page translations (invite, date, time, place).
+- **Block titles:** a `<header class="tpl-head"><SectionMark/><h2 id=…>…</h2></header>` used by Date & time, Countdown and Place. Message and Closing have no visible heading (the message is a `<p>` under an `sr-only` h2 «Приглашение» / «Taklifnoma» / «Invitation»). `index` (1-based among the blocks shown) is passed for editorial and summit.
+- **Dividers:** `TemplatePage` puts `<Divider/>` between consecutive rendered blocks 2–6 (filter out hidden blocks first).
+- **Delete `InvitationArtwork.tsx`,** then remove its CSS in `globals.css`: the `/* Shared, fully composed invitation artwork */` block, all `.invitation-artwork*` and `.artwork-*` rules, and `.preview-sage|sand|rose` and `.studio-preview-stage .invitation-preview.preview-*` if `grep` shows no remaining user.
+- **Viewport colour:** add `generateViewport` on `i/[slug]/page.tsx` with `themeColor` = template `heroBg`. Set `color-scheme: dark` on `[data-template=night]`.
+
+### 3.6 Countdown and map link (no data, no API)
+
+- **`Countdown`:**
+  - Client component. Its prop is `startsAt` (ISO string), built on the server from `date` + `time` in Tashkent time (UTC+05:00, no DST): `${date}T${time || "00:00"}:00+05:00`.
+  - It renders nothing on the server (`now === null` → placeholders «··»), then ticks every second after mount. This avoids a hydration mismatch.
+  - After the start: «Сегодня — тот самый день!» / «Bugun — bayram kuni!» / «Today is the day!». Twenty-four hours after the start it renders nothing.
+  - Markup: `role="timer"`, `aria-live="off"`, `aria-labelledby` its title.
+  - Unit plurals use `Intl.PluralRules`:
+    - ru: день|дня|дней, час|часа|часов, минута|минуты|минут, секунда|секунды|секунд;
+    - uz: kun, soat, daqiqa, soniya (no plural);
+    - en: day|days, hour|hours, minute|minutes, second|seconds.
+  - It stores nothing and sends nothing.
+- **Map link:**
+  - Shown only when `address` is non-empty.
+  - Built in a pure helper `mapsSearchUrl(venue, address)` = `https://www.google.com/maps/search/?api=1&query=` + `encodeURIComponent([venue, address].filter(Boolean).join(", "))`. On phones, this opens the Google Maps app or the browser.
+  - `target="_blank" rel="noopener noreferrer"`. The label is «Открыть на карте» / «Xaritada ochish» / «Open in maps», with the pin icon.
+  - Unit-test the helper with Cyrillic, Uzbek ‘ and `&`. The provider is a PO decision (§9 Q4).
+
+### 3.7 Where each surface renders what
+
+| Surface | What renders |
+|---|---|
+| Public page `/[locale]/i/[slug]` | `TemplatePage mode="page"`: envelope, hero (`min-height: 100svh`, capped at 920 px), blocks 2–7 with real data. Replaces `InvitationArtwork` + the old footer. |
+| Shareable preview `/[locale]/invite?data=` | `TemplatePage mode="page"` without the envelope (this is the builder's free preview link). Old links with `theme` still open. |
+| Template preview `/[locale]/templates/[template]` | Keeps the site header and the copy column (name, description, event chip, CTA). The artwork column becomes a **phone frame** containing `TemplatePage mode="page"` with sample data (§7) and no envelope. The frame is 390 px wide, radius 28 px, 1 px `#e4e2d8` border, height `min(80vh, 820px)`, `overflow-y: auto`, labelled «Пример приглашения» / «Taklifnoma namunasi» / «Sample invitation». Below 1024 px it is full width and 70vh tall. `generateStaticParams` and metadata come from the registry (8 × 3). |
+| Builder live preview (`InvitationBuilder.tsx`, `.guided-preview-stage`) | `.tpl-frame` (`data-template`, tokens, `container-type: inline-size`, `aspect-ratio: 9/16`, radius 20 px, `overflow: hidden`) containing `TemplateHero mode="compact"` with the host's typed data, updated live. Empty hosts fall back to the builder's existing placeholder copy. No envelope, no motion. The template name in the review summary comes from the registry. |
+| Catalogue card and hero fan (`/[locale]/templates`) | `.tpl-thumb` (3:4, `container-type: inline-size`, `overflow: hidden`, `aria-hidden`) containing `TemplateHero mode="compact"` with the selected category's sample data (§7), cropped as in each template's "Thumbnail" row. The fan shows the first 3 templates of the filtered list. |
+
+**Compact mode:** no `100svh`, no envelope, no motion. The hero fills its frame. Every hero size is written in container units (`font-size: clamp(min, Ncqi, max)`), so one component scales from a 220 px card to a 1280 px page. `.tpl-page` also gets `container-type: inline-size`.
+
+## 4. The templates
+
+Sizes are for 390 px (mobile) unless marked **D** (desktop, ≥ 1024 px). "s/m/l" are the name-length buckets from §5.1. Every `h2` uses `--t-font-heading`.
+
+Each template's block table uses the same rows:
+
+| Row | Block |
+|---|---|
+| Title | Section mark + h2 for Date & time, Countdown and Place |
+| Divider | Between blocks |
+| Cards | The container of the Date, Countdown and Place blocks |
+| Message | Block 2 |
+| Date & time | Block 3 |
+| Countdown | Block 4 |
+| Place | Block 5 |
+| Closing | Block 6 |
+| Footer | Block 7 |
+
+### 4.1 `botanical`: Botanika / Ботаника / Botanical
+
+| | |
+|---|---|
+| Description | uz «Ravoq va yashil novdalar — nafis va tabiiy» · ru «Арка и живые ветви — нежно и естественно» · en «An arched window of climbing greenery — soft and natural» |
+| For | wedding, family |
+| Fonts | Cormorant Garamond 400/500 + italic 400 (headings, names, numbers); Manrope 400/500/600 |
+| Shape | radius 20 px, control radius 999 px, border 1 px `--t-line`, shadow `0 18px 40px -28px rgba(36,51,42,.35)` |
+
+**Hero (centred arch)**
+- Background `--t-bg` with a radial `--t-soft` glow behind the arch.
+- **Arch:** centred box, width 84 % (D 460 px), height 76svh (D 760 px).
+  - `border-radius: 999px 999px 0 0`, 1 px `--t-accent` border at 45 % opacity.
+  - Inner second line via `::before` at `inset: 8px`, same radius, 25 % opacity.
+- **Inside the arch, centred, top to bottom:**
+  1. Kicker: Manrope 600 11 px, `letter-spacing: .28em`, uppercase, `--t-muted`, top margin 18 % of the arch height.
+  2. Names: Cormorant italic 400, s 58 / m 46 / l 36 px (D ×1.4), line-height 1.02, `--t-ink`. Name 1, then the joiner on its own line (Cormorant italic 30 px `--t-accent`), then name 2.
+  3. Title: Manrope 500 13 px uppercase `.2em` `--t-muted`.
+  4. **Date row:** three cells divided by 1 px `--t-line` verticals: weekday (Manrope 500 12 px uppercase) | day (Cormorant 500 44 px) over month (Manrope 500 12 px uppercase) | year (Manrope 500 12 px).
+  5. Venue: Cormorant italic 20 px (omitted if empty).
+- **Ornament:** two mirrored SVG branches (`viewBox 0 0 80 420`, 64 px wide on mobile) hugging the outside left and right of the arch, from its bottom up to about 70 % of its height.
+  - Stem: a cubic S-curve.
+  - 7 alternating almond leaves, `M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z`, rotated ±38°.
+  - Stroke `--t-deco-1` 1.2 px, leaf fill `--t-deco-2` at 50 %.
+  - The right branch is `scaleX(-1)`. The current `BotanicalOrnament` curve may be reused.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | Sprig (28 × 14 SVG: short curved stem + 2 leaves, `--t-accent`) 10 px above the h2 in Cormorant 500 34 px, centred |
+| Divider | 140 px hairline `--t-line` with a centred 4-petal flower (4 ellipses rx 3 ry 6 at 0/90°, centre dot), `--t-accent` |
+| Cards | `--t-surface`, radius 20, border, shadow, centred text |
+| Message | Cormorant italic 24 px/1.4, centred, `--t-ink`, max 30 ch; sprig below |
+| Date & time | Full date in Cormorant 500 30 px; weekday Manrope 500 13 px uppercase `--t-muted`; time Cormorant italic 26 px `--t-accent` («в 18:00» / «soat 18:00 da» / «at 6:00 pm» per §5.2) |
+| Countdown | 4 circles 68 px (D 88), fill `--t-soft`, 1 px `--t-line`; number Cormorant 500 30 px; label Manrope 600 11 px uppercase `--t-muted` under each circle |
+| Place | Venue Cormorant 500 26 px; address Manrope 15 px `--t-muted`; map button: pill, `--t-accent` fill, `--t-accent-ink` text, Manrope 600 15 px |
+| Closing | Closing line Cormorant italic 22 px; hosts Cormorant 500 28 px |
+| Footer | `--t-soft` band; sprig; Astron line Manrope 12 px `--t-muted`; link `--t-accent` |
+
+**Envelope:** paper `#F1F2EA` → deep `#E2E7DA`, flap `#DCE3D3`. Seal: round wax, radial `#6E8A69` → `#4F6B4B` → `#3C5239`; initials Cormorant italic 22 px `#FFFFFF`.
+
+**Motion:** after open, the branches draw in (`stroke-dashoffset`, 1.8 s) and the leaves scale .85 → 1, staggered 60 ms. Ambient: none.
+
+**Thumbnail:** the top 75 % of the arch (kicker, names, date row) with the branches.
+
+### 4.2 `editorial`: Editorial / Журнал / Editorial
+
+| | |
+|---|---|
+| Description | uz «Jurnal muqovasidek: katta harflar va aniq setka» · ru «Как обложка журнала: крупный шрифт и строгая сетка» · en «Like a magazine cover: big type and a strict grid» |
+| For | wedding, birthday, corporate |
+| Fonts | Playfair Display 600/700 + italic 400; Manrope 400/500/700 |
+| Shape | radius 0, control radius 0, border 1 px `--t-ink`, shadow none |
+
+**Hero (magazine cover)**
+- Left-aligned, padding 20 px.
+- **Masthead:** flex row with «№ 01» (Manrope 700 11 px `.18em`) on the left and the numeric date «12.06.2027» on the right. Below: a 1 px `--t-ink` rule, then a second row with `kicker · title`, uppercase, Manrope 700 11 px `--t-muted`.
+- **Names:** Playfair 600, s 76 / m 60 / l 44 px (D up to 150 px), line-height .92, `letter-spacing: -.02em`, one name per line. The joiner is Playfair italic 400 at 0.45× size in `--t-accent`, inline at the start of line 2.
+- **Cover block:** full width, aspect 5/4 (D 4/5), 20 px below the names, fill `--t-accent`. It holds a giant Playfair italic «&» (or the single initial for one host) in `--t-accent-ink` at 35 % opacity, size 60cqi, centred. (There are no photos in this product.)
+- **Info strip:** 1 px `--t-ink` rules top and bottom. Grid `repeat(auto-fit, minmax(0, 1fr))` with up to 3 cells: DATE, TIME, PLACE (venue). Label Manrope 700 11 px uppercase `--t-muted`; value Playfair 500 18 px. Empty cells are not rendered.
+- **D:** 12-column grid. Masthead across all columns; names in columns 1–7, vertically centred; cover block in columns 8–12 (max height 78vh); info strip across all columns.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | Left-aligned row: index «01» (Playfair italic 22 px `--t-accent`) and a 1 px `--t-ink` rule filling the rest; h2 below in Playfair 700 34 px |
+| Divider | None (the title rule separates blocks) |
+| Cards | Flat on `--t-bg`, no box |
+| Message | Playfair italic 24 px/1.4 left; first letter is a 3-line drop cap (`::first-letter`, Playfair 700, `--t-accent`) |
+| Date & time | Two columns split by a 1 px `--t-ink` vertical: full date (Playfair 600 30 px) + weekday (Manrope 700 12 px uppercase) on the left, time (Playfair 600 30 px) on the right |
+| Countdown | One row of 4 cells split by 1 px `--t-ink` verticals; number Playfair 600 34 px (D 46); label Manrope 700 11 px uppercase, left-aligned |
+| Place | Venue Playfair 600 26 px; address Manrope 15 px `--t-muted`; map button: `--t-ink` fill, `--t-bg` text, Manrope 700 13 px uppercase `.14em`, radius 0, trailing «→» |
+| Closing | Playfair italic 22 px + hosts Playfair 700 26 px, left; 1 px rule above |
+| Footer | Full-bleed `--t-ink`, `--t-bg` text, «ASTRON» masthead line; link underlined |
+
+**Envelope:** paper `#EFE7DA` → `#E3D8C8`, flap `#E8DECF`. Seal: **square** 64 px, radius 2, `#1B1916` with a 1 px `#A3442A` inner border; initials Playfair italic 20 px `#F5F0E8`.
+
+**Motion:** names rise line by line inside `overflow: hidden` wrappers (translateY 100 % → 0, 700 ms, 90 ms stagger); the cover block scales 1.04 → 1 (1.2 s).
+
+**Thumbnail:** masthead, names and the top third of the cover block.
+
+### 4.3 `minimal`: Minimal / Минимализм / Minimal
+
+| | |
+|---|---|
+| Description | uz «Faqat sana va ismlar — ko‘p havo, ortiqcha hech narsa yo‘q» · ru «Только дата и имена — много воздуха, ничего лишнего» · en «Just the date and the names — lots of air, nothing extra» |
+| For | wedding, family, corporate, graduation |
+| Fonts | Manrope 200/300/500/700 only |
+| Shape | radius 0, control radius 0, border 1 px `--t-line`, shadow none |
+
+**Hero (date-led)**
+- Left-aligned, padding 24 px, content bottom-aligned within 100svh.
+- **Top:** kicker Manrope 500 12 px `.24em` uppercase `--t-muted`.
+- **Date:**
+  - «12.06» in Manrope 200, `font-size: clamp(96px, 34cqi, 240px)`, line-height .85, `letter-spacing: -.04em`, tabular numerals, `--t-ink`.
+  - «2027» below in Manrope 300 40 px `--t-muted`, followed by a 10 px `--t-accent` dot.
+- A 48 × 1 px `--t-ink` hairline.
+- **Names:** Manrope 500, s 30 / m 26 / l 22 px, one name per line; joiner Manrope 300 `--t-muted`.
+- **Details:** a 2-column `<dl>`. Label Manrope 700 11 px uppercase `--t-muted`; value Manrope 500 14 px. Items: title, time, venue (each omitted if empty).
+- **D:** date at left (up to 240 px), names and details in a right column on the date's baseline.
+- **No date** (builder only): the names take the giant role in Manrope 300 64 px.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | 24 × 1 px `--t-accent` line, then h2 Manrope 300 30 px, left |
+| Divider | Full-width 1 px `--t-line` |
+| Cards | Flat on bg |
+| Message | Manrope 300 22 px/1.5 left, max 28 ch |
+| Date & time | One line: full date Manrope 500 22 px, «·», time Manrope 500 22 px `--t-accent`; weekday Manrope 400 15 px `--t-muted` under it |
+| Countdown | 2 × 2 grid (D 1 × 4): number Manrope 200 48 px tabular; label Manrope 500 13 px `--t-muted` beside it, baseline-aligned |
+| Place | Venue Manrope 500 20 px; address Manrope 15 px `--t-muted`; map button: 1 px `--t-ink` outline, `--t-ink` text, radius 0; on hover / focus it fills `--t-ink` with white text |
+| Closing | Manrope 300 20 px + hosts Manrope 500 18 px, left |
+| Footer | Hairline + one 12 px line |
+
+**Envelope:** paper `#FFFFFF` → `#F3ECEB`, flap `#F6F0EF`. Seal: round 60 px, flat `#94505A`; initials Manrope 500 16 px `#FFFFFF`.
+
+**Motion:** the date fades and rises 8 px (800 ms), then the names (150 ms later). Ambient: none.
+
+**Thumbnail:** date numerals, year and names.
+
+### 4.4 `night`: Yulduzli tun / Звёздная ночь / Starry Night
+
+| | |
+|---|---|
+| Description | uz «To‘q osmon, yulduzlar va oltin — kechki bayram uchun» · ru «Тёмное небо, звёзды и золото — для вечернего праздника» · en «Midnight sky, stars and gold — for an evening celebration» |
+| For | wedding, birthday (milestone or jubilee), corporate (gala) |
+| Fonts | Prata 400 (names, headings, numbers); Manrope 400/500/600 |
+| Shape | radius 6 px, control radius 6 px, border 1 px `--t-line`, shadow `0 20px 50px -30px rgba(0,0,0,.6)` |
+
+**Hero (centred night sky)**
+- Full-bleed `linear-gradient(180deg, #0E1729, #16223A)`.
+- **Star field:** two pseudo-element layers, each 12 `radial-gradient(1px 1px at X% Y%, #F4ECDD 50%, transparent 51%)` (the second layer 1.5 px at 70 %), `background-size: 390px 640px`, repeat. Hand-spread positions.
+- **Centred stack:**
+  1. Crescent SVG 44 px: a `--t-accent` circle masked by an offset circle (`<mask>`, cx +12).
+  2. Kicker Manrope 600 11 px `.32em` `--t-accent`.
+  3. Names Prata s 52 / m 42 / l 32 px (D ×1.6), `--t-ink`. Joiner in Prata 30 px `--t-accent` on its own line.
+  4. Gold rule: 72 px line, a 12 px 4-point star (`M12 0L14 10 24 12 14 14 12 24 10 14 0 12 10 10Z`), 72 px line.
+  5. Full date Manrope 500 15 px uppercase `.2em` `--t-ink`.
+  6. Weekday · time Manrope 14 px `--t-muted`.
+  7. Venue Prata 18 px `--t-muted`.
+- **D:** two decorative constellations (SVG, 5 dots joined by 0.5 px `--t-accent` lines at 40 %), top-left and bottom-right.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | 14 px 4-point star `--t-accent` above the h2 in Prata 30 px |
+| Divider | 160 px gold hairline at 35 % with a 10 px star centred |
+| Cards | `--t-surface`, 1 px `--t-line`, radius 6; inner frame `::before` inset 6 px in `--t-accent` at 22 % |
+| Message | Prata 22 px/1.5 centred |
+| Date & time | Full date Prata 28 px; weekday Manrope 500 13 px uppercase `.2em` `--t-muted`; time Prata 26 px `--t-accent` |
+| Countdown | Tiles `--t-soft` with a 2 px `--t-accent` top border; number Prata 34 px; label Manrope 600 11 px `--t-muted` |
+| Place | Venue Prata 24 px; address `--t-muted`; map button: `--t-accent` fill, `--t-accent-ink` text, radius 6 |
+| Closing | Prata 22 px + hosts Prata 28 px `--t-accent` |
+| Footer | Star field continues at 50 %; text `--t-muted`; link `--t-accent` |
+
+**Envelope:** paper `#1D2C48` → `#16223A`, flap `#22335A`. Seal: round gold, radial `#E9CF95` → `#D8B46A` → `#A8843F`; initials Prata 20 px `#1A1409`. Hint text `--t-muted`.
+
+**Motion:** ambient twinkle on the two star layers (opacity 1 ↔ .45, 4 s / 6 s alternate, no per-star animation). Entrance: the crescent fades in, then one light sweep crosses the names (pseudo-element translateX, 1.4 s).
+
+**Thumbnail:** crescent, names, gold rule and stars.
+
+### 4.5 `heritage`: Naqsh / Узоры / Heritage
+
+| | |
+|---|---|
+| Description | uz «Milliy naqshlar, anor rangi va zarhal — oilaviy bayram uchun» · ru «Национальные узоры, гранатовый цвет и золото — для семейного торжества» · en «Uzbek-inspired patterns, pomegranate and gold — for family celebrations» |
+| For | family (beshik to‘y, sunnat to‘y, kelin salom, anniversaries), wedding |
+| Fonts | Prata 400 (names, headings); Manrope 400/500/600 |
+| Shape | radius 4 px, control radius 4 px, border 1 px `--t-line`, shadow `0 14px 34px -24px rgba(43,31,26,.4)` |
+
+**Originality rule:** every motif is simple original geometry (circles, rotated squares, ellipses), inspired by Central Asian tile and embroidery traditions. Do not trace or copy any existing suzani, ikat or tile artwork. No calligraphy, script or religious symbols.
+
+**Hero (two-tone with medallion)**
+- **Upper band** (62 % of the hero): `--t-hero-bg` `#8E2F25`.
+- **Pattern strips:** 28 px strips at the top of the band and at its bottom.
+  - Inline SVG `<pattern>`, 28 × 28 tile: an 8-point star made of two 14 px squares (one rotated 45°), stroke `#E9C46A` 1 px, no fill, with a 3 px `#2F7D7A` centre dot.
+  - Use `useId()` for the pattern id, because several heroes can share one page (catalogue).
+- **Medallion** (rosette), 132 px (D 180), centred, 36 px below the top strip. SVG `viewBox -50 -50 100 100`, `aria-hidden`:
+  - 12 petals (ellipse rx 5 ry 14 at r 34, every 30°), `#E9C46A`;
+  - circle r 22, stroke `#2F7D7A` 3 px;
+  - 8-point star (two 22 px squares), `#E9C46A`;
+  - centre circle r 5, `#8E2F25`.
+- **In the band:** kicker Manrope 600 11 px `.28em` `--t-hero-accent`; names Prata s 46 / m 38 / l 30 px `--t-hero-ink`; joiner Prata 24 px `--t-hero-accent`.
+- **Band edge:** scalloped lower edge (24 px semicircles via a repeating `radial-gradient` mask, or an SVG wave path, whichever is simpler) into the cream.
+- **Lower half** on `--t-bg`, centred: title Manrope 600 13 px uppercase `.2em` `--t-accent` (indigo); date Prata 28 px `--t-ink`; weekday · time Manrope 14 px `--t-muted`; venue Prata 18 px.
+- **D:** band 70vh, medallion 200 px, names up to 72 px.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | 16 px 8-point star `#C9A227` between two 24 px `--t-accent` lines; h2 Prata 30 px |
+| Divider | 240 × 14 px strip of the star pattern at 60 % |
+| Cards | `--t-surface`, 1 px `--t-line`, radius 4, 4 px `#8E2F25` top border, 14 px L-shaped gold corner brackets top-left and top-right (`::before`/`::after`, 1.5 px `#C9A227`) |
+| Message | Prata 21 px/1.55 centred; mini medallion (40 px) above |
+| Date & time | Full date Prata 28 px; weekday Manrope 500 13 px uppercase; time in an indigo pill (`--t-accent` fill, white Manrope 600 15 px) |
+| Countdown | Octagonal tiles (`clip-path: polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%)`) in `--t-soft`; number Prata 30 px; label `--t-muted` |
+| Place | Venue Prata 24 px; map button indigo fill, white, radius 4 |
+| Closing | Prata 22 px + hosts Prata 28 px; pattern strip below |
+| Footer | Pattern strip, then text on `--t-bg` |
+
+**Envelope:** paper `#8E2F25` → `#7A271F`, flap `#9A3A2E`. A 6 px gold dashed line along the flap edge (`repeating-linear-gradient` of `#E9C46A`). Seal: **medallion**, round 68 px `#E9C46A` with a 12-scallop edge (`clip-path`); initials Prata 20 px `#2B1F1A`. Hint text `--t-muted` (the page behind is cream).
+
+**Motion:** on open, the medallion rotates −30° → 0 with opacity (1.6 s) and the petals fade in, staggered. The strips slide in from ±12 px. Ambient: none.
+
+**Thumbnail:** pomegranate band with the top strip, medallion and names.
+
+### 4.6 `confetti`: Konfetti / Конфетти / Confetti
+
+| | |
+|---|---|
+| Description | uz «Yorqin ranglar, katta harflar va konfetti — quvnoq bayram uchun» · ru «Яркие цвета, крупные буквы и конфетти — для весёлого праздника» · en «Bright colours, big letters and confetti — for a joyful party» |
+| For | birthday (kids, teens, adults), graduation |
+| Fonts | Unbounded 600/800 (headings, names, numbers); Manrope 500/600/700 |
+| Shape | radius 20 px, control radius 999 px, border 2 px `--t-ink`, shadow `6px 6px 0 var(--t-ink)` (hard) |
+
+**Premium guard:** bright but disciplined. Four deco colours only, generous whitespace, no clip-art (no balloons, animals or cartoons), rotations ≤ 3°.
+
+**Hero (sticker card)**
+- Background `--t-bg`.
+- **Confetti:** 14 absolutely positioned shapes (`aria-hidden`) around the edges, away from the text:
+  - circles 12–16 px;
+  - triangles 16 px (`clip-path: polygon(50% 0,100% 100%,0 100%)`);
+  - rounded bars 8 × 22 px rotated ±25°;
+  - 2 squiggles (SVG `M0 6 Q5 0 10 6 T20 6 T30 6`, stroke 3 px, round caps).
+  - Colours cycle through `--t-deco-1..4`.
+- **Sticker card:** centred, width 88 % (D 520 px), `--t-surface`, 3 px `--t-ink` border, radius 28, shadow `8px 8px 0 var(--t-ink)`, `rotate(-2deg)`, padding 32/24. Contents:
+  1. Kicker chip: pill, `--t-accent` fill, white Manrope 700 12 px uppercase.
+  2. Names: Unbounded 800, s 44 / m 34 / l 26 px (D ×1.5), line-height 1.05, sentence case.
+  3. Joiner: a 40 px `#FFB020` circle with the joiner in Unbounded 600 15 px ink, on its own line.
+  4. Title: Unbounded 600 18 px `--t-accent`.
+- **Age badge:** shown when the title contains a standalone number 1–120 (`/(?:^|\s)(\d{1,3})(?=\D|$)/`), e.g. «Malikaga 7 yosh».
+  - A 96 px 12-point starburst (polygon alternating r 48/38), `#FFB020`, 2 px ink stroke.
+  - The number in Unbounded 800 38 px ink (30 px for 3 digits).
+  - Placed at the card's top-right (`top: -28px; right: -16px; rotate(8deg)`), `aria-hidden` (the title says it).
+  - With no number: a 64 px starburst with a 4-point star.
+- **Chip row** under the card: pills with a 2 px ink border, Manrope 700 14 px ink.
+  - Chips: date (`#FFB020` fill), weekday + time (`#5BA3FF`), venue (`#14A38B`).
+  - Chips wrap; empty ones are skipped.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | h2 Unbounded 800 26 px with a highlighter (`background: linear-gradient(transparent 58%, #FFB020 58%)`, inline, `box-decoration-break: clone`); a small `#5BA3FF` squiggle above |
+| Divider | 5 dots, 10 px, in the deco colours, 8 px apart |
+| Cards | `--t-surface`, 2 px ink, radius 20, hard shadow; Date, Countdown and Place cards alternate `rotate(-.6deg)` / `rotate(.6deg)` |
+| Message | Manrope 600 20 px/1.5 centred |
+| Date & time | Full date Unbounded 800 26 px; weekday Manrope 700 14 px uppercase; time in a `--t-ink` chip with white Unbounded 600 18 px |
+| Countdown | 4 tiles filled `#FFB020`, `#5BA3FF`, `#14A38B` and `--t-soft`; 2 px ink border, radius 16; number Unbounded 800 30 px ink; label Manrope 700 12 px ink. **No accent text on tiles.** |
+| Place | Venue Unbounded 600 20 px; map button: `--t-accent` fill, white Unbounded 600 14 px, radius 999, shadow `4px 4px 0 var(--t-ink)`; `:active` → `translate(2px,2px)` with shadow `2px 2px 0` |
+| Closing | Unbounded 600 20 px + hosts Unbounded 800 24 px; 3 confetti dots |
+| Footer | `--t-ink` band with `--t-bg` text |
+
+**Envelope:** paper `#FFD6E2` → `#FFC2D3`, flap `#FFB3C8`. Seal: **star**, a 72 px 12-point starburst `clip-path` in `#FFB020`; initials Unbounded 700 16 px `#1D1A38`.
+
+**Motion:**
+- On open, the sticker pops (scale .92 → 1, `cubic-bezier(.34,1.56,.64,1)`, 600 ms).
+- The envelope sparkles become 30 confetti pieces falling once (translateY −10vh → 105vh, rotate 0 → 540°, 2.6 s, delays from a fixed list), then the layer is removed. Implement this as a `pieces` prop on `EnvelopeIntro` (default 14) plus `[data-template=confetti]` CSS.
+- Ambient: the hero shapes bob ±4 px (6 s alternate).
+
+**Thumbnail:** sticker card with names and age badge, plus confetti.
+
+### 4.7 `summit`: Sammit / Саммит / Summit
+
+| | |
+|---|---|
+| Description | uz «Qat’iy setka va aniq ma’lumotlar — korporativ tadbir uchun» · ru «Строгая сетка и ясная информация — для корпоративного события» · en «A strong grid and clear facts — for company events» |
+| For | corporate |
+| Fonts | Manrope 800 (headings) and 400/600 (body); IBM Plex Mono 400/500 (labels, numbers) |
+| Shape | radius 8 px, control radius 8 px, border 1 px `--t-line`, shadow none |
+
+**Content priority:** the **title** is the headline; `hosts` (company or team) is the byline.
+
+**Hero (dark grid)**
+- Full-bleed `--t-hero-bg`.
+- **Grid lines:** `repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 25%)` (4 columns; D 12 at 8.333 %).
+- **Top bar:** hosts in Manrope 700 14 px white on the left; kicker in IBM Plex Mono 500 12 px uppercase `#C9CED6` on the right.
+- **Accent bar:** 64 × 6 px `--t-hero-accent`, 18vh from the top.
+- **Title:** Manrope 800, s 50 / m 40 / l 32 px (bucket by **title**; D up to 96 px), line-height 1, `letter-spacing: -.03em`, white, left-aligned.
+- **Facts grid:** 2 × 2 cells, each with 1 px `rgba(255,255,255,.16)` borders and padding 14. Cells: DATE, TIME, VENUE, ADDRESS. Label IBM Plex Mono 500 12 px uppercase `--t-hero-accent`; value Manrope 600 16 px white (address 14 px `#C9CED6`). Missing cells are removed; a lone last cell spans 2 columns.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | Full-width 1 px `--t-line` above, IBM Plex Mono 500 13 px «02 /» `--t-accent`, then h2 Manrope 800 28 px, left |
+| Divider | None; blocks alternate full-bleed bands of `--t-bg` and `--t-surface` (even blocks: `box-shadow: 0 0 0 100vmax var(--t-surface); clip-path: inset(0 -100vmax)`) |
+| Cards | Flat inside their band |
+| Message | Manrope 400 18 px/1.6 left, max 34 ch |
+| Date & time | Two mono cells: label IBM Plex Mono 12 px uppercase `--t-muted`; values Manrope 800 24 px (date) and IBM Plex Mono 500 24 px (time) |
+| Countdown | Departure-board style: 4 cells split by 1 px `--t-line`; number IBM Plex Mono 500 36 px; label IBM Plex Mono 400 12 px uppercase `--t-muted` |
+| Place | Venue Manrope 800 22 px; address `--t-muted`; map button `--t-accent` fill, white, radius 8, Manrope 700 |
+| Closing | Manrope 600 18 px + hosts Manrope 800 20 px |
+| Footer | `--t-ink` band, white text, mono line «ASTRON / DIGITAL INVITATIONS» |
+
+**Envelope:** paper `#FFFFFF` → `#E8ECF4`, flap `#F4F5F7`. Seal: **square** 64 px, radius 12, `#1D44D8`; initials Manrope 800 16 px `#FFFFFF`.
+
+**Motion:** on open, the grid lines grow (`scaleY` 0 → 1 from the top, 800 ms), the title fades and rises, and the fact cells stagger in at 70 ms intervals.
+
+**Thumbnail:** top bar, accent bar, title and the first facts row.
+
+### 4.8 `campus`: Kampus / Кампус / Campus
+
+| | |
+|---|---|
+| Description | uz «Bitiruvchilar uchun: katta yil raqami, shapka va lenta» · ru «Для выпускников: крупный год выпуска, шапочка и лента» · en «For graduates: a big class year, a cap and a ribbon» |
+| For | graduation |
+| Fonts | Unbounded 700/800 (headings, year, names); IBM Plex Mono 500 (ribbon, times); Manrope 400/500/600 |
+| Shape | radius 12 px, control radius 10 px, border 1 px `--t-line`, shadow `0 12px 30px -22px rgba(16,42,67,.45)` |
+
+**Hero (class year poster)**
+- `--t-hero-bg` navy, 100svh.
+- **Year:** the event year, Unbounded 800, `font-size: clamp(120px, 40cqi, 340px)`, line-height .8, `color: transparent; -webkit-text-stroke: 2px var(--t-hero-accent)`. Top-left, bleeding slightly off the right edge. `aria-hidden` (the full date is in normal text). Fallback without a date: «★».
+- **Mortarboard SVG** (120 × 90, `--t-hero-ink`, `aria-hidden`), over the year's top-right, rotated −12°:
+  - diamond `polygon(0,22 60,0 120,22 60,44)`;
+  - band `rect` 70 × 22 under the centre;
+  - tassel: line to (100, 60) plus a 6 × 14 rounded rect in `--t-hero-accent`.
+- **Text block** (bottom-left):
+  1. Kicker IBM Plex Mono 500 12 px uppercase `--t-hero-accent`.
+  2. Names / class Unbounded 700, s 40 / m 32 / l 26 px white.
+  3. Title Manrope 500 16 px `#D8DEE6`.
+- **Ribbon:** full-bleed band across the lower hero, `rotate(-4deg)`, `--t-hero-accent` background, 48 px tall.
+  - One line of IBM Plex Mono 500 13 px uppercase `#102A43`: `date ✦ time ✦ venue` (skip empty parts), `nowrap`, ellipsis.
+  - Static, not a marquee.
+  - `aria-hidden`; a visually hidden `<p>` repeats the facts for screen readers.
+
+**Blocks**
+
+| Block | Style |
+|---|---|
+| Title | 16 × 22 px pennant (`clip-path: polygon(0 0,100% 50%,0 100%)`) `--t-accent` before the h2 in Unbounded 700 24 px, left |
+| Divider | 3 chevrons (10 px, 2 px `--t-accent` borders, rotate 45°) centred |
+| Cards | `--t-surface`, 1 px `--t-line`, radius 12, 6 px `--t-ink` left border |
+| Message | Manrope 500 19 px/1.55 left |
+| Date & time | Full date Unbounded 700 24 px; weekday Manrope 600 13 px uppercase `--t-muted`; time in a navy pill (white IBM Plex Mono 500 16 px) |
+| Countdown | Scoreboard: 4 navy tiles (`--t-ink`), radius 10; number IBM Plex Mono 500 34 px `#F2B705` (8.0:1); label Manrope 600 12 px uppercase `--t-muted` under each tile |
+| Place | Venue Unbounded 700 20 px; map button `--t-accent` red fill, white Unbounded 600 14 px, radius 10 |
+| Closing | Unbounded 700 20 px + hosts Manrope 600 17 px |
+| Footer | Navy band, white text, 4 px yellow top line |
+
+**Envelope:** paper `#102A43` → `#0B1F33`, flap `#163556`. Seal: round 64 px `#F2B705`, a 4-point star above the initials (Unbounded 700 15 px `#102A43`). Hint text `--t-muted` (the page behind is cream).
+
+**Motion:** on open, the cap "tosses" once (translateY −24 px with rotate −12° → 6° → −12°, 900 ms), the ribbon slides in from the left (translateX −20 % → 0, 700 ms), and the year fades in.
+
+**Thumbnail:** year, cap and the top of the ribbon.
+
+## 5. Content rules
+
+### 5.1 Helpers (pure functions in `src/lib/invitations/`, unit-tested)
+
+- **`splitHosts(hosts)`** returns `{ first, joiner, second } | { single }`.
+  - Splits on the **first** standalone connector token: `va`, `и`, `and`, `&`, `+`. Matching is case-insensitive and between spaces.
+  - The joiner is shown as typed, so the language is preserved. Reuse the connector set in `initials.ts`.
+  - Examples: «Abdulazizbek va Mohinabonu» → Abdulazizbek / va / Mohinabonu. «Семья Каримовых» → single.
+- **`dateParts(iso, locale)`** returns `{ day, monthName, monthNumber, year, weekday, full, numeric }`. Use **own month and weekday tables** (deterministic regardless of server ICU), not `Intl`.
+
+  | Locale | Months | Weekdays | `full` |
+  |---|---|---|---|
+  | ru | genitive: января … декабря | понедельник … воскресенье | «12 июня 2027» |
+  | uz | yanvar, fevral, mart, aprel, may, iyun, iyul, avgust, sentabr, oktabr, noyabr, dekabr | dushanba, seshanba, chorshanba, payshanba, juma, shanba, yakshanba | «12-iyun 2027-yil» |
+  | en | — | — | «June 12, 2027» |
+
+  `numeric` is «12.06.2027» in every locale. The weekday comes from `${date}T12:00:00+05:00`.
+- **`nameScale(lines)`** returns `"s"` when the longest line is ≤ 10 characters, `"m"` for ≤ 16, `"l"` otherwise. The hero sets `data-scale`. Summit applies it to the title.
+- **`mapsSearchUrl(venue, address)`**: see §3.6.
+
+### 5.2 Locale copy (all three at equal quality; add to the `translations` object of the public page or a shared `invitation-copy.ts`)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `invite` (existing) | SIZNI TAKLIF ETAMIZ | ПРИГЛАШАЕМ ВАС | YOU ARE INVITED |
+| `messageTitle` (sr-only) | Taklifnoma | Приглашение | Invitation |
+| `dateTitle` | Sana va vaqt | Дата и время | Date and time |
+| `timeFormat` | soat {t} da | в {t} | at {t} (24 h, e.g. «at 18:00») |
+| `countdownTitle` | Bayramgacha qoldi | До праздника осталось | Time until the celebration |
+| `countdownToday` | Bugun — bayram kuni! | Сегодня — тот самый день! | Today is the day! |
+| `placeTitle` | Manzil | Место проведения | Venue |
+| `mapLink` | Xaritada ochish | Открыть на карте | Open in maps |
+| `closing` | Sizni kutib qolamiz! | Ждём вас! | We look forward to seeing you! |
+| `note` (existing default message) | Sizni kutib qolamiz | Будем рады вас видеть | We look forward to seeing you |
+| `sampleFrame` | Taklifnoma namunasi | Пример приглашения | Sample invitation |
+
+When the message is empty, the default `note` and the `closing` line would say almost the same thing. In that case, change the closing to: uz «Ko‘rishguncha!» / ru «До встречи!» / en «See you there!».
+
+**Remove** the hard-coded English decorations of the old artwork («AN INVITATION TO CELEBRATE», «WITH LOVE», «EST. IN LOVE · 2027», «THE DAY WE CELEBRATE», «MADE FOR YOUR MOMENT»). No English appears on uz or ru pages. «№ 01» and «ASTRON» are language-neutral.
+
+### 5.3 Long text and missing fields
+
+**Long text**
+- All display text gets `text-wrap: balance; overflow-wrap: break-word; hyphens: manual`. Never `break-all`.
+- The joiner split keeps «Abdulazizbek» (bucket m) on one line at 360 px in every template.
+- Hosts (≤ 70 characters) without a connector use the l bucket and wrap between words.
+- Titles (≤ 90 characters) are small text everywhere except summit, where the l bucket gives 32 px.
+- The address (≤ 140 characters) is always body text. There is no ellipsis except in the campus ribbon, which is duplicated in full in hidden text.
+- The message (≤ 220 characters, may contain line breaks) uses `white-space: pre-line`.
+
+**Missing fields.** Required for publishing: `hosts` + a valid `date` (`isInvitationComplete`). `title` has a default per event type in the builder.
+
+| Missing | Behaviour |
+|---|---|
+| time | Omit the time element and its separators; the countdown targets 00:00 (Tashkent); editorial, summit and campus cells or parts are removed |
+| venue | Hero venue line or cell removed; Place block shows only the address |
+| address | No map link; Place block shows only the venue |
+| venue and address | Place block hidden |
+| message | Default `note` copy; closing switches to «До встречи!» |
+| title (builder only) | Builder default; heroes never print an empty line |
+| hosts (builder preview only) | Builder placeholder |
+
+**Minimum-data look.** With only `hosts`, `title` and `date`, every template shows:
+- the full hero (names, title, date);
+- the message (default copy);
+- the Date block;
+- the countdown;
+- the closing and footer.
+
+That is 5 designed blocks, enough to look complete. Each hero's composition is centred on names + date, so it never looks empty.
+
+## 6. Catalogue (`/[locale]/templates`)
+
+- **Filter fix.** Today the filter does not filter: the grid and count always use all `invitationTemplates`, and only the sample title changes. Use `const shown = templatesFor(category)` for the grid, the count and the hero fan.
+- **Count:** ru «{n} дизайн|дизайна|дизайнов» via `Intl.PluralRules`; uz «{n} ta dizayn»; en «1 design / {n} designs».
+- **Card:**
+  1. Thumbnail (§3.7).
+  2. `0{n} / SIGNATURE` index (keep).
+  3. `name[lang]`.
+  4. `description[lang]`.
+  5. **Event chips:** localised `recommendedFor`, Manrope 600 12 px, pill, 1 px `#e4e2d8`. The selected category's chip is ink-filled.
+  6. "Preview →".
+- **Links** carry `?category=`. With "all", they carry the template's first `recommendedFor` (not always "wedding"). The same applies to the preview page CTA `/create?type=…&template=…`.
+- **Chrome:** the catalogue keeps the Astron UI (paper, ink, gold, tilt E4, reveal E5). Only the thumbnails show the template designs.
+- **Unchanged:** the event landing pages `/[locale]/[category]` keep their copy. Any template list they show must also use `templatesFor`.
+
+## 7. Sample content (catalogue, preview page, QA)
+
+| Event | uz | ru | en |
+|---|---|---|---|
+| wedding | Aziza va Mirjalol · «Nikoh to‘yi» | Азиза и Мирджалол · «Свадьба» | Aziza & Mirjalol · «Wedding» |
+| birthday | Malika · «Malikaga 7 yosh» | Малика · «Малике 7 лет» | Malika · «Malika turns 7» |
+| family | Karimovlar oilasi · «Beshik to‘yi» | Семья Каримовых · «Бешик-той» | The Karimov family · «Beshik celebration» |
+| corporate | Jamoamiz · «Yil yakunlari 2027» | Наша команда · «Итоги года 2027» | Our team · «Year in review 2027» |
+| graduation | 11-B sinfi · «Bitiruv kechasi» | 11 «Б» класс · «Выпускной вечер» | Class 11B · «Graduation night» |
+
+- **Common values:** date 2027-06-12, time 18:00, venue «Villa Garden», address «Toshkent, Amir Temur ko‘chasi» / «Ташкент, улица Амира Темура» / «Tashkent, Amir Temur street». The message is the existing `note` copy of the preview page.
+- **QA long set:**
+  - hosts «Abdulazizbek va Mohinabonu» / «Абдулазизбек и Мохинабону»;
+  - a 90-character title;
+  - a 140-character address;
+  - a 220-character message with two line breaks.
+- **QA minimum set:** hosts + title + date only.
+
+## 8. Build order and QA
+
+1. **Registry, tokens and fonts:**
+   - `templates.ts` (8 entries), `templateStyle`, `templatesFor`, `template-fonts.ts`;
+   - `templates.test.ts` (8 unique ids, 3-locale names and descriptions, ≥ 2 templates per event type, hex format, contrast thresholds from §3.3);
+   - helpers and tests (`splitHosts`, `dateParts`, `nameScale`, `mapsSearchUrl`).
+2. **Shared page structure:** `TemplatePage`, `InvitationBlocks`, `Countdown`, `TemplateOrnaments`, envelope CSS variables, `templates.css` shared rules. Verify botanical end to end on the public page.
+3. **Redesigned existing templates:** heroes and CSS for botanical, editorial and minimal. Remove `InvitationArtwork` and its CSS. Wire the builder compact preview, `/invite` and the preview page phone frame.
+4. **Catalogue:** filter fix, registry-driven cards and chips, plurals.
+5. **New templates:** night, heritage, confetti, summit, campus. Each enters the registry only together with its hero, so the catalogue never lists an unfinished design.
+
+**QA matrix (attach screenshots to the task):**
+- 8 templates × {390, 768, 1280} px × {uz, ru, en} with sample data;
+- 8 × 390 px with the long set and with the minimum set;
+- reduced motion on 2 templates;
+- keyboard-only on `night` and `minimal` (envelope button → hero → map link → footer link; visible focus everywhere);
+- Lighthouse accessibility ≥ 95 and the font requests on one public page.
+
+## 9. Decisions for the Product Owner
+
+1. **Redesign applies to existing invitations.** Already-published botanical, editorial and minimal invitations change appearance on deploy (same data and link). **Default: yes.**
+2. **Names of the new templates** (Yulduzli tun, Naqsh, Konfetti, Sammit, Kampus) and the Russian rename «Редакционный» → «Журнал». **Default: as specified.**
+3. **Envelope for corporate (`summit`).** **Default:** the envelope stays on for all 8. The alternative is to skip it for summit.
+4. **Map provider for "Open in maps".** **Default:** a Google Maps search URL. The alternative is Yandex Maps (`https://yandex.uz/maps/?text=…`), which is widely used in Uzbekistan. It is a one-line change in `mapsSearchUrl`.
+5. **Heritage cultural review.** Please review the pomegranate, indigo and gold palette and the geometric motifs for local fit before launch.
+6. **Confetti age badge.** It is derived from the first number in the title (e.g. «Malikaga 7 yosh»), with no new field. **Default: on.**
