@@ -18,6 +18,36 @@ declare global {
   }
 }
 
+const LAUNCH_FLAG = "astron.tg";
+
+/**
+ * Whether Telegram opened this tab: its launch parameters are in the URL hash on the first page,
+ * and the session flag keeps the answer through later navigation and reloads.
+ */
+export function isTelegramLaunch(hash: string, storage: () => Pick<Storage, "getItem" | "setItem">) {
+  const launched = /[#&?]tgWebApp(Data|Platform)=/.test(hash);
+  try {
+    if (launched) storage().setItem(LAUNCH_FLAG, "1");
+    return launched || storage().getItem(LAUNCH_FLAG) === "1";
+  } catch {
+    return launched;
+  }
+}
+
+/** Fired by TelegramBridge once the script has loaded. */
+export const TELEGRAM_READY_EVENT = "astron:tg-ready";
+
+export function onTelegramReady(callback: () => void) {
+  window.addEventListener(TELEGRAM_READY_EVENT, callback);
+  return () => window.removeEventListener(TELEGRAM_READY_EVENT, callback);
+}
+
+/** A public bot username (without @), or "" when unset or malformed. */
+export function botUsername(value: string | undefined) {
+  const name = value?.trim().replace(/^@/, "") ?? "";
+  return /^[A-Za-z0-9_]{5,32}$/.test(name) ? name : "";
+}
+
 /** The bridge only when the page really runs inside Telegram (the script defines the object everywhere). */
 export function getWebApp(): TelegramWebApp | undefined {
   if (typeof window === "undefined") return undefined;

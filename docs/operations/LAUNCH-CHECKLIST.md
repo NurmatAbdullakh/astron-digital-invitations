@@ -56,7 +56,7 @@ Off until both secrets are set. Requires an HTTPS `NEXT_PUBLIC_SITE_URL`.
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | From @BotFather. Never in Git or chat. |
 | `TELEGRAM_WEBHOOK_SECRET` | `openssl rand -hex 32`. |
-| `TELEGRAM_BOT_USERNAME` | Optional, without `@`. For reference; the app does not read it yet. |
+| `TELEGRAM_BOT_USERNAME` | Optional, public, without `@`. Adds the "Open Telegram" button on the order page after a payment opened in the browser. |
 
 - [ ] Create the bot in @BotFather (`/newbot`).
 - [ ] Put the token in the VPS `.env`.

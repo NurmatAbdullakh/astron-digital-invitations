@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
+import { botUsername } from "@/lib/telegram/webapp";
 import OrderStatus from "./OrderStatus";
 
 export const metadata: Metadata = { title: "Astron", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -11,5 +12,5 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function OrderPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   if (!invitationLocales.includes(locale as InvitationLocale) || !uuid.test(id)) notFound();
-  return <OrderStatus locale={locale as InvitationLocale} invitationId={id.toLowerCase()} />;
+  return <OrderStatus locale={locale as InvitationLocale} invitationId={id.toLowerCase()} botName={botUsername(process.env.TELEGRAM_BOT_USERNAME)} />;
 }

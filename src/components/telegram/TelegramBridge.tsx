@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { usePathname, useRouter } from "next/navigation";
-import { getWebApp } from "@/lib/telegram/webapp";
+import { getWebApp, isTelegramLaunch, TELEGRAM_READY_EVENT } from "@/lib/telegram/webapp";
 
 // The dark catalogue background (catalog-first.css).
 const BACKGROUND = "#0d0b0a";
+const noSubscription = () => () => undefined;
 const ROOT = /^\/(?:(?:uz|ru|en)(?:\/templates)?)?\/?$/;
 
 /** Mini App behaviour; does nothing outside Telegram. */
@@ -14,6 +15,8 @@ export default function TelegramBridge() {
   const pathname = usePathname();
   const router = useRouter();
   const [active, setActive] = useState(false);
+  // Ordinary visitors never request telegram.org.
+  const launched = useSyncExternalStore(noSubscription, () => isTelegramLaunch(window.location.hash, () => window.sessionStorage), () => false);
 
   function init() {
     const app = getWebApp();
@@ -24,6 +27,7 @@ export default function TelegramBridge() {
     if (app.isVersionAtLeast("6.1")) app.setBackgroundColor(BACKGROUND);
     document.documentElement.dataset.tg = "";
     setActive(true);
+    window.dispatchEvent(new Event(TELEGRAM_READY_EVENT));
   }
 
   useEffect(() => {
@@ -63,5 +67,6 @@ export default function TelegramBridge() {
     return () => document.removeEventListener("click", onClick);
   }, [active, router]);
 
+  if (!launched) return null;
   return <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" onReady={init} />;
 }
