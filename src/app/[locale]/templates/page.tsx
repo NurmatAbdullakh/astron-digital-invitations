@@ -5,6 +5,7 @@ import Chips from "@/components/catalog/Chips";
 import HeroCarousel from "@/components/catalog/HeroCarousel";
 import { CatalogHeader, catalogCopy, Poster, Slide } from "@/components/catalog/parts";
 import Rail from "@/components/catalog/Rail";
+import SearchView from "@/components/catalog/SearchView";
 import { invitationEventTypes, type InvitationEventType } from "@/lib/invitations/draft";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
 import { getInvitationTemplate, templatesFor } from "@/lib/invitations/templates";
@@ -56,7 +57,7 @@ export default async function TemplatesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; q?: string | string[] }>;
 }) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   if (!locales.includes(locale as Locale)) notFound();
@@ -71,6 +72,15 @@ export default async function TemplatesPage({
   // Cards and links show the selected event, or each template's own first recommended event.
   const eventFor = (recommended: readonly InvitationEventType[]) => (category === "all" ? recommended[0]! : category);
   const eventNames = eventTypeNames[lang];
+  if (query.q !== undefined) {
+    return (
+      <main className="cine">
+        <CatalogHeader locale={lang} path="templates?q=" />
+        <h1 className="cine-title">{ui.search}</h1>
+        <SearchView locale={lang} initial={String(query.q).slice(0, 80)} />
+      </main>
+    );
+  }
   return (
     <main className="cine">
       <CatalogHeader locale={lang} path="templates" />

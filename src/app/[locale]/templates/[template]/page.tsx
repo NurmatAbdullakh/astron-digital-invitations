@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogHeader, glow } from "@/components/catalog/parts";
 import TemplatePage from "@/components/invitations/TemplatePage";
 import { invitationEventTypes, invitationLocales, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
 import { eventTypeNames, invitationCopy, recommendedLabel, sampleDetails } from "@/lib/invitations/invitation-copy";
@@ -11,6 +12,8 @@ const labels = {
   ru: { title: "Предпросмотр шаблона", back: "Вернуться в каталог", use: "Выбрать этот шаблон", collection: "ASTRON SIGNATURE COLLECTION", helper: "Это пример оформления. На следующем шаге вы добавите свои имена, дату и место проведения." },
   en: { title: "Template preview", back: "Back to catalogue", use: "Use this template", collection: "ASTRON SIGNATURE COLLECTION", helper: "This is a design sample. In the next step, you’ll add your names, date and venue." },
 } as const;
+
+export const viewport: Viewport = { themeColor: "#0d0b0a" };
 
 const isLocale = (value: string): value is InvitationLocale => invitationLocales.includes(value as InvitationLocale);
 
@@ -44,13 +47,10 @@ export default async function TemplatePreviewPage({
   const category = invitationEventTypes.find((type) => type === query.category) ?? recommended[0]!;
   return (
     <main className="template-detail-page">
-      <header className="site-header template-detail-header">
-        <Link className="brand" href={`/${locale}/templates`}><span className="brand-mark">a.</span><span>astron</span></Link>
-        <Link className="template-detail-back" href={`/${locale}/templates?category=${category}`}>← {t.back}</Link>
-        <span className="template-detail-locale">{locale.toUpperCase()}</span>
-      </header>
+      <CatalogHeader locale={locale} path={`templates/${template}`} />
       <section className="template-detail-layout">
-        <div className="template-detail-artwork">
+        <Link className="template-detail-back" href={`/${locale}/templates?category=${category}`}>← {t.back}</Link>
+        <div className="template-detail-artwork" style={glow(selected)}>
           <div className="tpl-phone" role="region" aria-label={invitationCopy[locale].sampleFrame} tabIndex={0}>
             <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale)} mode="page" embedded />
           </div>

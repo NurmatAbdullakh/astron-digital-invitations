@@ -6,13 +6,13 @@ import { eventTypeNames, sampleDetails } from "@/lib/invitations/invitation-copy
 import type { InvitationTemplateEntry } from "@/lib/invitations/templates";
 
 export const catalogCopy = {
-  uz: { catalog: "Katalog", how: "Qanday ishlaydi", choose: "Shablonni tanlash", pick: "Tanlash", view: "Ko‘rib chiqish", previous: "Orqaga", next: "Oldinga",
+  uz: { fresh: "Yangi", search: "Qidiruv", mine: "Mening taklifnomalarim", catalog: "Katalog", how: "Qanday ishlaydi", choose: "Shablonni tanlash", pick: "Tanlash", view: "Ko‘rib chiqish", previous: "Orqaga", next: "Oldinga",
     carousel: "Tanlangan dizaynlar", slide: "Slayd", pause: "Aylanishni to‘xtatish", play: "Aylanishni davom ettirish",
     rows: { wedding: "To‘y uchun", birthday: "Tug‘ilgan kun uchun", family: "Oilaviy bayram uchun", corporate: "Korporativ tadbir uchun", graduation: "Bitiruv uchun" } },
-  ru: { catalog: "Каталог", how: "Как это работает", choose: "Выбрать шаблон", pick: "Выбрать", view: "Посмотреть", previous: "Назад", next: "Вперёд",
+  ru: { fresh: "Новинка", search: "Поиск", mine: "Мои приглашения", catalog: "Каталог", how: "Как это работает", choose: "Выбрать шаблон", pick: "Выбрать", view: "Посмотреть", previous: "Назад", next: "Вперёд",
     carousel: "Избранные дизайны", slide: "Слайд", pause: "Остановить прокрутку", play: "Продолжить прокрутку",
     rows: { wedding: "Для свадьбы", birthday: "Для дня рождения", family: "Для семейного праздника", corporate: "Для корпоратива", graduation: "Для выпускного" } },
-  en: { catalog: "Catalogue", how: "How it works", choose: "Choose template", pick: "Choose", view: "Preview", previous: "Previous", next: "Next",
+  en: { fresh: "New", search: "Search", mine: "My invitations", catalog: "Catalogue", how: "How it works", choose: "Choose template", pick: "Choose", view: "Preview", previous: "Previous", next: "Next",
     carousel: "Featured designs", slide: "Slide", pause: "Pause slideshow", play: "Resume slideshow",
     rows: { wedding: "For weddings", birthday: "For birthdays", family: "For family celebrations", corporate: "For company events", graduation: "For graduations" } },
 } as const;
@@ -34,7 +34,7 @@ export function Poster({ template, locale, type }: { template: InvitationTemplat
     <li className="cine-card" style={glow(template)}>
       <div className="cine-poster">
         <Art template={template} locale={locale} type={type} />
-        {template.id === "botanical" && <span className="cine-premium">Premium</span>}
+        {template.id === "botanical" && <span className="cine-new">{t.fresh}</span>}
         <Link className="cine-poster-link" href={previewHref(locale, template.id, type)} aria-label={`${t.view}: ${name}`} />
         <div className="cine-actions">
           <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, type)} aria-label={`${t.pick}: ${name}`}>{t.pick}</Link>
@@ -54,7 +54,7 @@ export function Slide({ template, locale, type, eager }: { template: InvitationT
     <article className="cine-slide" data-slide={template.id} data-eager={eager || undefined} style={glow(template)}>
       <div className="cine-slide-art"><Art template={template} locale={locale} type={type} /></div>
       <div className="cine-slide-copy">
-        {template.id === "botanical" && <span className="cine-premium">Premium</span>}
+        {template.id === "botanical" && <span className="cine-new">{t.fresh}</span>}
         <h2>{template.name[locale]}</h2>
         <p>{template.description[locale]}</p>
         <p className="cine-types">{template.recommendedFor.map((item) => eventTypeNames[locale][item]).join(" · ")}</p>
@@ -74,7 +74,9 @@ export function CatalogHeader({ locale, path }: { locale: InvitationLocale; path
       <Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link>
       <nav className="cine-nav" aria-label="Main navigation">
         <Link href={`/${locale}/templates`} aria-current={path === "templates" ? "page" : undefined}>{t.catalog}</Link>
-        <Link href={`/${locale}/templates#how`}>{t.how}</Link>
+        <Link href={`/${locale}/templates?q=`} aria-current={path === "templates?q=" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></svg>{t.search}</Link>
+        <Link href={`/${locale}/my`} aria-current={path === "my" ? "page" : undefined}>{t.mine}</Link>
+        <Link className="cine-nav-how" href={`/${locale}/templates#how`}>{t.how}</Link>
       </nav>
       <div className="cine-locales" aria-label="Language">
         {(["uz", "ru", "en"] as const).map((code) => <Link key={code} href={`/${code}/${path}`} aria-current={locale === code ? "page" : undefined}>{code.toUpperCase()}</Link>)}
