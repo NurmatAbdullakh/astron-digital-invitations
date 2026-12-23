@@ -1,7 +1,9 @@
 import "server-only";
 
 import { getDatabasePool, withDatabaseTransaction } from "@/server/db/pool";
-import { findByAccess } from "@/server/invitations/repository";
+import { guestLimits } from "@/lib/invitations/guests";
+import { findByAccess, shareableSlug } from "@/server/invitations/repository";
+import { DEFAULT_TRIAL_GUEST_LIMIT, getTrialConfig } from "@/server/invitations/trial-config";
 import { hashAccessToken, isWellFormedGuestCode, isWellFormedPublicSlug } from "@/server/invitations/secrets";
 import { addGuests, findGuestByCode, listGuests, removeGuest } from "./repository";
 
@@ -13,16 +15,24 @@ export async function getOwnerGuests(invitationId: string, accessToken: string) 
   const record = await owned(invitationId, accessToken);
   if (!record) return null;
   return {
-    publicSlug: record.status === "published" ? record.publicSlug : null,
+    publicSlug: shareableSlug(record),
     locale: record.locale,
+    limit: guestLimitFor(record.status),
     guests: await listGuests(getDatabasePool(), invitationId),
   };
+}
+
+/** Paid invitations take the full list; before payment (the free trial) the list is short. */
+function guestLimitFor(status: string) {
+  return status === "published" || status === "paid" ? guestLimits.perInvitation : getTrialConfig()?.guestLimit ?? DEFAULT_TRIAL_GUEST_LIMIT;
 }
 
 export async function addOwnerGuests(invitationId: string, accessToken: string, names: string[]) {
   const record = await owned(invitationId, accessToken);
   if (!record) return null;
-  return withDatabaseTransaction((db) => addGuests(db, invitationId, names));
+  const limit = guestLimitFor(record.status);
+  const result = await withDatabaseTransaction((db) => addGuests(db, invitationId, names, undefined, limit));
+  return { ...result, limit };
 }
 
 export async function removeOwnerGuest(invitationId: string, accessToken: string, guestId: string) {

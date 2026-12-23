@@ -21,14 +21,14 @@ export async function listGuests(db: Queryable, invitationId: string): Promise<I
 
 export type AddGuestsResult = { kind: "added"; guests: InvitationGuest[] } | { kind: "full" };
 
-/** Adds guests, skipping names already on the list. Call inside a transaction. */
-export async function addGuests(db: Queryable, invitationId: string, names: string[], generate: () => string = createGuestCode): Promise<AddGuestsResult> {
+/** Adds guests, skipping names already on the list, up to `limit` in all. Call inside a transaction. */
+export async function addGuests(db: Queryable, invitationId: string, names: string[], generate: () => string = createGuestCode, limit: number = guestLimits.perInvitation): Promise<AddGuestsResult> {
   // Locks the invitation, so two concurrent additions cannot both pass the cap.
   await db.query(`SELECT 1 FROM invitations WHERE id = $1 FOR UPDATE`, [invitationId]);
   const existing = await db.query<{ name: string }>(`SELECT name FROM invitation_guests WHERE invitation_id = $1`, [invitationId]);
   const taken = new Set(existing.rows.map((row) => row.name.toLocaleLowerCase()));
   const fresh = names.filter((name) => !taken.has(name.toLocaleLowerCase()));
-  if (existing.rows.length + fresh.length > guestLimits.perInvitation) return { kind: "full" };
+  if (existing.rows.length + fresh.length > limit) return { kind: "full" };
   for (const name of fresh) {
     for (let attempt = 0; ; attempt += 1) {
       const inserted = await db.query(

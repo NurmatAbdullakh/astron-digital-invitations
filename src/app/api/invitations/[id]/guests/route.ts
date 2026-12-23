@@ -49,7 +49,7 @@ export async function POST(request: Request, context: Context) {
   try {
     const result = await addOwnerGuests(access.id, access.token, names);
     if (!result) return errorResponse(404, "not_found");
-    if (result.kind === "full") return errorResponse(409, "guest_list_full");
+    if (result.kind === "full") return json({ error: "guest_list_full", limit: result.limit }, 409);
     return json({ guests: result.guests }, 201);
   } catch (error) {
     return failure(error, "add");

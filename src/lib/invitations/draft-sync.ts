@@ -4,7 +4,7 @@ import type { InvitationDraftInput, InvitationDetails } from "./draft";
 // this browser's localStorage and is sent in the Authorization header, never in a URL.
 
 export type ServerDraftRef = { id: string; token: string };
-export type SyncOutcome = "saved" | "offline" | "locked" | "expired" | "incomplete" | "lost";
+export type SyncOutcome = "saved" | "offline" | "locked" | "expired" | "incomplete" | "trialDate" | "lost";
 
 export function serverRefKey(draftKey: string) {
   return `${draftKey}:server`;
@@ -44,7 +44,7 @@ export async function syncDraft(key: string, draft: InvitationDraftInput): Promi
       if (response.ok) return "saved";
       if (response.status === 409) {
         const body = (await response.json().catch(() => ({}))) as { reason?: string };
-        return body.reason === "window" ? "expired" : "locked";
+        return body.reason === "window" ? "expired" : body.reason === "trial_date" ? "trialDate" : "locked";
       }
       // A published invitation must keep its names and date; the edit is kept locally.
       if (response.status === 422) return "incomplete";
@@ -91,7 +91,7 @@ export async function loadServerDraft(key: string): Promise<InvitationDetails | 
 
 // --- Checkout ---------------------------------------------------------------
 
-export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme"> };
+export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme">; trialDays?: number; trialGuests?: number };
 
 export async function loadCheckoutOffer(): Promise<CheckoutOffer | null> {
   try {
@@ -167,6 +167,8 @@ export type GuestStatus = {
   eventType: string;
   templateId: string;
   publicSlug: string | null;
+  /** Free trial end, when one was started; the link works until then without payment. */
+  trialEndsAt?: string | null;
   details: InvitationDetails;
   order: { orderNumber: string; status: string; amountMinor: number; currency: string; paidAt: string | null } | null;
 };
@@ -178,6 +180,32 @@ export async function loadGuestStatus(invitationId: string, token: string): Prom
     return response.ok ? ((await response.json()) as GuestStatus) : null;
   } catch {
     return null;
+  }
+}
+
+export type TrialStart =
+  | { ok: true; publicSlug: string; trialEndsAt: string }
+  | { ok: false; reason: "incomplete" | "too_soon" | "used" | "paid" | "unavailable" | "offline" };
+
+/** Saves the latest draft, then starts its free trial. */
+export async function startTrial(key: string, draft: InvitationDraftInput): Promise<TrialStart> {
+  const saved = await syncDraft(key, draft);
+  if (saved !== "saved") return { ok: false, reason: saved === "locked" ? "paid" : "offline" };
+  const ref = readServerRef(key);
+  if (!ref) return { ok: false, reason: "offline" };
+  try { window.localStorage.setItem(accessKey(ref.id), ref.token); } catch { /* the order page then cannot find it */ }
+  try {
+    const response = await fetch(`/api/invitations/${ref.id}/trial`, { method: "POST", headers: { Authorization: `Bearer ${ref.token}` }, cache: "no-store" });
+    const body = (await response.json().catch(() => ({}))) as { publicSlug?: string; trialEndsAt?: string; error?: string };
+    if (response.ok && body.publicSlug && body.trialEndsAt) return { ok: true, publicSlug: body.publicSlug, trialEndsAt: body.trialEndsAt };
+    if (body.error === "invitation_incomplete") return { ok: false, reason: "incomplete" };
+    if (body.error === "event_too_soon") return { ok: false, reason: "too_soon" };
+    if (body.error === "trial_used") return { ok: false, reason: "used" };
+    if (body.error === "already_paid") return { ok: false, reason: "paid" };
+    if (body.error === "trial_unavailable") return { ok: false, reason: "unavailable" };
+    return { ok: false, reason: "offline" };
+  } catch {
+    return { ok: false, reason: "offline" };
   }
 }
 

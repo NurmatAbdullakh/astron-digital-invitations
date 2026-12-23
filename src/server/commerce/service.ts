@@ -5,6 +5,7 @@ import { getDatabasePool, withDatabaseTransaction } from "@/server/db/pool";
 import { findByAccess } from "@/server/invitations/repository";
 import { hashAccessToken } from "@/server/invitations/secrets";
 import { buildClickPayUrl } from "./click";
+import { getTrialConfig } from "@/server/invitations/trial-config";
 import { availableProviders, getCommerceConfig, type ProviderId } from "./config";
 import { latestOrderForInvitation, startCheckout, type CustomerContact } from "./orders";
 import { buildPaymeCheckoutUrl } from "./payme";
@@ -12,7 +13,12 @@ import { buildPaymeCheckoutUrl } from "./payme";
 export function checkoutOffer() {
   const config = getCommerceConfig();
   const providers = availableProviders(config);
-  return { available: providers.length > 0, priceMinor: providers.length ? config.priceMinor : null, currency: config.currency, providers };
+  const trial = getTrialConfig();
+  return {
+    available: providers.length > 0, priceMinor: providers.length ? config.priceMinor : null, currency: config.currency, providers,
+    // The trial only makes sense when there is something to pay for afterwards.
+    trialDays: providers.length && trial ? trial.days : 0, trialGuests: providers.length && trial ? trial.guestLimit : 0,
+  };
 }
 
 export type GuestCheckout =

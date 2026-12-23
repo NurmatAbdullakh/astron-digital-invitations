@@ -20,6 +20,8 @@ export type InvitationRecord = {
   publicSlug: string | null;
   updatedAt: string;
   publishedAt: string | null;
+  /** End of the free trial, if one was started (stays after payment, for the record). */
+  trialEndsAt: string | null;
 };
 
 type InvitationRow = {
@@ -32,9 +34,10 @@ type InvitationRow = {
   public_slug: string | null;
   updated_at: Date;
   published_at: Date | null;
+  trial_ends_at: Date | null;
 };
 
-const columns = "i.id, i.status, i.locale, i.event_type, i.template_id, i.event_details, i.public_slug, i.updated_at, i.published_at";
+const columns = "i.id, i.status, i.locale, i.event_type, i.template_id, i.event_details, i.public_slug, i.updated_at, i.published_at, i.trial_ends_at";
 
 function toRecord(row: InvitationRow): InvitationRecord {
   return {
@@ -47,6 +50,7 @@ function toRecord(row: InvitationRow): InvitationRecord {
     publicSlug: row.public_slug,
     updatedAt: row.updated_at.toISOString(),
     publishedAt: row.published_at ? row.published_at.toISOString() : null,
+    trialEndsAt: row.trial_ends_at ? row.trial_ends_at.toISOString() : null,
   };
 }
 
@@ -92,7 +96,7 @@ export async function findByAccess(db: Queryable, id: string, tokenHash: string)
 export type UpdateDraftResult =
   | { kind: "updated"; record: InvitationRecord }
   | { kind: "not_found" }
-  | { kind: "locked"; status: InvitationStatus; reason: "status" | "design" | "window" }
+  | { kind: "locked"; status: InvitationStatus; reason: "status" | "design" | "window" | "trial_date" }
   | { kind: "incomplete" };
 
 /** Paid invitations stay editable until this many days after the event date. */
@@ -102,7 +106,61 @@ export const LIVE_EDIT_DAYS_AFTER_EVENT = 30;
  * SQL condition for "guests can open this invitation" on the alias `i`. Every public
  * read (page, personal links, replies, photos, wishes) goes through it.
  */
-export const PUBLICLY_VISIBLE = `i.status = 'published'`;
+export const PUBLICLY_VISIBLE = `(i.status = 'published' OR (i.status IN ('draft', 'pending_payment') AND i.trial_ends_at > now()))`;
+
+/** An unpaid invitation whose free trial is running: guests can open it, with trial limits. */
+export function isTrialActive(record: Pick<InvitationRecord, "status" | "trialEndsAt">, now = Date.now()) {
+  return (record.status === "draft" || record.status === "pending_payment") && record.trialEndsAt !== null && Date.parse(record.trialEndsAt) > now;
+}
+
+/** The public link the owner may share: published, or in a running trial. */
+export function shareableSlug(record: Pick<InvitationRecord, "status" | "trialEndsAt" | "publicSlug">) {
+  return record.status === "published" || isTrialActive(record) ? record.publicSlug : null;
+}
+
+export type StartTrialResult =
+  | { kind: "started"; record: InvitationRecord }
+  | { kind: "running"; record: InvitationRecord }
+  | { kind: "not_found" } | { kind: "already_paid" } | { kind: "used" } | { kind: "incomplete" } | { kind: "too_soon" };
+
+/**
+ * Starts the free trial for the token holder: the invitation gets its permanent
+ * slug and guests can open it for the given number of days. One trial per invitation, only for
+ * events after the trial ends (a trial must not be enough for the event itself).
+ * Paying later publishes the same slug. Call inside a transaction.
+ */
+export async function startTrial(db: Queryable, id: string, tokenHash: string, days: number): Promise<StartTrialResult> {
+  const current = await db.query<InvitationRow>(`SELECT ${columns} FROM invitations i ${accessJoin} WHERE i.id = $1 FOR UPDATE OF i`, [id, tokenHash]);
+  const row = current.rows[0];
+  if (!row) return { kind: "not_found" };
+  if (row.status === "paid" || row.status === "published") return { kind: "already_paid" };
+  if (row.status === "cancelled") return { kind: "not_found" };
+  const record = toRecord(row);
+  if (isTrialActive(record)) return { kind: "running", record };
+  if (row.trial_ends_at) return { kind: "used" };
+  if (!isInvitationComplete(record.details)) return { kind: "incomplete" };
+  const soon = await db.query<{ too_soon: boolean }>(
+    `SELECT $1::date <= ((now() + make_interval(days => $2)) AT TIME ZONE 'Asia/Tashkent')::date AS too_soon`,
+    [record.details.date, days],
+  );
+  if (soon.rows[0]?.too_soon) return { kind: "too_soon" };
+  await assignPublicSlug(db, id);
+  const updated = await db.query<InvitationRow>(
+    `UPDATE invitations AS i SET trial_ends_at = now() + make_interval(days => $2), updated_at = now() WHERE i.id = $1 RETURNING ${columns}`,
+    [id, days],
+  );
+  await recordAuditEvent(db, { aggregateId: id, eventType: "trial_started", actorType: "customer", metadata: { days } });
+  return { kind: "started", record: toRecord(updated.rows[0]) };
+}
+
+/** Whether a slug belongs to an unpaid invitation whose trial has ended (for a kinder page than 404). */
+export async function isTrialEndedSlug(db: Queryable, slug: string) {
+  const result = await db.query(
+    `SELECT 1 FROM invitations i WHERE i.public_slug = $1 AND i.status IN ('draft', 'pending_payment') AND i.trial_ends_at <= now()`,
+    [slug],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
 
 /** Whether a paid invitation with this event date is still inside its edit window (Tashkent calendar). */
 export async function isLiveEditOpen(db: Queryable, eventDate: string) {
@@ -169,6 +227,14 @@ export async function updateDraft(db: Queryable, id: string, tokenHash: string, 
 
   // Content stays editable until payment is confirmed; the price does not depend on it.
   if (status !== "draft" && status !== "pending_payment") return { kind: "locked", status, reason: "status" };
+  // During a free trial the event must stay after the trial, or the trial would cover it.
+  if (isTrialActive(toRecord(row)) && draft.details.date !== normalizeDetails(row.event_details).date) {
+    const soon = await db.query<{ too_soon: boolean }>(
+      `SELECT ($1::date IS NULL) OR $1::date <= ($2::timestamptz AT TIME ZONE 'Asia/Tashkent')::date AS too_soon`,
+      [draft.details.date || null, row.trial_ends_at],
+    );
+    if (soon.rows[0]?.too_soon) return { kind: "locked", status, reason: "trial_date" };
+  }
   const updated = await db.query<InvitationRow>(
     `UPDATE invitations AS i
         SET template_id = $2, locale = $3, event_type = $4, event_details = $5::jsonb, updated_at = now()
@@ -179,7 +245,7 @@ export async function updateDraft(db: Queryable, id: string, tokenHash: string, 
   return { kind: "updated", record: toRecord(updated.rows[0]) };
 }
 
-/** Only published invitations are publicly readable; drafts and unpaid ones never resolve. */
+/** Published invitations, and unpaid ones during their free trial, are publicly readable. */
 export async function findPublishedBySlug(db: Queryable, slug: string): Promise<InvitationRecord | null> {
   const result = await db.query<InvitationRow>(
     `SELECT ${columns} FROM invitations i WHERE i.public_slug = $1 AND ${PUBLICLY_VISIBLE}`,
