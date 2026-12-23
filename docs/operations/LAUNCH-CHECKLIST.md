@@ -67,3 +67,21 @@ Off until both secrets are set. Requires an HTTPS `NEXT_PUBLIC_SITE_URL`.
 - [ ] Check on real clients (Android, iOS, Desktop, Telegram Web): `/start` buttons, menu button, back button, a payment opening in the browser, «Отправить в Telegram».
 
 The CSP allows the script from `telegram.org` and framing by `https://web.telegram.org` (not for `/admin`).
+
+## 8. Manual card transfer (Product Owner, Issue #25)
+
+Off until enabled. Guest steps and pilot procedure: `MANUAL-PAYMENT-PILOT.md`.
+
+| Variable | Notes |
+|---|---|
+| `MANUAL_PAYMENT_ENABLED` | `true` to offer the transfer. |
+| `MANUAL_PAYMENT_CARD_NUMBER`, `MANUAL_PAYMENT_CARD_HOLDER` | Receiving card (16–19 digits) and holder. Only in the server `.env`. |
+| `MANUAL_PAYMENT_BANK` | Optional. |
+| `RECEIPT_AI_API_KEY`, `RECEIPT_AI_MODEL` | Optional. Sends receipt images to the Anthropic API; decide this before adding the key. |
+
+`ADMIN_USERNAME`/`ADMIN_PASSWORD` and `INVITATION_PRICE_UZS` are required too.
+
+- [ ] Back up, then apply migration `007`.
+- [ ] Add `client_max_body_size 6m;` to the live Nginx site (see `ops/nginx-invitation.conf.example`) and reload, or uploads over 1 MB fail.
+- [ ] Add the `astron_invitations_receipts` volume to backups and agree how long receipts are kept.
+- [ ] Name who checks `/admin/payments` and how often; guests wait until then.

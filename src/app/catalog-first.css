@@ -316,3 +316,9 @@ body:has(.template-detail-page){background:#0d0b0a}
 .cine-empty-art span+span+span{border:1px dashed rgba(246,239,228,.3);background:#17130f;rotate:8deg;translate:0;z-index:0}
 .guided-pending{margin-bottom:18px}
 .guided-pending .guided-footer-actions{flex-wrap:wrap;margin-top:10px}
+.order-manual{display:flex;flex-direction:column;gap:14px}
+.order-manual label{font-size:12px;color:#4e554a}
+.order-manual input{font:inherit;font-size:13px;min-height:44px}
+.order-manual .order-primary:disabled{opacity:.55;cursor:default}
+.order-steps{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#4e554a}
+.order-rejected{color:#7a2a1d !important}
