@@ -1,0 +1,12 @@
+# Design asset licences
+
+Every visual asset in invitation templates that was **not** drawn from scratch in this repository must be listed here before it is used. Examples are illustrations, textures and fonts outside `next/font/google`.
+
+| Asset | Template | Source (URL) | Licence | Commercial use in a paid product | Attribution required | Added by / date |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+Rules:
+- **Before use:** read the licence. Do not use an asset if its licence forbids commercial use or reselling it as the main value of a product. Most ThemeForest HTML templates fall into this case.
+- **Attribution:** when required, add it to the template's footer or credits.
+- **Our own art:** art drawn in this repo (e.g. `docs/design/templates-v2/generate-*-art.mjs`) is ours and is not listed.
