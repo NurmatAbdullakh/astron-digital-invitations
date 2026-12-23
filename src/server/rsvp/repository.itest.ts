@@ -13,7 +13,7 @@ const client = new Client({ connectionString: url });
 
 const base: InvitationDraftInput = {
   locale: "uz", eventType: "wedding", templateId: "botanical",
-  details: { title: "To‘y", hosts: "Aziz va Malika", date: "2027-06-12", time: "18:00", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true },
+  details: { title: "To‘y", hosts: "Aziz va Malika", date: "2027-06-12", time: "18:00", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" },
 };
 
 before(async () => {

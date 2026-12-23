@@ -1,9 +1,14 @@
 import type { InvitationLocale } from "./draft";
 
 // Copy for the sections under the public invitation card (countdown, programme,
-// directions, RSVP) and for the owner's RSVP summary.
+// directions, RSVP, gallery, music, guest book, gifts) and for the owner's lists.
 export const extrasCopy = {
   uz: {
+    musicOn: "Musiqani yoqish", musicOff: "Musiqani o‘chirish",
+    galleryTitle: "Bizning suratlar", photo: "Surat", close: "Yopish", previousPhoto: "Oldingi surat", nextPhoto: "Keyingi surat",
+    wishesTitle: "Tilaklar kitobi", wishesHelp: "Tilagingizni qoldiring — uni barcha mehmonlar ko‘radi.", wishAuthor: "Ismingiz", wishMessage: "Tilagingiz", wishPlaceholder: "Baxtli bo‘linglar!", wishSend: "Tilak qoldirish", wishSending: "Yuborilmoqda…", wishThanks: "Rahmat! Tilagingiz qo‘shildi", wishesEmpty: "Birinchi bo‘lib tilak qoldiring.", wishError: "Tilakni yuborib bo‘lmadi. Qayta urinib ko‘ring.", wishFull: "Tilaklar kitobi to‘lgan.", wishesMore: "Yana ko‘rsatish",
+    giftTitle: "Sovg‘a uchun", giftHelp: "Sovg‘angizni karta orqali yubormoqchi bo‘lsangiz:", giftShow: "Rekvizitlarni ko‘rsatish", giftCard: "Karta raqami", giftHolder: "Karta egasi", giftCopy: "Raqamni nusxalash", giftCopied: "Raqam nusxalandi", giftPay: "Onlayn o‘tkazish", giftQr: "Telefon kamerasi bilan skanerlang",
+    wishesOwnerTitle: "Mehmonlar tilaklari", wishesOwnerEmpty: "Hozircha tilaklar yo‘q.", wishesOwnerOff: "Tilaklar kitobi bu taklifnomada o‘chirilgan.", wishRemove: "O‘chirish", wishRemoveConfirm: "Bu tilak o‘chirilsinmi? Uni hech kim ko‘rmaydi.",
     countdownTitle: "Bayramgacha qoldi", days: "kun", hours: "soat", minutes: "daqiqa", seconds: "soniya", today: "Bugun — bayram kuni!",
     programTitle: "Kun dasturi", placeTitle: "Qanday borish mumkin", directions: "Yo‘nalishni ochish",
     rsvpTitle: "Kelasizmi?", rsvpTitleNamed: "{name}, kelasizmi?", to: "Kimga", rsvpHelp: "Iltimos, javobingizni bildiring — bu tayyorgarlikda juda yordam beradi.",
@@ -17,6 +22,11 @@ export const extrasCopy = {
     guestsError: "Ro‘yxatni saqlab bo‘lmadi. Har bir ism 80 belgidan oshmasin, bir martada 200 tagacha.", guestsFull: "Ro‘yxat to‘lgan (1000 mehmon).", guestsMessage: "{name}, sizni bayramimizga taklif qilamiz!",
   },
   ru: {
+    musicOn: "Включить музыку", musicOff: "Выключить музыку",
+    galleryTitle: "Наши фото", photo: "Фото", close: "Закрыть", previousPhoto: "Предыдущее фото", nextPhoto: "Следующее фото",
+    wishesTitle: "Книга пожеланий", wishesHelp: "Оставьте пожелание — его увидят все гости.", wishAuthor: "Ваше имя", wishMessage: "Пожелание", wishPlaceholder: "Счастья и любви!", wishSend: "Оставить пожелание", wishSending: "Отправляем…", wishThanks: "Спасибо! Пожелание добавлено", wishesEmpty: "Оставьте первое пожелание.", wishError: "Не удалось отправить пожелание. Попробуйте ещё раз.", wishFull: "Книга пожеланий заполнена.", wishesMore: "Показать ещё",
+    giftTitle: "Для подарка", giftHelp: "Если хотите отправить подарок на карту:", giftShow: "Показать реквизиты", giftCard: "Номер карты", giftHolder: "Получатель", giftCopy: "Скопировать номер", giftCopied: "Номер скопирован", giftPay: "Перевести онлайн", giftQr: "Отсканируйте камерой телефона",
+    wishesOwnerTitle: "Пожелания гостей", wishesOwnerEmpty: "Пожеланий пока нет.", wishesOwnerOff: "Книга пожеланий в этом приглашении выключена.", wishRemove: "Удалить", wishRemoveConfirm: "Удалить это пожелание? Его больше никто не увидит.",
     countdownTitle: "До праздника осталось", days: "день|дня|дней", hours: "час|часа|часов", minutes: "минута|минуты|минут", seconds: "секунда|секунды|секунд", today: "Сегодня — тот самый день!",
     programTitle: "Программа дня", placeTitle: "Как добраться", directions: "Построить маршрут",
     rsvpTitle: "Вы придёте?", rsvpTitleNamed: "{name}, вы придёте?", to: "Кому", rsvpHelp: "Пожалуйста, ответьте — это очень поможет нам подготовиться.",
@@ -30,6 +40,11 @@ export const extrasCopy = {
     guestsError: "Не удалось сохранить список. Каждое имя — до 80 символов, за раз — до 200 гостей.", guestsFull: "Список заполнен (1000 гостей).", guestsMessage: "{name}, приглашаем вас на наш праздник!",
   },
   en: {
+    musicOn: "Play music", musicOff: "Stop music",
+    galleryTitle: "Our photos", photo: "Photo", close: "Close", previousPhoto: "Previous photo", nextPhoto: "Next photo",
+    wishesTitle: "Guest book", wishesHelp: "Leave a wish — every guest will see it.", wishAuthor: "Your name", wishMessage: "Your wish", wishPlaceholder: "Wishing you every happiness!", wishSend: "Leave a wish", wishSending: "Sending…", wishThanks: "Thank you! Your wish is in the book", wishesEmpty: "Be the first to leave a wish.", wishError: "Could not send your wish. Please try again.", wishFull: "The guest book is full.", wishesMore: "Show more",
+    giftTitle: "Gifts", giftHelp: "If you would like to send a gift to a card:", giftShow: "Show card details", giftCard: "Card number", giftHolder: "Card holder", giftCopy: "Copy number", giftCopied: "Number copied", giftPay: "Transfer online", giftQr: "Scan with your phone camera",
+    wishesOwnerTitle: "Guest wishes", wishesOwnerEmpty: "No wishes yet.", wishesOwnerOff: "The guest book is off for this invitation.", wishRemove: "Remove", wishRemoveConfirm: "Remove this wish? Nobody will see it any more.",
     countdownTitle: "Counting down to the day", days: "day|days", hours: "hour|hours", minutes: "minute|minutes", seconds: "second|seconds", today: "Today is the day!",
     programTitle: "Programme", placeTitle: "Getting there", directions: "Get directions",
     rsvpTitle: "Will you join us?", rsvpTitleNamed: "{name}, will you join us?", to: "To", rsvpHelp: "Please let us know — it helps us prepare.",

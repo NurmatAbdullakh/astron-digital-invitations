@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { directionsUrl, eventStart, isAllowedMapUrl, isInvitationComplete, normalizeDetails, validateInvitationDraft, visibleSchedule } from "./draft";
+import { directionsUrl, eventStart, formatCardNumber, hasGift, isAllowedGiftUrl, isAllowedMapUrl, isInvitationComplete, normalizeDetails, validateInvitationDraft, visibleSchedule } from "./draft";
 
 const valid = {
   locale: "uz",
@@ -13,7 +13,7 @@ test("accepts a complete draft", () => {
   const result = validateInvitationDraft(valid);
   assert.equal(result.ok, true);
   // Drafts from before map, schedule and RSVP existed get safe defaults.
-  if (result.ok) assert.deepEqual(result.value.details, { ...valid.details, mapUrl: "", schedule: [], rsvp: false });
+  if (result.ok) assert.deepEqual(result.value.details, { ...valid.details, mapUrl: "", schedule: [], rsvp: false, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" });
 });
 
 test("accepts an incomplete draft and fills missing text fields with empty strings", () => {
@@ -56,7 +56,7 @@ test("accepts a programme, a map link and RSVP", () => {
   const details = { ...valid.details, mapUrl: "https://maps.app.goo.gl/abc123", schedule: [{ time: "18:00", label: "Встреча гостей" }, { time: "", label: "Первый танец" }], rsvp: true };
   const result = validateInvitationDraft({ ...valid, details });
   assert.equal(result.ok, true);
-  if (result.ok) assert.deepEqual(result.value.details, details);
+  if (result.ok) assert.deepEqual(result.value.details, { ...details, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" });
 });
 
 test("rejects bad programmes", () => {
@@ -97,4 +97,30 @@ test("old stored details and programme order", () => {
   assert.equal(normalizeDetails({ hosts: "A" }).rsvp, false);
   assert.deepEqual(visibleSchedule([{ time: "20:00", label: "B" }, { time: "18:00", label: "A" }, { time: "19:00", label: " " }]).map((i) => i.label), ["A", "B"]);
   assert.deepEqual(visibleSchedule([{ time: "20:00", label: "B" }, { time: "", label: "A" }]).map((i) => i.label), ["B", "A"]);
+});
+
+test("accepts music, guest book and gift details", () => {
+  const details = { ...valid.details, music: "silk", guestbook: true, giftCard: "8600123412341234", giftHolder: "Aziza R.", giftLink: "https://my.click.uz/services/pay?service_id=1", giftNote: "Rahmat!" };
+  const result = validateInvitationDraft({ ...valid, details });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.value.details.music, "silk");
+    assert.equal(hasGift(result.value.details), true);
+  }
+});
+
+test("rejects unknown music, malformed cards and foreign gift links", () => {
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, music: "rock" } }), { ok: false, field: "details.music" });
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, guestbook: "yes" } }), { ok: false, field: "details.guestbook" });
+  for (const card of ["8600 1234 1234 1234", "86001234", "8600abcd12341234", "86001234123412341234"]) {
+    assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, giftCard: card } }), { ok: false, field: "details.giftCard" });
+  }
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, giftHolder: "A\nB" } }), { ok: false, field: "details.giftHolder" });
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, giftLink: "https://evil.example/pay" } }), { ok: false, field: "details.giftLink" });
+});
+
+test("gift links are limited to payment services and banks of Uzbekistan", () => {
+  for (const ok of ["https://my.click.uz/x", "https://payme.uz/@aziza", "https://checkout.paycom.uz/abc", "https://www.uzumbank.uz/p2p"]) assert.equal(isAllowedGiftUrl(ok), true, ok);
+  for (const bad of ["http://payme.uz/x", "https://payme.uz.evil.com/x", "https://evilclick.uz/x", "https://user:pw@payme.uz/", "https://payme.uz:8443/", "javascript:alert(1)"]) assert.equal(isAllowedGiftUrl(bad), false, bad);
+  assert.equal(formatCardNumber("8600123412341234"), "8600 1234 1234 1234");
 });

@@ -10,7 +10,8 @@ Merging to `main` deploys the app to the Contabo VPS (`deploy.yml`). Checkout st
 ## 2. Database (operator on the VPS)
 
 - [ ] Take a backup and read it back (`CONTABO-POSTGRESQL-RUNBOOK.md`, "Backup and restore policy").
-- [ ] Apply migrations `001`–`004` (guest replies, guest list): `docker compose -f compose.production.yml --profile release run --rm migrate`.
+- [ ] Apply migrations `001`–`005` (guest replies, guest list, photos and guest book): `docker compose -f compose.production.yml --profile release run --rm migrate`.
+- [ ] Nginx site has `client_max_body_size 2m;` (photo uploads, see `ops/nginx-invitation.conf.example`), then `nginx -t` and reload.
 - [ ] `GET /api/ready` → 200.
 
 ## 3. Secrets in the server `.env` (never in Git, never in chat)

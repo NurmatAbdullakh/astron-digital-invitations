@@ -99,6 +99,37 @@ export type UpdateDraftResult =
 export const LIVE_EDIT_DAYS_AFTER_EVENT = 30;
 
 /**
+ * SQL condition for "guests can open this invitation" on the alias `i`. Every public
+ * read (page, personal links, replies, photos, wishes) goes through it.
+ */
+export const PUBLICLY_VISIBLE = `i.status = 'published'`;
+
+/** Whether a paid invitation with this event date is still inside its edit window (Tashkent calendar). */
+export async function isLiveEditOpen(db: Queryable, eventDate: string) {
+  const window = await db.query<{ open: boolean }>(
+    `SELECT ($1::date + make_interval(days => $2)) >= (now() AT TIME ZONE 'Asia/Tashkent')::date AS open`,
+    [eventDate, LIVE_EDIT_DAYS_AFTER_EVENT],
+  );
+  return window.rows[0]?.open === true;
+}
+
+/**
+ * Locks an invitation for a content change by its owner (photos, details) and says
+ * whether the change is allowed: drafts and unpaid always, paid within the window.
+ */
+export async function lockForContentChange(db: Queryable, id: string): Promise<"open" | "not_found" | "status" | "window"> {
+  const result = await db.query<{ status: InvitationStatus; event_details: InvitationDetails }>(
+    `SELECT status, event_details FROM invitations WHERE id = $1 FOR UPDATE`,
+    [id],
+  );
+  const row = result.rows[0];
+  if (!row) return "not_found";
+  if (row.status === "draft" || row.status === "pending_payment") return "open";
+  if (row.status !== "paid" && row.status !== "published") return "status";
+  return (await isLiveEditOpen(db, normalizeDetails(row.event_details).date)) ? "open" : "window";
+}
+
+/**
  * Replaces an invitation's content for the holder of its access token.
  * Drafts and unpaid invitations change freely. Paid and published ones keep their
  * public link and change in place, so guests see the update at once, with limits:
@@ -119,11 +150,7 @@ export async function updateDraft(db: Queryable, id: string, tokenHash: string, 
       return { kind: "locked", status, reason: "design" };
     }
     if (!isInvitationComplete(draft.details)) return { kind: "incomplete" };
-    const window = await db.query<{ open: boolean }>(
-      `SELECT ($1::date + make_interval(days => $2)) >= (now() AT TIME ZONE 'Asia/Tashkent')::date AS open`,
-      [normalizeDetails(row.event_details).date, LIVE_EDIT_DAYS_AFTER_EVENT],
-    );
-    if (!window.rows[0]?.open) return { kind: "locked", status, reason: "window" };
+    if (!(await isLiveEditOpen(db, normalizeDetails(row.event_details).date))) return { kind: "locked", status, reason: "window" };
 
     const before = normalizeDetails(row.event_details);
     const changed = (Object.keys(draft.details) as (keyof InvitationDetails)[])
@@ -155,7 +182,7 @@ export async function updateDraft(db: Queryable, id: string, tokenHash: string, 
 /** Only published invitations are publicly readable; drafts and unpaid ones never resolve. */
 export async function findPublishedBySlug(db: Queryable, slug: string): Promise<InvitationRecord | null> {
   const result = await db.query<InvitationRow>(
-    `SELECT ${columns} FROM invitations i WHERE i.public_slug = $1 AND i.status = 'published'`,
+    `SELECT ${columns} FROM invitations i WHERE i.public_slug = $1 AND ${PUBLICLY_VISIBLE}`,
     [slug],
   );
   return result.rows[0] ? toRecord(result.rows[0]) : null;

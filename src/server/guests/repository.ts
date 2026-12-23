@@ -1,5 +1,5 @@
 import { guestLimits, type InvitationGuest } from "@/lib/invitations/guests";
-import type { Queryable } from "@/server/invitations/repository";
+import { PUBLICLY_VISIBLE, type Queryable } from "@/server/invitations/repository";
 import { createGuestCode } from "@/server/invitations/secrets";
 
 type GuestRow = { id: string; code: string; name: string; created_at: Date; attending: boolean | null; party_size: number | null };
@@ -53,7 +53,7 @@ export async function removeGuest(db: Queryable, invitationId: string, guestId: 
 export async function findGuestByCode(db: Queryable, slug: string, code: string): Promise<{ id: string; name: string } | null> {
   const result = await db.query<{ id: string; name: string }>(
     `SELECT g.id, g.name FROM invitation_guests g JOIN invitations i ON i.id = g.invitation_id
-      WHERE i.public_slug = $1 AND i.status = 'published' AND g.code = $2`,
+      WHERE i.public_slug = $1 AND ${PUBLICLY_VISIBLE} AND g.code = $2`,
     [slug, code],
   );
   return result.rows[0] ?? null;
