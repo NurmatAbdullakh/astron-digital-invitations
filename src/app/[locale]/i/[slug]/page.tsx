@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import EnvelopeIntro from "@/components/invitations/EnvelopeIntro";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
+import InvitationExtras from "@/components/invitations/InvitationExtras";
 import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
 import { sealText } from "@/lib/invitations/initials";
 import { getInvitationTemplate } from "@/lib/invitations/templates";
@@ -50,6 +51,7 @@ export default async function PublishedInvitationPage({ params }: { params: Prom
           dateCaption={t.date} hosts={details.hosts || details.title} title={details.title}
           date={formattedDate} time={details.time} locationLabel={t.place} venue={details.venue}
           address={details.address} message={details.message || t.note} />
+        <InvitationExtras slug={slug} locale={locale as InvitationLocale} template={template.id} details={details} />
       </EnvelopeIntro>
       <footer className="public-invite-footer"><span>Astron · Digital invitations</span><Link href={`/${locale}/templates`}>{t.back} ↗</Link></footer>
     </main>

@@ -9,7 +9,9 @@ export type InvitationLocale = (typeof invitationLocales)[number];
 export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
 export type InvitationEventType = (typeof invitationEventTypes)[number];
 
-export const invitationDetailLimits = { title: 90, hosts: 70, venue: 80, address: 140, message: 220 } as const;
+export const invitationDetailLimits = { title: 90, hosts: 70, venue: 80, address: 140, message: 220, mapUrl: 300, scheduleLabel: 60, scheduleItems: 6 } as const;
+
+export type ScheduleItem = { time: string; label: string };
 
 export type InvitationDetails = {
   title: string;
@@ -19,7 +21,32 @@ export type InvitationDetails = {
   venue: string;
   address: string;
   message: string;
+  /** Optional link to the venue on a map service; empty means "build a search link from the address". */
+  mapUrl: string;
+  /** Programme of the day, in the order the hosts entered it. */
+  schedule: ScheduleItem[];
+  /** Guests can answer whether they come. Missing in invitations saved before this field existed: off. */
+  rsvp: boolean;
 };
+
+// Map links open in the guest's browser, so only well-known map services are accepted.
+const mapHosts = [
+  /^(www\.)?google\.(com|ru|uz|co\.uz|kz)$/, /^maps\.google\.(com|ru|uz|co\.uz|kz)$/, /^maps\.app\.goo\.gl$/, /^goo\.gl$/,
+  /^(www\.)?yandex\.(ru|uz|com|kz)$/, /^yandex\.(ru|uz|com|kz)$/, /^(www\.)?2gis\.(uz|ru|com|kz)$/, /^go\.2gis\.com$/,
+];
+
+export function isAllowedMapUrl(value: string) {
+  let url: URL;
+  try { url = new URL(value); } catch { return false; }
+  if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+  const host = url.hostname.toLowerCase();
+  if (!mapHosts.some((pattern) => pattern.test(host))) return false;
+  // google.* and yandex.* serve many products; only their map pages count.
+  if (/google\./.test(host) && !host.startsWith("maps.") && !url.pathname.startsWith("/maps")) return false;
+  if (/yandex\./.test(host) && !url.pathname.startsWith("/maps")) return false;
+  if (host === "goo.gl" && !url.pathname.startsWith("/maps")) return false;
+  return true;
+}
 
 export type InvitationDraftInput = {
   locale: InvitationLocale;
@@ -58,10 +85,10 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
   const details = input.details;
   if (!details || typeof details !== "object" || Array.isArray(details)) return { ok: false, field: "details" };
   const source = details as Record<string, unknown>;
-  const allowed = new Set(["title", "hosts", "date", "time", "venue", "address", "message"]);
+  const allowed = new Set(["title", "hosts", "date", "time", "venue", "address", "message", "mapUrl", "schedule", "rsvp"]);
   for (const key of Object.keys(source)) if (!allowed.has(key)) return { ok: false, field: `details.${key}` };
 
-  const text = (key: keyof InvitationDetails) => {
+  const text = (key: "title" | "hosts" | "date" | "time" | "venue" | "address" | "message" | "mapUrl") => {
     const value = source[key] ?? "";
     return typeof value === "string" ? value : null;
   };
@@ -80,6 +107,32 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
   result.date = date;
   result.time = time;
 
+  const mapUrl = text("mapUrl");
+  if (mapUrl === null || mapUrl.length > invitationDetailLimits.mapUrl || (mapUrl.trim() !== "" && !isAllowedMapUrl(mapUrl.trim()))) {
+    return { ok: false, field: "details.mapUrl" };
+  }
+  result.mapUrl = mapUrl.trim();
+
+  const schedule = source.schedule ?? [];
+  if (!Array.isArray(schedule) || schedule.length > invitationDetailLimits.scheduleItems) return { ok: false, field: "details.schedule" };
+  result.schedule = [];
+  for (const item of schedule) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return { ok: false, field: "details.schedule" };
+    const entry = item as Record<string, unknown>;
+    if (Object.keys(entry).some((key) => key !== "time" && key !== "label")) return { ok: false, field: "details.schedule" };
+    const itemTime = entry.time ?? "";
+    const label = entry.label ?? "";
+    if (typeof itemTime !== "string" || (itemTime !== "" && !isValidTime(itemTime))) return { ok: false, field: "details.schedule" };
+    if (typeof label !== "string" || label.length > invitationDetailLimits.scheduleLabel || controlCharacters.test(label) || /[\r\n]/.test(label)) {
+      return { ok: false, field: "details.schedule" };
+    }
+    result.schedule.push({ time: itemTime, label });
+  }
+
+  const rsvp = source.rsvp ?? false;
+  if (typeof rsvp !== "boolean") return { ok: false, field: "details.rsvp" };
+  result.rsvp = rsvp;
+
   return {
     ok: true,
     value: {
@@ -94,4 +147,44 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
 /** A draft is ready to be ordered/published once the required fields are present. */
 export function isInvitationComplete(details: InvitationDetails) {
   return details.hosts.trim().length > 0 && isValidIsoDate(details.date);
+}
+
+/**
+ * Details as stored. Invitations saved before the map, schedule and RSVP fields
+ * existed lack them; readers get safe defaults instead of undefined.
+ */
+export function normalizeDetails(stored: Partial<InvitationDetails> | null | undefined): InvitationDetails {
+  const value = stored ?? {};
+  return {
+    title: value.title ?? "",
+    hosts: value.hosts ?? "",
+    date: value.date ?? "",
+    time: value.time ?? "",
+    venue: value.venue ?? "",
+    address: value.address ?? "",
+    message: value.message ?? "",
+    mapUrl: value.mapUrl ?? "",
+    schedule: Array.isArray(value.schedule) ? value.schedule : [],
+    rsvp: value.rsvp === true,
+  };
+}
+
+/** Schedule rows the guest should see: rows with a label, ordered by time when every row has one. */
+export function visibleSchedule(schedule: ScheduleItem[]) {
+  const rows = schedule.filter((item) => item.label.trim());
+  return rows.every((item) => item.time) ? [...rows].sort((a, b) => a.time.localeCompare(b.time)) : rows;
+}
+
+/** The link behind "Directions": the hosts' map link, or a map search for the venue and address. */
+export function directionsUrl(details: Pick<InvitationDetails, "mapUrl" | "venue" | "address">) {
+  if (details.mapUrl && isAllowedMapUrl(details.mapUrl)) return details.mapUrl;
+  const query = [details.venue, details.address].map((part) => part.trim()).filter(Boolean).join(", ");
+  return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : "";
+}
+
+/** Event start as an instant. Uzbekistan has no daylight saving: UTC+05:00 all year. */
+export function eventStart(details: Pick<InvitationDetails, "date" | "time">): Date | null {
+  if (!isValidIsoDate(details.date)) return null;
+  const time = isValidTime(details.time) ? details.time : "00:00";
+  return new Date(`${details.date}T${time}:00+05:00`);
 }

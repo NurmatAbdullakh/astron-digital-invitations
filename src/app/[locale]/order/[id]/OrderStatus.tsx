@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import RsvpSummary from "./RsvpSummary";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
@@ -136,6 +137,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
             <figcaption><a href={qr} download={`astron-invitation-${status?.publicSlug ?? "qr"}.png`}>{t.download}</a></figcaption>
           </figure>}
         </>}
+        {publicUrl && <RsvpSummary locale={locale} invitationId={invitationId} />}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}
         {status?.order && <dl className="order-meta">
           <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>

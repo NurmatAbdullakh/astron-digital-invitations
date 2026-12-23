@@ -1,0 +1,94 @@
+/* Sections under the published invitation (countdown, programme, directions, RSVP)
+   and the owner's reply summary on the order page. Accent follows the template. */
+.invitation-extras{--x-ink:#2f3d32;--x-accent:#6f8468;--x-soft:#eef1e8;--x-line:#dfe3d6;
+ width:min(100%,470px);margin:22px auto 0;display:grid;gap:16px}
+.invitation-extras--editorial{--x-ink:#34262a;--x-accent:#a07a4f;--x-soft:#f4ece2;--x-line:#e6d9c8}
+.invitation-extras--minimal{--x-ink:#4f383d;--x-accent:#b07f80;--x-soft:#f7ecea;--x-line:#ecdcd9}
+.extras-card{background:#fffefa;border:1px solid var(--x-line);padding:28px 26px;text-align:center;color:var(--x-ink);position:relative}
+.extras-card::before{content:"";position:absolute;inset:6px;border:1px solid var(--x-line);pointer-events:none;opacity:.55}
+.extras-card h2{font:500 26px/1.15 var(--serif);margin:0 0 16px;letter-spacing:-.4px}
+.extras-help{font-size:13px;line-height:1.6;color:#6b6f66;margin:-6px auto 18px;max-width:320px}
+
+.extras-countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.extras-countdown-grid div{background:var(--x-soft);padding:14px 4px 10px;display:grid;gap:4px}
+.extras-countdown-grid strong{font:500 30px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--x-ink)}
+.extras-countdown-grid span{font:600 9px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--x-accent)}
+.extras-countdown-today{font:italic 20px var(--serif);margin:0;color:var(--x-accent)}
+
+.extras-program ol{list-style:none;margin:0 auto;padding:0;max-width:340px;text-align:left;position:relative}
+.extras-program ol::before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:1px;background:var(--x-line)}
+.extras-program li{display:grid;grid-template-columns:50px 1fr;gap:22px;align-items:baseline;padding:9px 0;position:relative}
+.extras-program li::before{content:"";position:absolute;left:55px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--x-accent);box-shadow:0 0 0 4px #fffefa}
+.extras-program time{font:600 13px var(--sans);font-variant-numeric:tabular-nums;color:var(--x-accent);text-align:right}
+.extras-program span{font:400 16px/1.4 var(--serif)}
+
+.extras-place strong{display:block;font:500 19px var(--serif);margin-bottom:4px}
+.extras-place p{margin:0 0 18px;font-size:13px;color:#6b6f66;line-height:1.5}
+.extras-route,.extras-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 24px;background:var(--x-ink);color:#fffefa;border:0;font:500 14px var(--sans);text-decoration:none;cursor:pointer;transition:transform .25s var(--ease-paper),box-shadow .25s}
+.extras-route:hover,.extras-submit:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,30,25,.18)}
+.extras-route svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.extras-route:focus-visible,.extras-submit:focus-visible,.extras-choice button:focus-visible,.extras-stepper button:focus-visible,.extras-link-button:focus-visible{outline:2px solid var(--x-accent);outline-offset:3px}
+
+.extras-rsvp form{display:grid;gap:10px;text-align:left;max-width:360px;margin:0 auto}
+.extras-rsvp label{font-size:11px;font-weight:600;color:#575c53;margin-top:4px}
+.extras-rsvp input,.extras-rsvp textarea{width:100%;box-sizing:border-box;border:1px solid var(--x-line);background:#fff;padding:14px;font:400 16px var(--sans);color:#20251f;border-radius:2px;outline:none;transition:border-color .2s,box-shadow .2s}
+.extras-rsvp input:focus,.extras-rsvp textarea:focus{border-color:var(--x-accent);box-shadow:0 0 0 4px var(--x-soft)}
+.extras-rsvp textarea{resize:vertical;min-height:64px;line-height:1.5}
+.extras-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.extras-choice button{min-height:48px;border:1px solid var(--x-line);background:#fff;color:var(--x-ink);font:500 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease-paper)}
+.extras-choice button:hover{border-color:var(--x-accent)}
+.extras-choice button.is-selected{background:var(--x-ink);border-color:var(--x-ink);color:#fffefa;transform:translateY(-1px)}
+.extras-party{display:grid;gap:8px}
+.extras-stepper{display:flex;align-items:center;gap:14px}
+.extras-stepper button{width:44px;height:44px;border:1px solid var(--x-line);background:#fff;font:400 20px var(--sans);color:var(--x-ink);cursor:pointer}
+.extras-stepper button:disabled{opacity:.35;cursor:default}
+.extras-stepper output{font:500 24px var(--serif);min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.extras-submit{margin-top:8px;width:100%}
+.extras-submit:disabled{opacity:.45;cursor:default}
+.extras-error{margin:0;font-size:12px;color:#a2463e}
+.extras-rsvp.is-done p{margin:0 0 10px;font-size:14px;color:#575c53}
+.extras-rsvp-check{width:48px;height:48px;margin:0 auto 12px;display:block}
+.extras-rsvp-check circle{fill:var(--x-soft)}
+.extras-rsvp-check path{fill:none;stroke:var(--x-accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw-check .7s var(--ease-paper) .15s forwards}
+@keyframes draw-check{to{stroke-dashoffset:0}}
+.extras-link-button{background:none;border:0;padding:4px;font:500 13px var(--sans);color:var(--x-accent);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* Builder: map link help, programme step */
+.guided-field-help{margin:-4px 0 0;font-size:12px;line-height:1.5;color:#858b80}
+.guided-schedule{border:0;padding:0;margin:0;display:grid;gap:8px}
+.guided-schedule legend{font-size:11px;font-weight:600;color:#4c5549;margin-bottom:8px;padding:0}
+.guided-schedule-row{display:grid;grid-template-columns:118px 1fr 44px;gap:8px}
+.guided-fields .guided-schedule-row input{padding:13px 12px;min-width:0}
+.guided-fields .guided-schedule-row input[type=time]{padding:13px 8px;font-size:15px}
+.guided-schedule-remove{border:1px solid #dfe1d8;background:#fffefa;color:#6d7468;font-size:20px;cursor:pointer}
+.guided-schedule-remove:hover{border-color:#a2463e;color:#a2463e}
+.guided-schedule-add{justify-self:start;border:1px dashed #b9c0b1;background:none;padding:12px 16px;font:500 13px var(--sans);color:#4c5549;cursor:pointer}
+.guided-schedule-add:hover{border-color:#4c5549}
+.guided-switch{display:flex!important;align-items:center;gap:12px;margin-top:14px;font-size:14px!important;font-weight:500!important;color:#20251f!important;cursor:pointer}
+.guided-fields .guided-switch input{width:20px;height:20px;padding:0;accent-color:#273126;flex:none}
+
+/* Order page: owner's reply summary */
+.order-rsvp{margin-top:10px;padding-top:18px;border-top:1px solid #e7e8e1;display:grid;gap:12px}
+.order-rsvp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-rsvp h2{font:500 22px var(--serif);margin:0}
+.order-rsvp-head button{border:1px solid #dfe1d8;background:#fff;padding:8px 12px;font:500 12px var(--sans);cursor:pointer}
+.order-rsvp-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.order-rsvp-totals div{background:#f3f4ee;padding:12px 10px}
+.order-rsvp-totals dt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#7b8176}
+.order-rsvp-totals dd{margin:4px 0 0;font:500 26px var(--serif);font-variant-numeric:tabular-nums}
+.order-rsvp-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
+.order-rsvp-list li{border:1px solid #e7e8e1;border-left:3px solid #7d9174;padding:10px 12px;display:grid;gap:4px}
+.order-rsvp-list li.is-declined{border-left-color:#c9a5a1}
+.order-rsvp-list li>div{display:flex;justify-content:space-between;gap:10px}
+.order-rsvp-list span,.order-rsvp-list time{font-size:12px;color:#7b8176}
+
+@media(max-width:480px){
+  .extras-card{padding:24px 18px}
+  .extras-countdown-grid strong{font-size:25px}
+  .extras-countdown-grid span{font-size:8px;letter-spacing:.08em}
+  .guided-schedule-row{grid-template-columns:112px minmax(0,1fr) 44px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .extras-route,.extras-submit,.extras-choice button{transition:none}
+  .extras-rsvp-check path{animation:none;stroke-dashoffset:0}
+}
