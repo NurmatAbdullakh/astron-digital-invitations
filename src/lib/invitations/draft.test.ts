@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isInvitationComplete, validateInvitationDraft } from "./draft";
+import { directionsUrl, eventStart, isAllowedMapUrl, isInvitationComplete, normalizeDetails, validateInvitationDraft, visibleSchedule } from "./draft";
 
 const valid = {
   locale: "uz",
@@ -12,7 +12,8 @@ const valid = {
 test("accepts a complete draft", () => {
   const result = validateInvitationDraft(valid);
   assert.equal(result.ok, true);
-  if (result.ok) assert.deepEqual(result.value.details, valid.details);
+  // Drafts from before map, schedule and RSVP existed get safe defaults.
+  if (result.ok) assert.deepEqual(result.value.details, { ...valid.details, mapUrl: "", schedule: [], rsvp: false });
 });
 
 test("accepts an incomplete draft and fills missing text fields with empty strings", () => {
@@ -49,4 +50,51 @@ test("rejects impossible dates and times", () => {
 
 test("rejects non-object bodies", () => {
   for (const body of [null, "x", [], 1]) assert.deepEqual(validateInvitationDraft(body), { ok: false, field: "body" });
+});
+
+test("accepts a programme, a map link and RSVP", () => {
+  const details = { ...valid.details, mapUrl: "https://maps.app.goo.gl/abc123", schedule: [{ time: "18:00", label: "Встреча гостей" }, { time: "", label: "Первый танец" }], rsvp: true };
+  const result = validateInvitationDraft({ ...valid, details });
+  assert.equal(result.ok, true);
+  if (result.ok) assert.deepEqual(result.value.details, details);
+});
+
+test("rejects bad programmes", () => {
+  const withSchedule = (schedule: unknown) => validateInvitationDraft({ ...valid, details: { ...valid.details, schedule } });
+  assert.deepEqual(withSchedule("18:00 dinner"), { ok: false, field: "details.schedule" });
+  assert.deepEqual(withSchedule(Array.from({ length: 7 }, () => ({ time: "", label: "x" }))), { ok: false, field: "details.schedule" });
+  assert.deepEqual(withSchedule([{ time: "25:00", label: "x" }]), { ok: false, field: "details.schedule" });
+  assert.deepEqual(withSchedule([{ time: "", label: "x".repeat(61) }]), { ok: false, field: "details.schedule" });
+  assert.deepEqual(withSchedule([{ time: "", label: "a\nb" }]), { ok: false, field: "details.schedule" });
+  assert.deepEqual(withSchedule([{ time: "", label: "x", href: "javascript:1" }]), { ok: false, field: "details.schedule" });
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, rsvp: "yes" } }), { ok: false, field: "details.rsvp" });
+});
+
+test("accepts map links only from map services", () => {
+  for (const url of ["https://maps.app.goo.gl/x1", "https://www.google.com/maps/place/Tashkent", "https://yandex.uz/maps/-/CDabc", "https://2gis.uz/tashkent/firm/1", "https://go.2gis.com/abc"]) {
+    assert.equal(isAllowedMapUrl(url), true, url);
+  }
+  for (const url of ["http://maps.app.goo.gl/x1", "https://www.google.com/search?q=x", "https://google.evil.com/maps", "https://yandex.ru/search", "https://evil.com/maps", "javascript:alert(1)", "https://user@maps.app.goo.gl/x", "https://maps.app.goo.gl:8443/x"]) {
+    assert.equal(isAllowedMapUrl(url), false, url);
+  }
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, mapUrl: "https://evil.com" } }), { ok: false, field: "details.mapUrl" });
+});
+
+test("directions fall back to a map search for the venue", () => {
+  assert.equal(directionsUrl({ mapUrl: "https://yandex.uz/maps/-/CD", venue: "", address: "" }), "https://yandex.uz/maps/-/CD");
+  assert.equal(directionsUrl({ mapUrl: "", venue: "Versal", address: "Toshkent" }), "https://www.google.com/maps/search/?api=1&query=Versal%2C%20Toshkent");
+  assert.equal(directionsUrl({ mapUrl: "", venue: " ", address: "" }), "");
+});
+
+test("the event starts in Tashkent time", () => {
+  assert.equal(eventStart({ date: "2027-06-12", time: "18:00" })?.toISOString(), "2027-06-12T13:00:00.000Z");
+  assert.equal(eventStart({ date: "2027-06-12", time: "" })?.toISOString(), "2027-06-11T19:00:00.000Z");
+  assert.equal(eventStart({ date: "", time: "18:00" }), null);
+});
+
+test("old stored details and programme order", () => {
+  assert.deepEqual(normalizeDetails({ hosts: "A" }).schedule, []);
+  assert.equal(normalizeDetails({ hosts: "A" }).rsvp, false);
+  assert.deepEqual(visibleSchedule([{ time: "20:00", label: "B" }, { time: "18:00", label: "A" }, { time: "19:00", label: " " }]).map((i) => i.label), ["A", "B"]);
+  assert.deepEqual(visibleSchedule([{ time: "20:00", label: "B" }, { time: "", label: "A" }]).map((i) => i.label), ["B", "A"]);
 });

@@ -1,5 +1,5 @@
 import type { QueryResultRow } from "pg";
-import type { InvitationDetails, InvitationDraftInput, InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
+import { normalizeDetails, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
 import type { InvitationTemplateId } from "@/lib/invitations/templates";
 import { createPublicSlug } from "./secrets";
 
@@ -43,7 +43,7 @@ function toRecord(row: InvitationRow): InvitationRecord {
     locale: row.locale,
     eventType: row.event_type,
     templateId: row.template_id,
-    details: row.event_details,
+    details: normalizeDetails(row.event_details),
     publicSlug: row.public_slug,
     updatedAt: row.updated_at.toISOString(),
     publishedAt: row.published_at ? row.published_at.toISOString() : null,

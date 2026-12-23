@@ -23,7 +23,7 @@ test("admin search finds an order by number, phone digits and email; detail incl
   await client.query("BEGIN");
   const record = await insertDraft(client, {
     locale: "ru", eventType: "birthday", templateId: "minimal",
-    details: { title: "ДР", hosts: "Анна", date: "2027-01-01", time: "", venue: "", address: "", message: "" },
+    details: { title: "ДР", hosts: "Анна", date: "2027-01-01", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: false },
   }, tokenHash, 180);
   const checkout = await startCheckout(client, { invitationId: record.id, tokenHash, contact: { name: null, phone: `+99890${phoneTail}`, email }, priceMinor: 4_900_000, currency: "UZS" });
   await client.query("COMMIT");

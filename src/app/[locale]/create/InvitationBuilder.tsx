@@ -4,17 +4,36 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
-import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
+import { invitationDetailLimits, isAllowedMapUrl, isValidTime, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type ScheduleItem } from "@/lib/invitations/draft";
 import { formatSum, loadCheckoutOffer, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
-type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
-type Invitation = { type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string };
-const steps: StepKey[] = ["hosts", "title", "date", "time", "venue", "message", "review"];
+type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "program" | "review";
+type Invitation = { type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string; mapUrl: string; schedule: ScheduleItem[]; rsvp: boolean };
+const steps: StepKey[] = ["hosts", "title", "date", "time", "venue", "message", "program", "review"];
+
+function detailsOf(value: Invitation): InvitationDetails {
+  return {
+    title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message,
+    // An unfinished map link is not sent: the step shows the error, autosave keeps the rest.
+    mapUrl: isAllowedMapUrl(value.mapUrl.trim()) ? value.mapUrl.trim() : "", schedule: value.schedule.filter((item) => item.label.trim() || item.time), rsvp: value.rsvp,
+  };
+}
+
+/** Schedule rows from a local draft; anything malformed is dropped rather than trusted. */
+function restoreSchedule(value: unknown): ScheduleItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, invitationDetailLimits.scheduleItems)
+    .filter((item): item is ScheduleItem => Boolean(item) && typeof item.time === "string" && typeof item.label === "string")
+    .map((item) => ({ time: isValidTime(item.time) ? item.time : "", label: item.label.slice(0, invitationDetailLimits.scheduleLabel) }));
+}
 const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
 
 const copy = {
   uz: {
+    mapLabel: "Xarita havolasi", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Google Maps, Yandex Xaritalar yoki 2GIS havolasi. Ko‘rsatilmasa, yo‘nalish manzil bo‘yicha quriladi.", mapError: "Google Maps, Yandex Xaritalar yoki 2GIS havolasini kiriting.",
+    programTitle: "Kun dasturi va mehmonlar javobi", programHelp: "Mehmonlar qachon nima bo‘lishini bilsin. Bu qadam ixtiyoriy.", scheduleLabel: "Dastur", scheduleTime: "Vaqt", scheduleEvent: "Nima bo‘ladi", scheduleEventPlaceholder: "Masalan: Kelin-kuyovni kutib olish", scheduleAdd: "Band qo‘shish", scheduleRemove: "Bandni o‘chirish",
+    rsvpLabel: "Mehmonlar kelish-kelmasligini bildirsin", rsvpHelp: "Taklifnomada javob shakli bo‘ladi. Javoblar va mehmonlar sonini buyurtma sahifasida ko‘rasiz.", programRows: "Dastur", rsvpRow: "Mehmonlar javobi", on: "Yoqilgan", off: "O‘chirilgan",
     priceLabel: "Narxi", phoneLabel: "Telefon raqamingiz", phonePlaceholder: "+998 90 123 45 67", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi. Raqam faqat buyurtma bo‘yicha aloqa uchun kerak.", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", phoneError: "Telefon raqamini to‘g‘ri kiriting.", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
@@ -34,6 +53,9 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
+    mapLabel: "Ссылка на карту", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Ссылка из Google Maps, Яндекс Карт или 2ГИС. Если не указать, маршрут построим по адресу.", mapError: "Вставьте ссылку из Google Maps, Яндекс Карт или 2ГИС.",
+    programTitle: "Программа дня и ответы гостей", programHelp: "Пусть гости знают, что и когда будет. Этот шаг необязательный.", scheduleLabel: "Программа", scheduleTime: "Время", scheduleEvent: "Что будет", scheduleEventPlaceholder: "Например: Встреча гостей", scheduleAdd: "Добавить пункт", scheduleRemove: "Удалить пункт",
+    rsvpLabel: "Гости отвечают, придут ли они", rsvpHelp: "В приглашении появится форма ответа. Ответы и число гостей вы увидите на странице заказа.", programRows: "Программа", rsvpRow: "Ответы гостей", on: "Включены", off: "Выключены",
     priceLabel: "Стоимость", phoneLabel: "Ваш телефон", phonePlaceholder: "+998 90 123 45 67", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом. Номер нужен только для связи по заказу.", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", phoneError: "Введите корректный номер телефона.", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
@@ -53,6 +75,9 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
+    mapLabel: "Map link", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "A Google Maps, Yandex Maps or 2GIS link. Without it, directions use the address.", mapError: "Paste a Google Maps, Yandex Maps or 2GIS link.",
+    programTitle: "Programme and guest replies", programHelp: "Let guests know what happens when. This step is optional.", scheduleLabel: "Programme", scheduleTime: "Time", scheduleEvent: "What happens", scheduleEventPlaceholder: "For example: Welcome drinks", scheduleAdd: "Add item", scheduleRemove: "Remove item",
+    rsvpLabel: "Guests reply whether they are coming", rsvpHelp: "The invitation gets a reply form. You will see replies and the guest count on your order page.", programRows: "Programme", rsvpRow: "Guest replies", on: "On", off: "Off",
     priceLabel: "Price", phoneLabel: "Your phone number", phonePlaceholder: "+998 90 123 45 67", payHelp: "After payment your invitation is published at a permanent link with a QR code. We use the number only to contact you about this order.", payWith: "Choose how to pay", paying: "Opening the payment page…", phoneError: "Enter a valid phone number.", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
@@ -87,7 +112,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const type = eventTypes.includes(initialType as (typeof eventTypes)[number]) ? initialType : "wedding";
   const templateId: InvitationTemplateId = isInvitationTemplateId(initialTemplate) ? initialTemplate : "botanical";
   const selectedTemplate = getInvitationTemplate(templateId);
-  const [form, setForm] = useState<Invitation>({ type, template: templateId, title: t.titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "" });
+  const [form, setForm] = useState<Invitation>({ type, template: templateId, title: t.titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true });
   const [stepIndex, setStepIndex] = useState(0);
   const [notice, setNotice] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -118,7 +143,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             && typeof candidate.message === "string") {
             restored = { type, template: templateId, title: candidate.title.slice(0, 90), hosts: candidate.hosts.slice(0, 70),
               date: candidate.date.slice(0, 10), time: candidate.time.slice(0, 5), venue: candidate.venue.slice(0, 80),
-              address: candidate.address.slice(0, 140), message: candidate.message.slice(0, 220) };
+              address: candidate.address.slice(0, 140), message: candidate.message.slice(0, 220),
+              mapUrl: typeof candidate.mapUrl === "string" ? candidate.mapUrl.slice(0, invitationDetailLimits.mapUrl) : "",
+              schedule: restoreSchedule(candidate.schedule), rsvp: typeof candidate.rsvp === "boolean" ? candidate.rsvp : true };
           }
         }
       }
@@ -146,10 +173,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const persist = useCallback(async (value: Invitation) => {
     let storedLocally = true;
     try { window.localStorage.setItem(storageKey, JSON.stringify(value)); } catch { storedLocally = false; }
-    const draft: InvitationDraftInput = {
-      locale, eventType: value.type as InvitationEventType, templateId: value.template,
-      details: { title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message },
-    };
+    const draft: InvitationDraftInput = { locale, eventType: value.type as InvitationEventType, templateId: value.template, details: detailsOf(value) };
     setSyncState("saving");
     const outcome = await syncDraft(serverRefKey(storageKey), draft);
     setSyncState(outcome === "offline" && !storedLocally ? "lost" : outcome);
@@ -175,6 +199,16 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     setForm((current) => ({ ...current, [key]: value }));
     setNotice(""); setError(""); setShareUrl("");
   }
+  function updateSchedule(index: number, patch: Partial<ScheduleItem>) {
+    update("schedule", form.schedule.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  }
+  function addScheduleItem() {
+    if (form.schedule.length >= invitationDetailLimits.scheduleItems) return;
+    update("schedule", [...form.schedule, { time: "", label: "" }]);
+  }
+  function removeScheduleItem(index: number) {
+    update("schedule", form.schedule.filter((_, i) => i !== index));
+  }
   async function saveDraft() {
     dirty.current = false;
     const outcome = await persist(form);
@@ -183,6 +217,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   function validateStep() {
     if (steps[stepIndex] === "hosts" && !form.hosts.trim()) { setError(t.required); return false; }
     if (steps[stepIndex] === "date" && !validDate(form.date)) { setError(t.required); return false; }
+    if (steps[stepIndex] === "venue" && form.mapUrl.trim() && !isAllowedMapUrl(form.mapUrl.trim())) { setError(t.mapError); return false; }
     setError("");
     return true;
   }
@@ -209,10 +244,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     } catch { setNotice(t.shareError); }
   }
   function toDraft(value: Invitation): InvitationDraftInput {
-    return {
-      locale, eventType: value.type as InvitationEventType, templateId: value.template,
-      details: { title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message },
-    };
+    return { locale, eventType: value.type as InvitationEventType, templateId: value.template, details: detailsOf(value) };
   }
   async function pay(provider: "click" | "payme") {
     if (!form.hosts.trim() || !validDate(form.date)) {
@@ -246,9 +278,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const hostsValue = form.hosts || (locale === "ru" ? "Анна и Михаил" : locale === "uz" ? "Aziza va Mirjalol" : "Anna & Michael");
   const titleValue = form.title || eventName;
   const dateValue = form.date ? dateLabel : t.dateCaption;
-  const isOptional = step === "time" || step === "venue" || step === "message";
-  const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
-  const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, review: t.reviewHelp }[step];
+  const isOptional = step === "time" || step === "venue" || step === "message" || step === "program";
+  const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, program: t.programTitle, review: t.reviewTitle }[step];
+  const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, program: t.programHelp, review: t.reviewHelp }[step];
 
   return (
     <main className="guided-builder">
@@ -268,11 +300,24 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
           {step === "date" && <div className="guided-fields"><label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label><input id="invitation-date" autoFocus type="date" value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "time" && <div className="guided-fields"><label htmlFor="invitation-time">{t.timeLabel}</label><input id="invitation-time" autoFocus type="time" value={form.time} onChange={(e) => update("time", e.target.value)} /></div>}
-          {step === "venue" && <div className="guided-fields guided-related-fields"><label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} /></div>}
+          {step === "venue" && <div className="guided-fields guided-related-fields"><label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} /><label htmlFor="invitation-map">{t.mapLabel} <span className="guided-optional">· {t.optional}</span></label><input id="invitation-map" type="url" inputMode="url" value={form.mapUrl} onChange={(e) => update("mapUrl", e.target.value)} placeholder={t.mapPlaceholder} maxLength={invitationDetailLimits.mapUrl} aria-describedby="invitation-map-help" aria-invalid={error === t.mapError} /><p className="guided-field-help" id="invitation-map-help">{t.mapHelp}</p></div>}
           {step === "message" && <div className="guided-fields"><label htmlFor="invitation-message">{t.messageLabel} <span className="guided-optional">· {t.optional}</span></label><textarea id="invitation-message" autoFocus value={form.message} onChange={(e) => update("message", e.target.value)} placeholder={t.messagePlaceholder} maxLength={220} rows={3} /></div>}
+          {step === "program" && <div className="guided-fields guided-program">
+            <fieldset className="guided-schedule">
+              <legend>{t.scheduleLabel} <span className="guided-optional">· {t.optional}</span></legend>
+              {form.schedule.map((item, index) => <div className="guided-schedule-row" key={index}>
+                <input type="time" aria-label={`${t.scheduleTime} ${index + 1}`} value={item.time} onChange={(e) => updateSchedule(index, { time: e.target.value })} />
+                <input aria-label={`${t.scheduleEvent} ${index + 1}`} value={item.label} onChange={(e) => updateSchedule(index, { label: e.target.value })} placeholder={t.scheduleEventPlaceholder} maxLength={invitationDetailLimits.scheduleLabel} />
+                <button type="button" className="guided-schedule-remove" onClick={() => removeScheduleItem(index)} aria-label={`${t.scheduleRemove} ${index + 1}`}>×</button>
+              </div>)}
+              {form.schedule.length < invitationDetailLimits.scheduleItems && <button type="button" className="guided-schedule-add" onClick={addScheduleItem}>+ {t.scheduleAdd}</button>}
+            </fieldset>
+            <label className="guided-switch"><input type="checkbox" checked={form.rsvp} onChange={(e) => update("rsvp", e.target.checked)} aria-describedby="invitation-rsvp-help" /><span>{t.rsvpLabel}</span></label>
+            <p className="guided-field-help" id="invitation-rsvp-help">{t.rsvpHelp}</p>
+          </div>}
           {step === "review" && <div className="guided-review-card">
             <div><span>{t.templateNames[["botanical", "editorial", "minimal"].indexOf(templateId)]}</span><strong>{form.hosts}</strong></div>
-            <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
+            <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div><div><dt>{t.programRows}</dt><dd>{detailsOf(form).schedule.length || "—"}</dd></div><div><dt>{t.rsvpRow}</dt><dd>{form.rsvp ? t.on : t.off}</dd></div></dl>
             {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
               <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
