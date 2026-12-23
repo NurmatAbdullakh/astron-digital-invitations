@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import EnvelopeIntro from "@/components/invitations/EnvelopeIntro";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import InvitationExtras from "@/components/invitations/InvitationExtras";
-import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
+import MusicToggle from "@/components/invitations/MusicToggle";
+import { hasGift, invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
 import { sealText } from "@/lib/invitations/initials";
 import { getInvitationTemplate } from "@/lib/invitations/templates";
 import { getGuestForLink } from "@/server/guests/service";
 import { getPublishedInvitation } from "@/server/invitations/service";
+import { getInvitationPhotos } from "@/server/photos/service";
+import { getPublicWishes } from "@/server/wishes/service";
 import { extrasCopy } from "@/lib/invitations/extras-copy";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +49,14 @@ export default async function PublishedInvitationPage({ params, searchParams }: 
   const guestRow = await getGuestForLink(slug, guestCode).catch(() => null);
   const guest = guestRow && guestCode ? { code: guestCode, name: guestRow.name } : null;
   const { details } = invitation;
+  // Optional sections: a storage hiccup hides them instead of failing the page.
+  const [photos, wishes, giftQr] = await Promise.all([
+    getInvitationPhotos(invitation.id).catch(() => []),
+    details.guestbook ? getPublicWishes(invitation.id).catch(() => []) : Promise.resolve([]),
+    hasGift(details)
+      ? QRCode.toDataURL(details.giftLink || details.giftCard, { width: 336, margin: 1, errorCorrectionLevel: "M", color: { dark: "#1f2a1f", light: "#ffffff" } }).catch(() => "")
+      : Promise.resolve(""),
+  ]);
   const formattedDate = details.date
     ? new Intl.DateTimeFormat(dateLocales[invitation.locale], { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${details.date}T12:00:00`))
     : "";
@@ -57,8 +69,9 @@ export default async function PublishedInvitationPage({ params, searchParams }: 
           dateCaption={t.date} hosts={details.hosts || details.title} title={details.title}
           date={formattedDate} time={details.time} locationLabel={t.place} venue={details.venue}
           address={details.address} message={details.message || t.note} />
-        <InvitationExtras slug={slug} locale={locale as InvitationLocale} template={template.id} details={details} guest={guest} />
+        <InvitationExtras slug={slug} locale={locale as InvitationLocale} template={template.id} details={details} guest={guest} photos={photos} wishes={wishes} giftQr={giftQr} />
       </EnvelopeIntro>
+      {details.music && <MusicToggle theme={details.music} storageKey={`astron:music:${slug}`} labels={{ on: extrasCopy[locale as InvitationLocale].musicOn, off: extrasCopy[locale as InvitationLocale].musicOff }} />}
       <footer className="public-invite-footer"><span>Astron · Digital invitations</span><Link href={`/${locale}/templates`}>{t.back} ↗</Link></footer>
     </main>
   );

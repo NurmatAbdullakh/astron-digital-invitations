@@ -4,6 +4,9 @@ server {
     listen [::]:80;
     server_name invitation.169.58.113.208.nip.io;
 
+    # Gallery uploads are up to 1 MB each (the app enforces it); the default 1m leaves no headroom.
+    client_max_body_size 2m;
+
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/html;
     }

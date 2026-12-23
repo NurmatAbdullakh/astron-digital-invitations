@@ -14,7 +14,7 @@ const draft: InvitationDraftInput = {
   locale: "ru",
   eventType: "birthday",
   templateId: "editorial",
-  details: { title: "День рождения", hosts: "Анна", date: "2027-03-01", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: false },
+  details: { title: "День рождения", hosts: "Анна", date: "2027-03-01", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: false, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" },
 };
 
 before(async () => {

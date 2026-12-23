@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
 import GuestList from "./GuestList";
 import RsvpSummary from "./RsvpSummary";
+import WishesList from "./WishesList";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
@@ -141,6 +142,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
         </>}
         {publicUrl && <RsvpSummary locale={locale} invitationId={invitationId} />}
         {publicUrl && <GuestList locale={locale} invitationId={invitationId} />}
+        {publicUrl && <WishesList locale={locale} invitationId={invitationId} />}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}
         {status?.order && <dl className="order-meta">
           <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>

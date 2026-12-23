@@ -1,5 +1,5 @@
 import type { RsvpInput, RsvpResponse } from "@/lib/invitations/rsvp";
-import type { Queryable } from "@/server/invitations/repository";
+import { PUBLICLY_VISIBLE, type Queryable } from "@/server/invitations/repository";
 
 /** Caps one invitation's answers so a script cannot fill the table. */
 export const MAX_RSVP_PER_INVITATION = 1500;
@@ -38,8 +38,8 @@ export type SubmitRsvpResult =
 export async function submitRsvp(db: Queryable, slug: string, input: RsvpInput, newTokenHash: string, editTokenHash: string | null, guestCode: string | null = null): Promise<SubmitRsvpResult> {
   // Locks the invitation row, so concurrent answers cannot both pass the cap check.
   const invitation = await db.query<{ id: string }>(
-    `SELECT id FROM invitations
-      WHERE public_slug = $1 AND status = 'published' AND (event_details->>'rsvp') = 'true'
+    `SELECT i.id FROM invitations i
+      WHERE i.public_slug = $1 AND ${PUBLICLY_VISIBLE} AND (i.event_details->>'rsvp') = 'true'
       FOR UPDATE`,
     [slug],
   );

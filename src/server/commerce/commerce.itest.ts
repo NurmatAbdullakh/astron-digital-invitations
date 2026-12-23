@@ -25,7 +25,7 @@ const complete: InvitationDraftInput = {
   locale: "uz",
   eventType: "wedding",
   templateId: "editorial",
-  details: { title: "To‘y", hosts: "Aziz & Malika", date: "2027-06-12", time: "18:00", venue: "Navro‘z", address: "Toshkent", message: "", mapUrl: "", schedule: [], rsvp: false },
+  details: { title: "To‘y", hosts: "Aziz & Malika", date: "2027-06-12", time: "18:00", venue: "Navro‘z", address: "Toshkent", message: "", mapUrl: "", schedule: [], rsvp: false, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" },
 };
 
 async function run<T>(operation: (db: Queryable) => Promise<T>) {

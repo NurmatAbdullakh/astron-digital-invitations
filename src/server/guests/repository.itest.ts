@@ -14,7 +14,7 @@ const client = new Client({ connectionString: url });
 
 const base: InvitationDraftInput = {
   locale: "ru", eventType: "wedding", templateId: "minimal",
-  details: { title: "Свадьба", hosts: "Тимур и Камила", date: "2027-09-18", time: "17:00", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true },
+  details: { title: "Свадьба", hosts: "Тимур и Камила", date: "2027-09-18", time: "17:00", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true, music: "", guestbook: false, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" },
 };
 
 before(async () => {

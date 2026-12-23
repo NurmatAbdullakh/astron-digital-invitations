@@ -1,11 +1,19 @@
-import { directionsUrl, eventStart, visibleSchedule, type InvitationDetails, type InvitationLocale } from "@/lib/invitations/draft";
+import { directionsUrl, eventStart, hasGift, visibleSchedule, type InvitationDetails, type InvitationLocale } from "@/lib/invitations/draft";
 import { extrasCopy } from "@/lib/invitations/extras-copy";
+import type { InvitationPhoto } from "@/lib/invitations/photos";
 import type { InvitationTemplateId } from "@/lib/invitations/templates";
+import type { Wish } from "@/lib/invitations/wishes";
 import Countdown from "./Countdown";
+import Gallery from "./Gallery";
+import GiftCard from "./GiftCard";
+import Guestbook from "./Guestbook";
 import RsvpForm from "./RsvpForm";
 
-/** Sections under the published invitation card: countdown, programme, directions and the reply form. */
-export default function InvitationExtras({ slug, locale, template, details, guest }: { slug: string; locale: InvitationLocale; template: InvitationTemplateId; details: InvitationDetails; guest?: { code: string; name: string } | null }) {
+/** Sections under the published invitation card: countdown, photos, programme, directions, reply, gift and guest book. */
+export default function InvitationExtras({ slug, locale, template, details, guest, photos = [], wishes = [], giftQr = "" }: {
+  slug: string; locale: InvitationLocale; template: InvitationTemplateId; details: InvitationDetails; guest?: { code: string; name: string } | null;
+  photos?: InvitationPhoto[]; wishes?: Wish[]; giftQr?: string;
+}) {
   const t = extrasCopy[locale];
   const start = eventStart(details);
   const schedule = visibleSchedule(details.schedule);
@@ -14,6 +22,7 @@ export default function InvitationExtras({ slug, locale, template, details, gues
   return (
     <div className={`invitation-extras invitation-extras--${template}`}>
       {start && <Countdown startsAt={start.toISOString()} labels={{ title: t.countdownTitle, days: t.days, hours: t.hours, minutes: t.minutes, seconds: t.seconds, today: t.today }} locale={locale} />}
+      {photos.length > 0 && <Gallery slug={slug} photos={photos} t={t} />}
       {schedule.length > 0 && <section className="extras-card extras-program scroll-reveal" aria-labelledby="program-title">
         <h2 id="program-title">{t.programTitle}</h2>
         <ol>{schedule.map((item, index) => <li key={index}><time>{item.time || "·"}</time><span>{item.label}</span></li>)}</ol>
@@ -28,6 +37,8 @@ export default function InvitationExtras({ slug, locale, template, details, gues
         </a>
       </section>}
       {details.rsvp && <RsvpForm slug={slug} t={t} guest={guest ?? null} />}
+      {hasGift(details) && <GiftCard t={t} card={details.giftCard} holder={details.giftHolder} link={details.giftLink} note={details.giftNote} qr={giftQr} />}
+      {details.guestbook && <Guestbook slug={slug} t={t} initial={wishes} guest={guest ?? null} locale={locale} />}
     </div>
   );
 }

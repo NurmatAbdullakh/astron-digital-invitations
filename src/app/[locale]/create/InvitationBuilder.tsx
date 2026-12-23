@@ -4,21 +4,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
-import { invitationDetailLimits, isAllowedMapUrl, isValidTime, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type ScheduleItem } from "@/lib/invitations/draft";
-import { accessKey, forgetServerDraft, formatSum, loadCheckoutOffer, loadGuestStatus, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { invitationDetailLimits, invitationMusicThemes, isAllowedGiftUrl, isAllowedMapUrl, isValidCardNumber, isValidTime, normalizeCardNumber, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type InvitationMusicTheme, type ScheduleItem } from "@/lib/invitations/draft";
+import { accessKey, forgetServerDraft, formatSum, loadCheckoutOffer, loadGuestStatus, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type ServerDraftRef, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { InvitationMusic } from "@/lib/music/engine";
+import PhotoUploader from "./PhotoUploader";
 
 type Locale = "uz" | "ru" | "en";
-type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "program" | "review";
-type Invitation = { type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string; mapUrl: string; schedule: ScheduleItem[]; rsvp: boolean };
-const steps: StepKey[] = ["hosts", "title", "date", "time", "venue", "message", "program", "review"];
+type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "program" | "media" | "gifts" | "review";
+type Invitation = {
+  type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string; mapUrl: string; schedule: ScheduleItem[]; rsvp: boolean;
+  music: InvitationMusicTheme | ""; guestbook: boolean; giftCard: string; giftHolder: string; giftLink: string; giftNote: string;
+};
+const steps: StepKey[] = ["hosts", "title", "date", "time", "venue", "message", "program", "media", "gifts", "review"];
 
 function detailsOf(value: Invitation): InvitationDetails {
   return {
     title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message,
     // An unfinished map link is not sent: the step shows the error, autosave keeps the rest.
     mapUrl: isAllowedMapUrl(value.mapUrl.trim()) ? value.mapUrl.trim() : "", schedule: value.schedule.filter((item) => item.label.trim() || item.time), rsvp: value.rsvp,
+    music: value.music, guestbook: value.guestbook,
+    // Unfinished gift details are kept locally until they are valid, like the map link.
+    giftCard: isValidCardNumber(normalizeCardNumber(value.giftCard)) ? normalizeCardNumber(value.giftCard) : "",
+    giftHolder: value.giftHolder.trim(), giftLink: isAllowedGiftUrl(value.giftLink.trim()) ? value.giftLink.trim() : "", giftNote: value.giftNote.trim(),
   };
 }
+
+const textField = (value: unknown, limit: number) => (typeof value === "string" ? value.slice(0, limit) : "");
 
 /** Schedule rows from a local draft; anything malformed is dropped rather than trusted. */
 function restoreSchedule(value: unknown): ScheduleItem[] {
@@ -31,10 +42,17 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 
 const copy = {
   uz: {
+    mediaTitle: "Suratlar va musiqa", mediaHelp: "Bir nechta suratingizni qo‘shing va kayfiyatga mos musiqani tanlang. Bu qadam ixtiyoriy.",
+    photosLabel: "Suratlar", photosHelp: "6 tagacha surat. Biz ularni kichraytiramiz va joylashuv ma’lumotlarini olib tashlaymiz.", photosAdd: "Surat qo‘shish", photosUploading: "Yuklanmoqda…", photosRemove: "Suratni o‘chirish", photosError: "Suratni yuklab bo‘lmadi. Boshqa suratni tanlang.", photosFull: "6 ta surat — bu maksimum.", photosOffline: "Server bilan aloqa yo‘q. Birozdan so‘ng qayta urinib ko‘ring.", photosLocked: "Bu taklifnomaga endi surat qo‘shib bo‘lmaydi.", photosCount: "{n} / {max}",
+    musicLabel: "Fon musiqasi", musicHelp: "Mehmon taklifnomani ochganda yoqiladi; uni istalgan payt o‘chirsa bo‘ladi. Musiqa brauzerda yaratiladi.", musicNone: "Musiqasiz", musicNames: { tender: "Nafislik — sokin pianino", waltz: "Vals — yengil va bayramona", silk: "Ipak yo‘li — sharqona ohang" }, musicListen: "Tinglash", musicStop: "To‘xtatish",
+    giftsTitle: "Tilaklar va sovg‘alar", giftsHelp: "Mehmonlar tilak qoldirishi va xohlasa, sovg‘ani kartaga yuborishi mumkin. Bu qadam ixtiyoriy.",
+    guestbookLabel: "Tilaklar kitobi", guestbookHelp: "Mehmonlarning tilaklari taklifnomada ko‘rinadi. Keraksizini buyurtma sahifasida o‘chirasiz.",
+    giftCardLabel: "Sovg‘a uchun karta raqami", giftCardHelp: "Raqamni havolasi bor har bir kishi ko‘radi. Mehmon rekvizitlarni tugmani bosgandagina ko‘radi.", giftCardError: "Karta raqami 16–19 ta raqamdan iborat bo‘lishi kerak.", giftHolderLabel: "Karta egasi", giftLinkLabel: "To‘lov havolasi", giftLinkHelp: "Click, Payme yoki bankingizdan o‘tkazma havolasi — undan QR-kod yasaymiz.", giftLinkError: "Click, Payme yoki O‘zbekiston bankining havolasini kiriting.", giftNoteLabel: "Mehmonlar uchun izoh", giftNotePlaceholder: "Sizning ishtirokingiz — eng katta sovg‘a!",
+    photosRow: "Suratlar", musicRow: "Musiqa", guestbookRow: "Tilaklar kitobi", giftRow: "Sovg‘a kartasi",
     liveTitle: "Taklifnoma e’lon qilingan", liveHelp: "O‘zgarishlar avtomatik saqlanadi va mehmonlarga darhol ko‘rinadi — havola o‘zgarmaydi.", liveSaved: "Saqlandi — mehmonlar yangi variantni ko‘rmoqda", liveExpired: "Tahrirlash muddati tugagan (tadbirdan 30 kun o‘tdi).", liveIncomplete: "E’lon qilingan taklifnomada ismlar va sana bo‘lishi shart.", liveOpen: "Taklifnomani ochish", liveOrder: "Buyurtma va mehmonlar", liveNew: "Yangi taklifnoma yaratish",
     mapLabel: "Xarita havolasi", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Google Maps, Yandex Xaritalar yoki 2GIS havolasi. Ko‘rsatilmasa, yo‘nalish manzil bo‘yicha quriladi.", mapError: "Google Maps, Yandex Xaritalar yoki 2GIS havolasini kiriting.",
     programTitle: "Kun dasturi va mehmonlar javobi", programHelp: "Mehmonlar qachon nima bo‘lishini bilsin. Bu qadam ixtiyoriy.", scheduleLabel: "Dastur", scheduleTime: "Vaqt", scheduleEvent: "Nima bo‘ladi", scheduleEventPlaceholder: "Masalan: Kelin-kuyovni kutib olish", scheduleAdd: "Band qo‘shish", scheduleRemove: "Bandni o‘chirish",
-    rsvpLabel: "Mehmonlar kelish-kelmasligini bildirsin", rsvpHelp: "Taklifnomada javob shakli bo‘ladi. Javoblar va mehmonlar sonini buyurtma sahifasida ko‘rasiz.", programRows: "Dastur", rsvpRow: "Mehmonlar javobi", on: "Yoqilgan", off: "O‘chirilgan",
+    rsvpLabel: "Mehmonlar kelish-kelmasligini bildirsin", rsvpHelp: "Taklifnomada javob shakli bo‘ladi. Javoblar va mehmonlar sonini buyurtma sahifasida ko‘rasiz.", programRows: "Dastur", rsvpRow: "Mehmonlar javobi", on: "Yoqilgan", off: "O‘chirilgan", yes: "Ha",
     priceLabel: "Narxi", phoneLabel: "Telefon raqamingiz", phonePlaceholder: "+998 90 123 45 67", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi. Raqam faqat buyurtma bo‘yicha aloqa uchun kerak.", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", phoneError: "Telefon raqamini to‘g‘ri kiriting.", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
@@ -54,10 +72,17 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
+    mediaTitle: "Фото и музыка", mediaHelp: "Добавьте несколько ваших фото и выберите музыку под настроение. Этот шаг необязательный.",
+    photosLabel: "Фотографии", photosHelp: "До 6 фото. Мы уменьшим их и уберём данные о месте съёмки.", photosAdd: "Добавить фото", photosUploading: "Загружаем…", photosRemove: "Удалить фото", photosError: "Не удалось загрузить фото. Выберите другое.", photosFull: "6 фото — это максимум.", photosOffline: "Нет связи с сервером. Попробуйте чуть позже.", photosLocked: "В это приглашение больше нельзя добавлять фото.", photosCount: "{n} из {max}",
+    musicLabel: "Фоновая музыка", musicHelp: "Включится, когда гость откроет приглашение; её можно выключить в любой момент. Музыка создаётся прямо в браузере.", musicNone: "Без музыки", musicNames: { tender: "Нежность — спокойное фортепиано", waltz: "Вальс — лёгкий и праздничный", silk: "Шёлковый путь — восточный мотив" }, musicListen: "Послушать", musicStop: "Стоп",
+    giftsTitle: "Пожелания и подарки", giftsHelp: "Гости смогут оставить пожелание и, если захотят, отправить подарок на карту. Этот шаг необязательный.",
+    guestbookLabel: "Книга пожеланий", guestbookHelp: "Пожелания гостей видны в приглашении. Лишние вы удалите на странице заказа.",
+    giftCardLabel: "Номер карты для подарков", giftCardHelp: "Номер увидит любой, у кого есть ссылка. Гостю он показывается только по кнопке.", giftCardError: "В номере карты должно быть от 16 до 19 цифр.", giftHolderLabel: "Получатель", giftLinkLabel: "Ссылка для перевода", giftLinkHelp: "Ссылка на перевод из Click, Payme или вашего банка — по ней сделаем QR-код.", giftLinkError: "Вставьте ссылку Click, Payme или банка Узбекистана.", giftNoteLabel: "Пояснение для гостей", giftNotePlaceholder: "Ваше присутствие — лучший подарок!",
+    photosRow: "Фото", musicRow: "Музыка", guestbookRow: "Книга пожеланий", giftRow: "Карта для подарков",
     liveTitle: "Приглашение опубликовано", liveHelp: "Изменения сохраняются автоматически и сразу видны гостям — ссылка остаётся прежней.", liveSaved: "Сохранено — гости уже видят новую версию", liveExpired: "Срок правок истёк: прошло 30 дней после события.", liveIncomplete: "В опубликованном приглашении должны быть имена и дата.", liveOpen: "Открыть приглашение", liveOrder: "Заказ и гости", liveNew: "Создать новое приглашение",
     mapLabel: "Ссылка на карту", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Ссылка из Google Maps, Яндекс Карт или 2ГИС. Если не указать, маршрут построим по адресу.", mapError: "Вставьте ссылку из Google Maps, Яндекс Карт или 2ГИС.",
     programTitle: "Программа дня и ответы гостей", programHelp: "Пусть гости знают, что и когда будет. Этот шаг необязательный.", scheduleLabel: "Программа", scheduleTime: "Время", scheduleEvent: "Что будет", scheduleEventPlaceholder: "Например: Встреча гостей", scheduleAdd: "Добавить пункт", scheduleRemove: "Удалить пункт",
-    rsvpLabel: "Гости отвечают, придут ли они", rsvpHelp: "В приглашении появится форма ответа. Ответы и число гостей вы увидите на странице заказа.", programRows: "Программа", rsvpRow: "Ответы гостей", on: "Включены", off: "Выключены",
+    rsvpLabel: "Гости отвечают, придут ли они", rsvpHelp: "В приглашении появится форма ответа. Ответы и число гостей вы увидите на странице заказа.", programRows: "Программа", rsvpRow: "Ответы гостей", on: "Включены", off: "Выключены", yes: "Да",
     priceLabel: "Стоимость", phoneLabel: "Ваш телефон", phonePlaceholder: "+998 90 123 45 67", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом. Номер нужен только для связи по заказу.", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", phoneError: "Введите корректный номер телефона.", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
@@ -77,10 +102,17 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
+    mediaTitle: "Photos and music", mediaHelp: "Add a few of your photos and pick music for the mood. This step is optional.",
+    photosLabel: "Photos", photosHelp: "Up to 6 photos. We make them smaller and remove location data.", photosAdd: "Add photos", photosUploading: "Uploading…", photosRemove: "Remove photo", photosError: "Could not upload this photo. Try another one.", photosFull: "6 photos is the maximum.", photosOffline: "Server unavailable. Please try again shortly.", photosLocked: "Photos can no longer be added to this invitation.", photosCount: "{n} of {max}",
+    musicLabel: "Background music", musicHelp: "Starts when a guest opens the invitation; they can turn it off any time. The music is made in the browser.", musicNone: "No music", musicNames: { tender: "Tender — calm piano", waltz: "Waltz — light and festive", silk: "Silk Road — an eastern tune" }, musicListen: "Listen", musicStop: "Stop",
+    giftsTitle: "Wishes and gifts", giftsHelp: "Guests can leave a wish and, if they like, send a gift to a card. This step is optional.",
+    guestbookLabel: "Guest book", guestbookHelp: "Guests’ wishes show on the invitation. You can remove any on your order page.",
+    giftCardLabel: "Card number for gifts", giftCardHelp: "Anyone with the link can see it. Guests see it only after tapping a button.", giftCardError: "A card number has 16 to 19 digits.", giftHolderLabel: "Card holder", giftLinkLabel: "Transfer link", giftLinkHelp: "A transfer link from Click, Payme or your bank — we turn it into a QR code.", giftLinkError: "Paste a Click, Payme or Uzbek bank link.", giftNoteLabel: "A note for guests", giftNotePlaceholder: "Your presence is the best gift!",
+    photosRow: "Photos", musicRow: "Music", guestbookRow: "Guest book", giftRow: "Gift card",
     liveTitle: "Your invitation is live", liveHelp: "Changes save automatically and guests see them at once — the link stays the same.", liveSaved: "Saved — guests now see the new version", liveExpired: "Editing has closed: 30 days have passed since the event.", liveIncomplete: "A published invitation needs names and a date.", liveOpen: "Open invitation", liveOrder: "Order and guests", liveNew: "Create a new invitation",
     mapLabel: "Map link", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "A Google Maps, Yandex Maps or 2GIS link. Without it, directions use the address.", mapError: "Paste a Google Maps, Yandex Maps or 2GIS link.",
     programTitle: "Programme and guest replies", programHelp: "Let guests know what happens when. This step is optional.", scheduleLabel: "Programme", scheduleTime: "Time", scheduleEvent: "What happens", scheduleEventPlaceholder: "For example: Welcome drinks", scheduleAdd: "Add item", scheduleRemove: "Remove item",
-    rsvpLabel: "Guests reply whether they are coming", rsvpHelp: "The invitation gets a reply form. You will see replies and the guest count on your order page.", programRows: "Programme", rsvpRow: "Guest replies", on: "On", off: "Off",
+    rsvpLabel: "Guests reply whether they are coming", rsvpHelp: "The invitation gets a reply form. You will see replies and the guest count on your order page.", programRows: "Programme", rsvpRow: "Guest replies", on: "On", off: "Off", yes: "Yes",
     priceLabel: "Price", phoneLabel: "Your phone number", phonePlaceholder: "+998 90 123 45 67", payHelp: "After payment your invitation is published at a permanent link with a QR code. We use the number only to contact you about this order.", payWith: "Choose how to pay", paying: "Opening the payment page…", phoneError: "Enter a valid phone number.", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
@@ -115,7 +147,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const type = eventTypes.includes(initialType as (typeof eventTypes)[number]) ? initialType : "wedding";
   const templateId: InvitationTemplateId = isInvitationTemplateId(initialTemplate) ? initialTemplate : "botanical";
   const selectedTemplate = getInvitationTemplate(templateId);
-  const [form, setForm] = useState<Invitation>({ type, template: templateId, title: t.titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true });
+  const [form, setForm] = useState<Invitation>({ type, template: templateId, title: t.titleDefault[eventIndex(type)], hosts: "", date: "", time: "", venue: "", address: "", message: "", mapUrl: "", schedule: [], rsvp: true, music: "", guestbook: true, giftCard: "", giftHolder: "", giftLink: "", giftNote: "" });
   const [stepIndex, setStepIndex] = useState(0);
   const [notice, setNotice] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -150,7 +182,11 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
               date: candidate.date.slice(0, 10), time: candidate.time.slice(0, 5), venue: candidate.venue.slice(0, 80),
               address: candidate.address.slice(0, 140), message: candidate.message.slice(0, 220),
               mapUrl: typeof candidate.mapUrl === "string" ? candidate.mapUrl.slice(0, invitationDetailLimits.mapUrl) : "",
-              schedule: restoreSchedule(candidate.schedule), rsvp: typeof candidate.rsvp === "boolean" ? candidate.rsvp : true };
+              schedule: restoreSchedule(candidate.schedule), rsvp: typeof candidate.rsvp === "boolean" ? candidate.rsvp : true,
+              music: invitationMusicThemes.includes(candidate.music as InvitationMusicTheme) ? (candidate.music as InvitationMusicTheme) : "",
+              guestbook: typeof candidate.guestbook === "boolean" ? candidate.guestbook : true,
+              giftCard: textField(candidate.giftCard, 23), giftHolder: textField(candidate.giftHolder, invitationDetailLimits.giftHolder),
+              giftLink: textField(candidate.giftLink, invitationDetailLimits.giftLink), giftNote: textField(candidate.giftNote, invitationDetailLimits.giftNote) };
           }
         }
       }
@@ -193,6 +229,20 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     return () => { cancelled = true; };
   }, [storageKey, templateId, type]);
 
+  // Music preview on the media step; stops when leaving the step.
+  const preview = useRef<InvitationMusic | null>(null);
+  const [listening, setListening] = useState<InvitationMusicTheme | null>(null);
+  function stopPreview() { preview.current?.close(); preview.current = null; setListening(null); }
+  async function listen(theme: InvitationMusicTheme) {
+    const same = listening === theme;
+    stopPreview();
+    if (same) return;
+    const music = new InvitationMusic(theme);
+    preview.current = music;
+    if (await music.start()) setListening(theme);
+  }
+  useEffect(() => () => preview.current?.close(), []);
+
   function startNewInvitation() {
     try { window.localStorage.removeItem(storageKey); } catch { /* storage blocked */ }
     forgetServerDraft(serverRefKey(storageKey));
@@ -208,6 +258,17 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     setSyncState(outcome === "offline" && !storedLocally ? "lost" : outcome);
     return outcome;
   }, [locale, storageKey]);
+
+  // Photos live on the server: the media step creates the server draft if autosave has not yet.
+  const formRef = useRef(form);
+  useEffect(() => { formRef.current = form; }, [form]);
+  const ensureServer = useCallback(async (): Promise<ServerDraftRef | null> => {
+    const key = serverRefKey(storageKey);
+    const existing = readServerRef(key);
+    if (existing) return existing;
+    await persist(formRef.current);
+    return readServerRef(key);
+  }, [persist, storageKey]);
 
   // Autosave: local copy plus server draft, a moment after the guest stops typing.
   useEffect(() => {
@@ -247,16 +308,20 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     if (steps[stepIndex] === "hosts" && !form.hosts.trim()) { setError(t.required); return false; }
     if (steps[stepIndex] === "date" && !validDate(form.date)) { setError(t.required); return false; }
     if (steps[stepIndex] === "venue" && form.mapUrl.trim() && !isAllowedMapUrl(form.mapUrl.trim())) { setError(t.mapError); return false; }
+    if (steps[stepIndex] === "gifts" && form.giftCard.trim() && !isValidCardNumber(normalizeCardNumber(form.giftCard))) { setError(t.giftCardError); return false; }
+    if (steps[stepIndex] === "gifts" && form.giftLink.trim() && !isAllowedGiftUrl(form.giftLink.trim())) { setError(t.giftLinkError); return false; }
     setError("");
     return true;
   }
   function next() {
     if (!validateStep()) return;
+    stopPreview();
     setNotice("");
     setStepIndex((current) => Math.min(current + 1, steps.length - 1));
     setPreviewOpen(false);
   }
   function previous() {
+    stopPreview();
     setError(""); setNotice("");
     setStepIndex((current) => Math.max(current - 1, 0));
     setPreviewOpen(false);
@@ -307,9 +372,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const hostsValue = form.hosts || (locale === "ru" ? "Анна и Михаил" : locale === "uz" ? "Aziza va Mirjalol" : "Anna & Michael");
   const titleValue = form.title || eventName;
   const dateValue = form.date ? dateLabel : t.dateCaption;
-  const isOptional = step === "time" || step === "venue" || step === "message" || step === "program";
-  const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, program: t.programTitle, review: t.reviewTitle }[step];
-  const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, program: t.programHelp, review: t.reviewHelp }[step];
+  const isOptional = step === "time" || step === "venue" || step === "message" || step === "program" || step === "media" || step === "gifts";
+  const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, program: t.programTitle, media: t.mediaTitle, gifts: t.giftsTitle, review: t.reviewTitle }[step];
+  const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, program: t.programHelp, media: t.mediaHelp, gifts: t.giftsHelp, review: t.reviewHelp }[step];
 
   return (
     <main className="guided-builder">
@@ -323,7 +388,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
       </header>
       <div className={`guided-layout ${previewOpen ? "is-preview-open" : ""}`}>
         <section className="guided-form-panel" aria-labelledby="guided-step-title">
-          <div className="guided-step-meta"><span>{t.eyebrow}</span><span>0{stepIndex + 1} / 0{steps.length}</span></div>
+          <div className="guided-step-meta"><span>{t.eyebrow}</span><span>{String(stepIndex + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}</span></div>
           <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
           {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
@@ -344,9 +409,34 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             <label className="guided-switch"><input type="checkbox" checked={form.rsvp} onChange={(e) => update("rsvp", e.target.checked)} aria-describedby="invitation-rsvp-help" /><span>{t.rsvpLabel}</span></label>
             <p className="guided-field-help" id="invitation-rsvp-help">{t.rsvpHelp}</p>
           </div>}
+          {step === "media" && <div className="guided-fields guided-media">
+            <PhotoUploader ensureServer={ensureServer} t={{ label: t.photosLabel, help: t.photosHelp, add: t.photosAdd, uploading: t.photosUploading, remove: t.photosRemove, error: t.photosError, full: t.photosFull, offline: t.photosOffline, locked: t.photosLocked, count: t.photosCount }} />
+            <fieldset className="guided-music">
+              <legend>{t.musicLabel} <span className="guided-optional">· {t.optional}</span></legend>
+              {(["", ...invitationMusicThemes] as const).map((theme) => <div key={theme || "none"} className={`guided-music-option ${form.music === theme ? "is-selected" : ""}`}>
+                <label><input type="radio" name="invitation-music" checked={form.music === theme} onChange={() => update("music", theme)} /><span>{theme ? t.musicNames[theme] : t.musicNone}</span></label>
+                {theme && <button type="button" onClick={() => void listen(theme)} aria-pressed={listening === theme} aria-label={`${listening === theme ? t.musicStop : t.musicListen}: ${t.musicNames[theme]}`}>{listening === theme ? `■ ${t.musicStop}` : `▶ ${t.musicListen}`}</button>}
+              </div>)}
+              <p className="guided-field-help">{t.musicHelp}</p>
+            </fieldset>
+          </div>}
+          {step === "gifts" && <div className="guided-fields guided-related-fields">
+            <label className="guided-switch"><input type="checkbox" checked={form.guestbook} onChange={(e) => update("guestbook", e.target.checked)} aria-describedby="invitation-guestbook-help" /><span>{t.guestbookLabel}</span></label>
+            <p className="guided-field-help" id="invitation-guestbook-help">{t.guestbookHelp}</p>
+            <label htmlFor="gift-card">{t.giftCardLabel} <span className="guided-optional">· {t.optional}</span></label>
+            <input id="gift-card" inputMode="numeric" autoComplete="off" value={form.giftCard} onChange={(e) => update("giftCard", e.target.value.replace(/[^\d\s-]/g, "").slice(0, 23))} placeholder="8600 0000 0000 0000" aria-invalid={error === t.giftCardError} aria-describedby="gift-card-help" />
+            <p className="guided-field-help" id="gift-card-help">{t.giftCardHelp}</p>
+            <label htmlFor="gift-holder">{t.giftHolderLabel}</label>
+            <input id="gift-holder" value={form.giftHolder} onChange={(e) => update("giftHolder", e.target.value)} maxLength={invitationDetailLimits.giftHolder} autoComplete="off" />
+            <label htmlFor="gift-link">{t.giftLinkLabel} <span className="guided-optional">· {t.optional}</span></label>
+            <input id="gift-link" type="url" inputMode="url" value={form.giftLink} onChange={(e) => update("giftLink", e.target.value)} placeholder="https://my.click.uz/…" maxLength={invitationDetailLimits.giftLink} aria-invalid={error === t.giftLinkError} aria-describedby="gift-link-help" />
+            <p className="guided-field-help" id="gift-link-help">{t.giftLinkHelp}</p>
+            <label htmlFor="gift-note">{t.giftNoteLabel}</label>
+            <textarea id="gift-note" value={form.giftNote} onChange={(e) => update("giftNote", e.target.value)} placeholder={t.giftNotePlaceholder} maxLength={invitationDetailLimits.giftNote} rows={2} />
+          </div>}
           {step === "review" && <div className="guided-review-card">
             <div><span>{t.templateNames[["botanical", "editorial", "minimal"].indexOf(templateId)]}</span><strong>{form.hosts}</strong></div>
-            <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div><div><dt>{t.programRows}</dt><dd>{detailsOf(form).schedule.length || "—"}</dd></div><div><dt>{t.rsvpRow}</dt><dd>{form.rsvp ? t.on : t.off}</dd></div></dl>
+            <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div><div><dt>{t.programRows}</dt><dd>{detailsOf(form).schedule.length || "—"}</dd></div><div><dt>{t.rsvpRow}</dt><dd>{form.rsvp ? t.on : t.off}</dd></div><div><dt>{t.musicRow}</dt><dd>{form.music ? t.musicNames[form.music].split(" — ")[0] : "—"}</dd></div><div><dt>{t.guestbookRow}</dt><dd>{form.guestbook ? t.yes : "—"}</dd></div><div><dt>{t.giftRow}</dt><dd>{detailsOf(form).giftCard || detailsOf(form).giftLink ? t.yes : "—"}</dd></div></dl>
             {live && <div className="guided-live" role="status">
               <strong>{t.liveTitle}</strong>
               <p>{t.liveHelp}</p>
