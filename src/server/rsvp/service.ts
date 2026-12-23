@@ -12,11 +12,11 @@ export type GuestRsvpOutcome =
   | { kind: "closed" | "full" | "unknown_token" };
 
 /** A guest answers. Without an edit token a new answer is created and its token returned once. */
-export async function answerInvitation(slug: string, input: RsvpInput, editToken: string | null): Promise<GuestRsvpOutcome> {
+export async function answerInvitation(slug: string, input: RsvpInput, editToken: string | null, guestCode: string | null = null): Promise<GuestRsvpOutcome> {
   if (!isWellFormedPublicSlug(slug)) return { kind: "closed" };
   const newToken = createAccessToken();
   const result = await withDatabaseTransaction((db) =>
-    submitRsvp(db, slug, input, hashAccessToken(newToken), editToken ? hashAccessToken(editToken) : null),
+    submitRsvp(db, slug, input, hashAccessToken(newToken), editToken ? hashAccessToken(editToken) : null, guestCode),
   );
   if (result.kind === "created") return { kind: "created", editToken: newToken, responseId: result.response.id };
   if (result.kind === "updated") return { kind: "updated", responseId: result.response.id };

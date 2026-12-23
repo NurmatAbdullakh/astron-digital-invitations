@@ -5,7 +5,7 @@ import Link from "next/link";
 import InvitationArtwork from "@/components/invitations/InvitationArtwork";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { invitationDetailLimits, isAllowedMapUrl, isValidTime, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type ScheduleItem } from "@/lib/invitations/draft";
-import { formatSum, loadCheckoutOffer, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { accessKey, forgetServerDraft, formatSum, loadCheckoutOffer, loadGuestStatus, loadServerDraft, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "program" | "review";
@@ -31,6 +31,7 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 
 const copy = {
   uz: {
+    liveTitle: "Taklifnoma e’lon qilingan", liveHelp: "O‘zgarishlar avtomatik saqlanadi va mehmonlarga darhol ko‘rinadi — havola o‘zgarmaydi.", liveSaved: "Saqlandi — mehmonlar yangi variantni ko‘rmoqda", liveExpired: "Tahrirlash muddati tugagan (tadbirdan 30 kun o‘tdi).", liveIncomplete: "E’lon qilingan taklifnomada ismlar va sana bo‘lishi shart.", liveOpen: "Taklifnomani ochish", liveOrder: "Buyurtma va mehmonlar", liveNew: "Yangi taklifnoma yaratish",
     mapLabel: "Xarita havolasi", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Google Maps, Yandex Xaritalar yoki 2GIS havolasi. Ko‘rsatilmasa, yo‘nalish manzil bo‘yicha quriladi.", mapError: "Google Maps, Yandex Xaritalar yoki 2GIS havolasini kiriting.",
     programTitle: "Kun dasturi va mehmonlar javobi", programHelp: "Mehmonlar qachon nima bo‘lishini bilsin. Bu qadam ixtiyoriy.", scheduleLabel: "Dastur", scheduleTime: "Vaqt", scheduleEvent: "Nima bo‘ladi", scheduleEventPlaceholder: "Masalan: Kelin-kuyovni kutib olish", scheduleAdd: "Band qo‘shish", scheduleRemove: "Bandni o‘chirish",
     rsvpLabel: "Mehmonlar kelish-kelmasligini bildirsin", rsvpHelp: "Taklifnomada javob shakli bo‘ladi. Javoblar va mehmonlar sonini buyurtma sahifasida ko‘rasiz.", programRows: "Dastur", rsvpRow: "Mehmonlar javobi", on: "Yoqilgan", off: "O‘chirilgan",
@@ -53,6 +54,7 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
+    liveTitle: "Приглашение опубликовано", liveHelp: "Изменения сохраняются автоматически и сразу видны гостям — ссылка остаётся прежней.", liveSaved: "Сохранено — гости уже видят новую версию", liveExpired: "Срок правок истёк: прошло 30 дней после события.", liveIncomplete: "В опубликованном приглашении должны быть имена и дата.", liveOpen: "Открыть приглашение", liveOrder: "Заказ и гости", liveNew: "Создать новое приглашение",
     mapLabel: "Ссылка на карту", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "Ссылка из Google Maps, Яндекс Карт или 2ГИС. Если не указать, маршрут построим по адресу.", mapError: "Вставьте ссылку из Google Maps, Яндекс Карт или 2ГИС.",
     programTitle: "Программа дня и ответы гостей", programHelp: "Пусть гости знают, что и когда будет. Этот шаг необязательный.", scheduleLabel: "Программа", scheduleTime: "Время", scheduleEvent: "Что будет", scheduleEventPlaceholder: "Например: Встреча гостей", scheduleAdd: "Добавить пункт", scheduleRemove: "Удалить пункт",
     rsvpLabel: "Гости отвечают, придут ли они", rsvpHelp: "В приглашении появится форма ответа. Ответы и число гостей вы увидите на странице заказа.", programRows: "Программа", rsvpRow: "Ответы гостей", on: "Включены", off: "Выключены",
@@ -75,6 +77,7 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
+    liveTitle: "Your invitation is live", liveHelp: "Changes save automatically and guests see them at once — the link stays the same.", liveSaved: "Saved — guests now see the new version", liveExpired: "Editing has closed: 30 days have passed since the event.", liveIncomplete: "A published invitation needs names and a date.", liveOpen: "Open invitation", liveOrder: "Order and guests", liveNew: "Create a new invitation",
     mapLabel: "Map link", mapPlaceholder: "https://maps.app.goo.gl/…", mapHelp: "A Google Maps, Yandex Maps or 2GIS link. Without it, directions use the address.", mapError: "Paste a Google Maps, Yandex Maps or 2GIS link.",
     programTitle: "Programme and guest replies", programHelp: "Let guests know what happens when. This step is optional.", scheduleLabel: "Programme", scheduleTime: "Time", scheduleEvent: "What happens", scheduleEventPlaceholder: "For example: Welcome drinks", scheduleAdd: "Add item", scheduleRemove: "Remove item",
     rsvpLabel: "Guests reply whether they are coming", rsvpHelp: "The invitation gets a reply form. You will see replies and the guest count on your order page.", programRows: "Programme", rsvpRow: "Guest replies", on: "On", off: "Off",
@@ -124,6 +127,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [phone, setPhone] = useState("");
   const [paying, setPaying] = useState(false);
   const [paidOrderId, setPaidOrderId] = useState("");
+  // Set when this browser's invitation is already paid: the builder then edits it in place.
+  const [live, setLive] = useState<{ id: string; slug: string | null } | null>(null);
   const dirty = useRef(false);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
@@ -169,6 +174,30 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     void loadCheckoutOffer().then((value) => { if (!cancelled) setOffer(value?.available ? value : null); });
     return () => { cancelled = true; };
   }, []);
+
+  // A paid invitation reopened here is edited in place instead of being paid for again.
+  useEffect(() => {
+    let cancelled = false;
+    const ref = readServerRef(serverRefKey(storageKey));
+    if (!ref) return;
+    void loadGuestStatus(ref.id, ref.token).then((status) => {
+      if (cancelled || !status || status === "not_found") return;
+      if (status.status === "paid" || status.status === "published") {
+        try { window.localStorage.setItem(accessKey(ref.id), ref.token); } catch { /* storage blocked */ }
+        // Once paid, guests see the server copy: edit that, never an older local draft.
+        dirty.current = false;
+        setForm({ type, template: templateId, ...status.details });
+        setLive({ id: ref.id, slug: status.publicSlug });
+      }
+    });
+    return () => { cancelled = true; };
+  }, [storageKey, templateId, type]);
+
+  function startNewInvitation() {
+    try { window.localStorage.removeItem(storageKey); } catch { /* storage blocked */ }
+    forgetServerDraft(serverRefKey(storageKey));
+    window.location.reload();
+  }
 
   const persist = useCallback(async (value: Invitation) => {
     let storedLocally = true;
@@ -318,7 +347,16 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           {step === "review" && <div className="guided-review-card">
             <div><span>{t.templateNames[["botanical", "editorial", "minimal"].indexOf(templateId)]}</span><strong>{form.hosts}</strong></div>
             <dl><div><dt>{t.dateLabel}</dt><dd>{form.date ? dateLabel : "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div><div><dt>{t.programRows}</dt><dd>{detailsOf(form).schedule.length || "—"}</dd></div><div><dt>{t.rsvpRow}</dt><dd>{form.rsvp ? t.on : t.off}</dd></div></dl>
-            {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
+            {live && <div className="guided-live" role="status">
+              <strong>{t.liveTitle}</strong>
+              <p>{t.liveHelp}</p>
+              <div className="guided-live-actions">
+                {live.slug && <a className="guided-live-primary" href={`/${locale}/i/${live.slug}`} target="_blank" rel="noopener noreferrer">{t.liveOpen} ↗</a>}
+                <Link href={`/${locale}/order/${live.id}`}>{t.liveOrder} →</Link>
+                <button type="button" onClick={startNewInvitation}>{t.liveNew}</button>
+              </div>
+            </div>}
+            {!live && offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
               <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
               <input id="checkout-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setError(""); }} placeholder={t.phonePlaceholder} maxLength={20} aria-invalid={error === t.phoneError} aria-describedby="checkout-help" />
@@ -332,14 +370,14 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           </div>}
           {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
           {notice && !shareUrl && <p className="guided-notice" role="status">{notice}</p>}
-          {(syncState === "offline" || syncState === "lost" || syncState === "locked") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : t.syncLocked}</p>}
+          {(syncState === "offline" || syncState === "lost" || syncState === "locked" || syncState === "expired" || syncState === "incomplete") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "expired" ? t.liveExpired : syncState === "incomplete" ? t.liveIncomplete : t.syncLocked}</p>}
           <div className="guided-step-footer">
-            <div className="guided-footer-left"><button type="button" className="guided-save" onClick={() => void saveDraft()}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{syncState === "saving" ? t.syncSaving : syncState === "saved" ? t.syncSaved : syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "locked" ? t.syncLocked : t.local}</span>}</div>
+            <div className="guided-footer-left"><button type="button" className="guided-save" onClick={() => void saveDraft()}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{syncState === "saving" ? t.syncSaving : syncState === "saved" ? (live ? t.liveSaved : t.syncSaved) : syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "locked" ? t.syncLocked : t.local}</span>}</div>
             <div className="guided-footer-actions">
               {stepIndex > 0 && <button type="button" className="guided-back" onClick={previous}>← {t.previous}</button>}
               {isOptional && <button type="button" className="guided-skip" onClick={next}>{t.skip}</button>}
               {step !== "review" ? <button type="button" className="guided-next btn-sheen" onClick={next}>{t.next} <span>→</span></button>
-                : offer !== null ? null
+                : live || offer !== null ? null
                 : !shareUrl ? <button type="button" className="guided-next btn-sheen" onClick={makeShareUrl}>{t.share} <span>↗</span></button>
                 : <button type="button" className="guided-next btn-sheen" onClick={() => void nativeShare()}>{locale === "ru" ? "Поделиться" : locale === "uz" ? "Ulashish" : "Share"} <span>↗</span></button>}
             </div>

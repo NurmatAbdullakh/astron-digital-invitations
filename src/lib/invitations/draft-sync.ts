@@ -4,7 +4,7 @@ import type { InvitationDraftInput, InvitationDetails } from "./draft";
 // this browser's localStorage and is sent in the Authorization header, never in a URL.
 
 export type ServerDraftRef = { id: string; token: string };
-export type SyncOutcome = "saved" | "offline" | "locked" | "lost";
+export type SyncOutcome = "saved" | "offline" | "locked" | "expired" | "incomplete" | "lost";
 
 export function serverRefKey(draftKey: string) {
   return `${draftKey}:server`;
@@ -42,7 +42,12 @@ export async function syncDraft(key: string, draft: InvitationDraftInput): Promi
         cache: "no-store",
       });
       if (response.ok) return "saved";
-      if (response.status === 409) return "locked";
+      if (response.status === 409) {
+        const body = (await response.json().catch(() => ({}))) as { reason?: string };
+        return body.reason === "window" ? "expired" : "locked";
+      }
+      // A published invitation must keep its names and date; the edit is kept locally.
+      if (response.status === 422) return "incomplete";
       if (response.status === 404) {
         // Token expired or draft removed: start a fresh server draft from the local copy.
         writeServerRef(key, null);
@@ -100,6 +105,11 @@ export async function loadCheckoutOffer(): Promise<CheckoutOffer | null> {
 /** The order page finds the guest's token by invitation id; it stays in this browser only. */
 export function accessKey(invitationId: string) {
   return `astron:invitation-access:${invitationId}`;
+}
+
+/** Forgets this browser's link to a server draft, so the builder starts a new invitation. */
+export function forgetServerDraft(key: string) {
+  writeServerRef(key, null);
 }
 
 export function readAccessToken(invitationId: string) {

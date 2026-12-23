@@ -92,3 +92,38 @@
   .extras-route,.extras-submit,.extras-choice button{transition:none}
   .extras-rsvp-check path{animation:none;stroke-dashoffset:0}
 }
+
+/* Personal link: the guest's name written above the envelope */
+.envelope-to{position:absolute;left:0;right:0;bottom:calc(100% + 18px);margin:0;text-align:center;font:italic 500 clamp(20px,5vw,26px)/1.2 var(--serif);color:#3a332b;animation:fade-up .6s var(--ease-paper) both}
+.envelope-to span{display:block;font:600 10px/1 var(--sans);font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#9a8a6c;margin-bottom:8px}
+.envelope-intro.is-opening .envelope-to{opacity:0;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){.envelope-to{animation:none}}
+
+/* Order page: guest list with personal links */
+.order-guests{margin-top:10px;padding-top:18px;border-top:1px solid #e7e8e1;display:grid;gap:12px}
+.order-guests h2{font:500 22px var(--serif);margin:0}
+.order-guests form{display:grid;gap:8px}
+.order-guests label{font-size:11px;font-weight:600;color:#4c5549}
+.order-guests textarea{width:100%;box-sizing:border-box;border:1px solid #dfe1d8;background:#fff;padding:12px;font:400 15px/1.5 var(--sans);resize:vertical;min-height:96px}
+.order-guests textarea:focus{outline:none;border-color:#77886f;box-shadow:0 0 0 3px rgba(101,120,94,.12)}
+.order-guests-error{color:#a2463e!important;font-size:12px!important}
+.order-guests-count{font-size:12px!important;color:#7b8176!important}
+.order-guests-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.order-guests-list li{border:1px solid #e7e8e1;padding:10px 12px;display:grid;gap:8px;background:#fff}
+.order-guest-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.order-guest-head strong{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.order-guest-status{font-size:11px;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#f1f2ec;color:#6d7468}
+.order-guest-status.is-coming{background:#e5eedf;color:#3f6236}
+.order-guest-status.is-declined{background:#f5e6e3;color:#8b4a42}
+.order-guest-actions{display:flex;flex-wrap:wrap;gap:6px}
+.order-guest-actions a,.order-guest-actions button{border:1px solid #dfe1d8;background:#fffefa;padding:7px 10px;font:500 12px var(--sans);color:#273126;text-decoration:none;cursor:pointer}
+.order-guest-actions a:hover,.order-guest-actions button:hover{border-color:#273126}
+.order-guest-actions .order-guest-remove{margin-left:auto;color:#8b4a42}
+
+/* Builder: a published invitation edited in place */
+.guided-live{border:1px solid #cfdcc8;background:#f2f6ee;padding:16px;display:grid;gap:8px;margin-top:14px}
+.guided-live strong{font:500 18px var(--serif)}
+.guided-live p{margin:0;font-size:13px;line-height:1.55;color:#4e554a}
+.guided-live-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.guided-live-actions a,.guided-live-actions button{border:1px solid #273126;background:#fffefa;color:#273126;padding:10px 14px;font:500 13px var(--sans);text-decoration:none;cursor:pointer}
+.guided-live-actions .guided-live-primary{background:#273126;color:#fffefa}

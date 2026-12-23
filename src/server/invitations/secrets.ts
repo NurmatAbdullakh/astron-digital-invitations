@@ -46,3 +46,18 @@ export function readBearerToken(header: string | null): string | null {
   const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
   return match && isWellFormedAccessToken(match[1]) ? match[1] : null;
 }
+
+// Guest codes: 10 characters from the slug alphabet, about 49 bits. They only reveal
+// a guest's name on an invitation whose link is already known.
+export const GUEST_CODE_LENGTH = 10;
+const GUEST_CODE_PATTERN = new RegExp(`^[${SLUG_ALPHABET}]{${GUEST_CODE_LENGTH}}$`);
+
+export function createGuestCode(): string {
+  let code = "";
+  for (let i = 0; i < GUEST_CODE_LENGTH; i += 1) code += SLUG_ALPHABET[randomInt(SLUG_ALPHABET.length)];
+  return code;
+}
+
+export function isWellFormedGuestCode(value: string): boolean {
+  return GUEST_CODE_PATTERN.test(value);
+}

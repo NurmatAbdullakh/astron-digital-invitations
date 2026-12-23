@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import GuestList from "./GuestList";
 import RsvpSummary from "./RsvpSummary";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
@@ -19,7 +20,7 @@ const copy = {
     noAccessTitle: "Buyurtma topilmadi", noAccessHelp: "Buyurtma holatini faqat taklifnoma yaratilgan qurilma va brauzerda ko‘rish mumkin.",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
     copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
-    retry: "Qayta to‘lash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
+    retry: "Qayta to‘lash", edit: "Taklifnomani tahrirlash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
     eyebrow: "ЗАКАЗ", order: "Заказ", amount: "Сумма",
@@ -30,7 +31,7 @@ const copy = {
     noAccessTitle: "Заказ не найден", noAccessHelp: "Статус заказа можно посмотреть только на том устройстве и в том браузере, где создавали приглашение.",
     offline: "Нет связи с сервером. Пробуем снова…",
     copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
-    retry: "Оплатить снова", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
+    retry: "Оплатить снова", edit: "Изменить приглашение", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
     eyebrow: "ORDER", order: "Order", amount: "Amount",
@@ -41,7 +42,7 @@ const copy = {
     noAccessTitle: "Order not found", noAccessHelp: "The order status is available only on the device and browser where the invitation was created.",
     offline: "Server unavailable. Trying again…",
     copy: "Copy link", copied: "Link copied", share: "Share", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
-    retry: "Pay again", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
+    retry: "Pay again", edit: "Edit invitation", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
   },
 } as const;
 
@@ -130,6 +131,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
           <div className="order-actions">
             <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
             <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
+            <Link className="order-secondary" href={retryHref}>{t.edit}</Link>
           </div>
           {qr && <figure className="order-qr">
             {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
@@ -138,6 +140,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
           </figure>}
         </>}
         {publicUrl && <RsvpSummary locale={locale} invitationId={invitationId} />}
+        {publicUrl && <GuestList locale={locale} invitationId={invitationId} />}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}
         {status?.order && <dl className="order-meta">
           <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>

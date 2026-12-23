@@ -18,7 +18,7 @@ Source: public pages `/en/wedding-website`, `/en/pricing`, `/en/templates`, one 
 | Priority | Item | Status |
 |---|---|---|
 | P0 | Map with directions, countdown, programme of the day, RSVP with owner totals | TASK-ASTRON-RSVP-001 |
-| P1 | Personal guest links with the guest's name; edits after payment | Proposed |
+| P1 | Personal guest links with the guest's name; edits after payment | TASK-ASTRON-GUESTS-001 |
 | P2 | Gallery, music, guest book, gift QR, free trial | Proposed, needs PO decision (pricing model) |
 
 Our advantages to keep: Click and Payme, the three local languages, the envelope opening.

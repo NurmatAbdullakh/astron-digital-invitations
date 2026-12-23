@@ -1,5 +1,5 @@
 import type { QueryResultRow } from "pg";
-import { normalizeDetails, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
+import { isInvitationComplete, normalizeDetails, type InvitationDetails, type InvitationDraftInput, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
 import type { InvitationTemplateId } from "@/lib/invitations/templates";
 import { createPublicSlug } from "./secrets";
 
@@ -89,19 +89,59 @@ export async function findByAccess(db: Queryable, id: string, tokenHash: string)
   return result.rows[0] ? toRecord(result.rows[0]) : null;
 }
 
-export type UpdateDraftResult = { kind: "updated"; record: InvitationRecord } | { kind: "not_found" } | { kind: "locked"; status: InvitationStatus };
+export type UpdateDraftResult =
+  | { kind: "updated"; record: InvitationRecord }
+  | { kind: "not_found" }
+  | { kind: "locked"; status: InvitationStatus; reason: "status" | "design" | "window" }
+  | { kind: "incomplete" };
 
-/** Replaces a draft's content while it is a draft or awaiting payment; paid and published invitations are locked. */
+/** Paid invitations stay editable until this many days after the event date. */
+export const LIVE_EDIT_DAYS_AFTER_EVENT = 30;
+
+/**
+ * Replaces an invitation's content for the holder of its access token.
+ * Drafts and unpaid invitations change freely. Paid and published ones keep their
+ * public link and change in place, so guests see the update at once, with limits:
+ * same design, language and event type; still complete; and only until
+ * LIVE_EDIT_DAYS_AFTER_EVENT days after the event date that was paid for.
+ */
 export async function updateDraft(db: Queryable, id: string, tokenHash: string, draft: InvitationDraftInput): Promise<UpdateDraftResult> {
-  const current = await db.query<{ status: InvitationStatus }>(
-    `SELECT i.status FROM invitations i ${accessJoin} WHERE i.id = $1 FOR UPDATE OF i`,
+  const current = await db.query<InvitationRow>(
+    `SELECT ${columns} FROM invitations i ${accessJoin} WHERE i.id = $1 FOR UPDATE OF i`,
     [id, tokenHash],
   );
-  if (!current.rows[0]) return { kind: "not_found" };
-  // Content stays editable until payment is confirmed; the price does not depend on it.
-  const status = current.rows[0].status;
-  if (status !== "draft" && status !== "pending_payment") return { kind: "locked", status };
+  const row = current.rows[0];
+  if (!row) return { kind: "not_found" };
+  const status = row.status;
 
+  if (status === "paid" || status === "published") {
+    if (draft.templateId !== row.template_id || draft.locale !== row.locale || draft.eventType !== row.event_type) {
+      return { kind: "locked", status, reason: "design" };
+    }
+    if (!isInvitationComplete(draft.details)) return { kind: "incomplete" };
+    const window = await db.query<{ open: boolean }>(
+      `SELECT ($1::date + make_interval(days => $2)) >= (now() AT TIME ZONE 'Asia/Tashkent')::date AS open`,
+      [normalizeDetails(row.event_details).date, LIVE_EDIT_DAYS_AFTER_EVENT],
+    );
+    if (!window.rows[0]?.open) return { kind: "locked", status, reason: "window" };
+
+    const before = normalizeDetails(row.event_details);
+    const changed = (Object.keys(draft.details) as (keyof InvitationDetails)[])
+      .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(draft.details[key]));
+    if (changed.length === 0) return { kind: "updated", record: toRecord(row) };
+    const updated = await db.query<InvitationRow>(
+      `UPDATE invitations AS i SET event_details = $2::jsonb, updated_at = now()
+        WHERE i.id = $1 AND i.status IN ('paid', 'published')
+        RETURNING ${columns}`,
+      [id, JSON.stringify(draft.details)],
+    );
+    // Field names only: the audit log never copies guests' or hosts' text.
+    await recordAuditEvent(db, { aggregateId: id, eventType: "live_content_updated", actorType: "customer", metadata: { fields: changed } });
+    return { kind: "updated", record: toRecord(updated.rows[0]) };
+  }
+
+  // Content stays editable until payment is confirmed; the price does not depend on it.
+  if (status !== "draft" && status !== "pending_payment") return { kind: "locked", status, reason: "status" };
   const updated = await db.query<InvitationRow>(
     `UPDATE invitations AS i
         SET template_id = $2, locale = $3, event_type = $4, event_details = $5::jsonb, updated_at = now()
