@@ -2,9 +2,9 @@
 id: TASK-ASTRON-TEMPLATES-001
 title: Real invitation template collection (8 one-page invitation sites)
 feature: invitation-templates
-status: IN_REVIEW
+status: IN_PROGRESS
 priority: HIGH
-assignee: QA_ENGINEER
+assignee: UI_UX_DESIGNER
 sprint: SPRINT-PRODUCT-001
 depends_on: [TASK-ASTRON-FE-001]
 labels: [templates, design, frontend, catalogue, accessibility]
@@ -191,3 +191,31 @@ See spec §9. Defaults until the PO answers:
   - QA Engineer runs the QA matrix (8 templates × 390/1280 × uz/ru/en × sample/minimum/long, reduced motion, keyboard).
   - QA attaches screenshots, then hands off to the PO.
 - **Recommended status:** IN_REVIEW.
+
+### PO feedback and v2 flagship pass (UI/UX Designer, 2026-12-23)
+- **PO feedback on the first pass:** «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments and 8 templates at once.
+- **Scope change from the PO:** «один хватит».
+  - v2 makes **one** flagship template truly premium: `botanical`.
+  - `night` and `heritage` stay as in 96c57bf.
+  - The other templates are untouched.
+- **Plan:**
+  1. The PO approves the botanical v2 level.
+  2. The remaining 7 templates are redone to the same level, one at a time.
+- **Design source:** spec §10 "v2 art direction (flagship: botanical)".
+- **Delivered:**
+  - original layered SVG illustration (`public/templates/botanical/`, ≈ 155 KB raw, ≈ 39 KB gzip), with its generator in `docs/design/templates-v2/`;
+  - Great Vibes script (Latin and Cyrillic, glyphs verified);
+  - new botanical hero, sections, intro (`EnvelopeIntro variant="leaves"`), parallax, scroll reveal and drifting petals (`TemplateMotion.tsx`, `templates-botanical.css`);
+  - new botanical tokens with contrast tests.
+- **Evidence** (local, port 3072, 2026-12-23):
+  - Headless Chrome screenshots: 390 and 1280 for ru and uz; long data at 360; minimum data; preview page; catalogue; builder; intro on a published invitation; reduced motion.
+  - `scrollWidth == clientWidth` in every case.
+  - `npx tsc --noEmit` → 0.
+  - `npx eslint .` → 0.
+  - `npm run -s test:unit` → 40/40.
+  - `npm run -s validate` and `npm run -s build` → pass.
+- **Open for the PO:**
+  - approve the botanical v2 level;
+  - the new botanical description copy (uz, ru, en);
+  - whether the intro auto-open (2.4 s) should wait for a tap instead.
+- **Next step:** the PO reviews `docs/design/screenshots/templates-v2/`. After approval, the Designer applies the v2 level to the next template.

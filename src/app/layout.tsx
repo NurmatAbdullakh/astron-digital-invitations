@@ -6,6 +6,7 @@ import "./category.css";
 import "./catalog-first.css";
 import "./motion.css";
 import "./templates.css";
+import "./templates-botanical.css";
 import { templateFontVariables } from "./template-fonts";
 
 // Self-hosted at build time (CSP font-src 'self'); both have Cyrillic for the Russian UI.

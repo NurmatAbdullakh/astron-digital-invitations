@@ -36,6 +36,10 @@ export function DateBlock({ template, index, date, time, locale, copy }: BlockBa
     <section className="tpl-block tpl-date" aria-labelledby="tpl-date-title" data-index={index}>
       <header className="tpl-head"><SectionMark template={template} index={index} /><h2 id="tpl-date-title">{copy.dateTitle}</h2></header>
       <div className="tpl-card tpl-date-card">
+        {/* A composed date (weekday | day + month | year); botanical shows it, others hide it. */}
+        <p className="tpl-date-compose" aria-hidden="true">
+          <span>{date.weekday}</span><span><b>{date.day}</b><small>{date.monthName}</small></span><span>{date.year}</span>
+        </p>
         <div className="tpl-date-day">
           <span className="tpl-date-label">{copy.labels.date}</span>
           <p className="tpl-date-full">{date.full}</p>
@@ -75,7 +79,7 @@ export function ClosingBlock({ template, index, hosts, line }: BlockBase & { hos
     <div className="tpl-block tpl-closing" data-index={index}>
       <p className="tpl-closing-line">{line}</p>
       {hosts && <p className="tpl-signature">{hosts}</p>}
-      <ClosingMark template={template} />
+      <ClosingMark template={template} hosts={hosts} />
     </div>
   );
 }

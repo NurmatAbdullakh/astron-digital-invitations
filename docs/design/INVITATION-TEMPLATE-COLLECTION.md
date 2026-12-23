@@ -765,3 +765,128 @@ That is 5 designed blocks, enough to look complete. Each hero's composition is c
 4. **Map provider for "Open in maps".** **Default:** a Google Maps search URL. The alternative is Yandex Maps (`https://yandex.uz/maps/?text=…`), which is widely used in Uzbekistan. It is a one-line change in `mapsSearchUrl`.
 5. **Heritage cultural review.** Please review the pomegranate, indigo and gold palette and the geometric motifs for local fit before launch.
 6. **Confetti age badge.** It is derived from the first number in the title (e.g. «Malikaga 7 yosh»), with no new field. **Default: on.**
+
+---
+
+## 10. v2 art direction (flagship: `botanical`)
+
+**Why v2.** After the first pass, the PO said: «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments, a token system and 8 templates at once, and the result was clean but flat. The PO then narrowed v2 to **one flagship template** («один хватит»): `botanical`, made truly premium. Night and heritage stay as in commit 96c57bf. The other 6 templates are redone only after the PO approves this level.
+
+This section **supersedes §4.1 for `botanical`**. The data rules (§1, §5), the page order and the other templates are unchanged.
+
+### 10.1 Concept: "Garden letter" (Bog‘dagi maktub / Письмо из сада)
+
+| | |
+|---|---|
+| Mood | A hand-written letter tucked into a spring garden in bloom. Romantic, soft morning light, watercolour on cotton paper, a touch of gold. |
+| References in words (nothing copied) | Botanical watercolour wedding stationery; pressed flowers on letter paper; letterpress with gold foil; garden roses, anemones and silver-dollar eucalyptus in a loose bridal bouquet. |
+| Signature moment | Two bouquets cover the screen around a green wax seal with the couple's initials. Then they part to the sides, petals fall, and the arched letter rises with the names in script. Petals keep drifting across the hero. |
+| Composition, 390 px | A full-height arched paper letter (318 design px) on ivory paper. Bouquets overlap its top-left and bottom-right shoulders; smaller sprays sit on the other two corners; a blurred foliage layer lies behind. The letter holds: sprig crest → kicker → names → title → composed date → time and venue. |
+| Composition, 1280 px | The same letter at 410 design px (≈ 530 px), centred. Larger bouquets frame it from all four corners and stay outside the text column. The blurred foliage fills the wide sides. |
+
+**Palette and roles**
+
+| Role | Hex | Use |
+|---|---|---|
+| bg / heroBg | `#F7F2EA` | Ivory paper (with grain) |
+| surface | `#FFFDF8` | Letter and cards |
+| soft | `#F1E7DC` | Footer band |
+| ink | `#2C3A2F` | Names, headings, body (10.8:1) |
+| muted | `#5B675C` | Secondary text |
+| accent | `#52704E` | Sage: time, map button (white on it 5.6:1) |
+| deco-3 | `#7F6036` | Gold ink for small caps labels (≥ 4.7:1 on bg, surface and soft) |
+| foil | `#6F5128 → #B08A4E` gradient | Large numerals and the monogram only (≥ 3:1) |
+| art | blush `#E3A79C`, rose `#CF8580`, cream `#EFD8BC`, peach `#EDB79B`, leaf `#6C8A66`, eucalyptus `#7C9D96` | Illustration only, never text |
+
+**Type**
+
+| Role | Font | Notes |
+|---|---|---|
+| Names, section titles, signature, monogram | **Great Vibes** 400 (script) | Latin and Cyrillic. Glyphs verified in Chrome from the built font files: ʻ ‘ ’, Ж щ Ё ё й Ю. |
+| Numerals, message, date words, venue | **Cormorant Garamond** 500/600 + italic | Large old-style numerals ("12", countdown) |
+| Labels, body | Manrope | Caps labels at .2–.34em tracking |
+
+### 10.2 Illustration (original, generated)
+
+All art is original vector drawing built from simple geometry:
+
+- bezier leaves with veins;
+- layered petal rings for garden roses;
+- anemones with stamen hearts;
+- eucalyptus, olive, willow and fern sprays;
+- waxflowers, berries, baby's breath and watercolour washes.
+
+The art is deterministic (seeded). It is softened by an SVG turbulence displacement for a watercolour edge. Nothing is traced or copied.
+
+- **Source:** `docs/design/templates-v2/generate-botanical-art.mjs`. Run it with `node` to regenerate.
+- **Output:** `public/templates/botanical/`.
+
+| File | Content | Size |
+|---|---|---|
+| `cluster-a.svg`, `cluster-b.svg` | Corner bouquets (≈ 560 paths, 110 circles each; 3 layers: back sprays, mid sprays and collars, blooms and foreground leaves) | 51 KB each |
+| `cluster-c.svg` | Small accent bouquet (shoulders, letter corners, place card) | 18 KB |
+| `wreath.svg` | Monogram wreath | 16 KB |
+| `foliage-back.svg` | Blurred foliage (deepest parallax layer) | 5 KB |
+| `ring.svg`, `sprig.svg`, `petal.svg`, `paper.svg` | Countdown leaf ring, divider sprig, petal, paper grain | 12 KB |
+| **Total** | | **≈ 155 KB raw, ≈ 39 KB gzip** |
+
+All art is CSS `background-image`: decorative by construction, and fetched only where a botanical hero, thumb or page renders.
+
+### 10.3 Sections
+
+| Block | Design |
+|---|---|
+| Divider | `sprig.svg` (two sprays from a tiny bloom). The section titles carry no second mark. |
+| Section title | Great Vibes 46 px |
+| Message | A letter card with a double gold hairline and pressed-flower bouquets on two corners; Cormorant italic 25 px |
+| Date and time | An arch-topped card. Composed date: weekday │ foil "12" over the month in italic │ year, between gold hairlines. The time sits in a pill with two gold diamonds. The plain full date stays in the DOM for screen readers (the composition is `aria-hidden`). |
+| Countdown | Four Cormorant numerals inside leaf rings |
+| Place | A card with a bouquet on its corner and a sage map pill with a soft shadow |
+| Closing | Foil monogram (initials and "&") in the wreath, the closing line, and a script signature |
+| Footer | A soft paper band with the sprig |
+
+### 10.4 Motion (transform and opacity only; all off with `prefers-reduced-motion`)
+
+1. **Intro (public page):** `EnvelopeIntro variant="leaves"`.
+   - The two bouquets and a wax seal cover the screen.
+   - The intro opens on the seal (a real button) or after 2.4 s.
+   - The bouquets slide and rotate apart, the veil fades, and 22 petals fall.
+2. **Hero entrance:**
+   - the letter rises;
+   - the bouquets bloom in from their corners;
+   - the hero lines rise in sequence, 110 ms apart.
+3. **Ambient:**
+   - 8 petals drift across the hero (fall plus sway);
+   - the bouquets breathe ±0.7°.
+   - Both pause while the hero is off screen (IntersectionObserver).
+4. **Parallax:** the foliage and the bouquets move at different depths (`data-depth`) with the page, or with the scroll of the preview phone frame.
+5. **Scroll reveal:** each block rises once; its card follows 180 ms later. Blocks above the fold show at once. Without JavaScript, everything is visible.
+
+Implementation: `TemplateMotion.tsx` (client) and the motion section of `src/app/templates-botanical.css`.
+
+### 10.5 Self-critique log (390 × 844 and 1280 × 800, ru and uz)
+
+| Iteration | Found | Fixed |
+|---|---|---|
+| 1 | Desktop: blurred-foliage tile seams; a bouquet across the date and time; double sprigs per section | One wide foliage image; bouquets moved outside the text column; section marks removed |
+| 2 | Mobile: eucalyptus crossing the venue; a letter-corner bouquet on the message text; the monogram touching the wreath | Bouquet b lowered, more bottom padding; corner bouquet moved out; monogram 56 px with padding |
+| 3 | Long venue (uz, 360 px) touching a spray; preview frame: a spray over the kicker; catalogue card: date covered | Venue width capped; bouquet a raised; thumb-only bouquet offsets |
+| 4 | After the animated entrance, two bouquets were missing: `transform-origin` also moved their static flip and rotate | Centred origin for those two |
+
+**Final self-scores, 1–10 (mobile / desktop):**
+
+| Criterion | Mobile | Desktop |
+|---|---|---|
+| Richness | 9 | 9 |
+| Originality | 8 | 8 |
+| Emotional impact | 9 | 9 |
+| Typography | 8 | 8 |
+| Composition | 8 | 8 |
+| Craft | 8 | 8 |
+| Mobile | 9 | — |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/`.
+- `botanical-390.png` and `botanical-1280.png`: the full invitation, ru.
+- `botanical-preview-ru-1280.png` and `botanical-preview-uz-390.png`: the template preview page.
+- `botanical-catalogue-1280.png`, `botanical-builder-1280.png`: the catalogue card and the builder preview.
+- `botanical-intro-sealed-390.png`: the intro.

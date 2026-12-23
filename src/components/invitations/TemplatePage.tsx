@@ -8,6 +8,7 @@ import Countdown from "./Countdown";
 import EnvelopeIntro from "./EnvelopeIntro";
 import { ClosingBlock, DateBlock, MessageBlock, PlaceBlock, TemplateFooter } from "./InvitationBlocks";
 import TemplateHero from "./TemplateHero";
+import TemplateMotion from "./TemplateMotion";
 import { Divider, SectionMark } from "./TemplateOrnaments";
 
 type Props = {
@@ -50,6 +51,8 @@ export default function TemplatePage({ template, locale, eventType, details, env
 
   const content = (
     <div className="tpl-root">
+      {/* Botanical v2: scroll reveal, hero parallax and pausing the petals off screen. */}
+      {id === "botanical" && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
@@ -66,7 +69,7 @@ export default function TemplatePage({ template, locale, eventType, details, env
   return (
     <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
       {envelope ? (
-        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : 14}>
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : id === "botanical" ? 22 : 14} variant={id === "botanical" ? "leaves" : "envelope"}>
           {content}
         </EnvelopeIntro>
       ) : content}

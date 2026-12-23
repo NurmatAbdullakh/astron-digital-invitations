@@ -1,12 +1,17 @@
-import { Cormorant_Garamond, IBM_Plex_Mono, Prata, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, Great_Vibes, IBM_Plex_Mono, Prata, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
 // a file only when text uses it, so each invitation fetches only its own template's fonts.
 
 export const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "cyrillic"], weight: ["400", "500"], style: ["normal", "italic"],
+  subsets: ["latin", "cyrillic"], weight: ["400", "500", "600"], style: ["normal", "italic"],
   variable: "--font-cormorant", display: "swap", preload: false,
+});
+
+// Botanical v2 script for the names: Great Vibes ships Latin and Cyrillic (font-data.json and a glyph check).
+export const greatVibes = Great_Vibes({
+  subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-great-vibes", display: "swap", preload: false,
 });
 
 export const prata = Prata({
@@ -21,4 +26,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, prata.variable, unbounded.variable, plexMono.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, prata.variable, unbounded.variable, plexMono.variable].join(" ");

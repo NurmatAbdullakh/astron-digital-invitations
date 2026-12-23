@@ -12,12 +12,16 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * rendered from the start; the envelope is a decorative overlay with a real button.
  * Reduced motion skips straight to the open invitation. Colours come from the template
  * tokens (--t-env-*, see templates.css); `pieces` is 30 for the confetti template.
+ * `variant="leaves"` (botanical v2): two watercolour bouquets cover the screen around a wax
+ * seal and part to the sides when it opens; the pieces become falling petals.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14 }: { children: ReactNode; openLabel: string; initials: string; pieces?: number }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope" }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
+  // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
+  const timing = useRef(variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -25,7 +29,7 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
       started.current = true;
       list.push(window.setTimeout(() => setStage("open"), 0));
     } else {
-      list.push(window.setTimeout(() => open(false), 1400));
+      list.push(window.setTimeout(() => open(false), timing.current.wait));
     }
     return () => list.forEach((id) => window.clearTimeout(id));
   }, []);
@@ -37,7 +41,7 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
     timers.current.push(window.setTimeout(() => {
       setStage("open");
       if (moveFocus) cardRef.current?.focus();
-    }, 1500));
+    }, timing.current.open));
   }
 
   return (
@@ -46,10 +50,20 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
       <noscript><style>{".envelope{display:none}.envelope-intro .envelope-card{opacity:1!important;transform:none!important}"}</style></noscript>
       <div className="envelope-card" ref={cardRef} tabIndex={-1}>{children}</div>
       {stage !== "open" && (
-        <div className="envelope" aria-hidden={stage !== "sealed"}>
-          <div className="envelope-back" />
-          <div className="envelope-pocket" />
-          <div className="envelope-flap" />
+        <div className={`envelope envelope--${variant}`} aria-hidden={stage !== "sealed"}>
+          {variant === "leaves" ? (
+            <>
+              <div className="leaves-veil" />
+              <div className="leaves-panel leaves-panel--l" />
+              <div className="leaves-panel leaves-panel--r" />
+            </>
+          ) : (
+            <>
+              <div className="envelope-back" />
+              <div className="envelope-pocket" />
+              <div className="envelope-flap" />
+            </>
+          )}
           <button type="button" className="envelope-seal" onClick={() => open(true)} aria-label={openLabel} disabled={stage !== "sealed"}>
             <span aria-hidden="true">{initials}</span>
           </button>

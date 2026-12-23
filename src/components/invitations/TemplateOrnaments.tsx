@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { initialsOf } from "@/lib/invitations/initials";
 import type { InvitationTemplateId } from "@/lib/invitations/templates";
 
 // Original SVG and CSS ornaments of the template collection (spec §4). All decorative: aria-hidden.
@@ -62,17 +63,6 @@ function Star4({ size }: { size: number }) {
   );
 }
 
-/** Botanical: a short curved stem with two leaves. */
-export function Sprig({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`bo-sprig ${className}`} width="28" height="14" viewBox="0 0 28 14" aria-hidden="true" focusable="false">
-      <path d="M2 12C9 12 17 9 26 3" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M10 10.5C10 6.5 13 4.5 16 4.6C15.6 8 13.4 10 10 10.5Z" fill="currentColor" opacity=".75" />
-      <path d="M17 7.6C19.5 9.8 22.6 10.4 25 9.2C23.4 6.8 20.2 6.2 17 7.6Z" fill="currentColor" opacity=".55" />
-    </svg>
-  );
-}
-
 function Squiggle({ color = "#5BA3FF", width = 30 }: { color?: string; width?: number }) {
   return (
     <svg className="co-squiggle" width={width} height="12" viewBox="0 0 30 12" aria-hidden="true" focusable="false">
@@ -85,7 +75,7 @@ function Squiggle({ color = "#5BA3FF", width = 30 }: { color?: string; width?: n
 export function SectionMark({ template, index }: { template: InvitationTemplateId; index: number }) {
   const number = String(index).padStart(2, "0");
   switch (template) {
-    case "botanical": return <Sprig className="tpl-mark" />;
+    case "botanical": return <span className="tpl-mark bo-mark" aria-hidden="true" />;
     case "editorial": return <span className="tpl-mark ed-mark" aria-hidden="true"><i>{number}</i><span /></span>;
     case "minimal": return <span className="tpl-mark mi-mark" aria-hidden="true" />;
     case "night": return <span className="tpl-mark ni-mark" aria-hidden="true"><Star4 size={14} /></span>;
@@ -99,21 +89,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
 /** Between consecutive blocks. Editorial and summit draw none (their titles separate the blocks). */
 export function Divider({ template }: { template: InvitationTemplateId }) {
   switch (template) {
-    case "botanical":
-      return (
-        <div className="tpl-divider" aria-hidden="true">
-          <svg width="140" height="14" viewBox="0 0 140 14" focusable="false">
-            <path d="M0 7H58M82 7H140" stroke="var(--t-line)" strokeWidth="1" />
-            <g transform="translate(70 7)" fill="currentColor">
-              <ellipse rx="3" ry="6" transform="translate(0 -4.5) scale(.75)" />
-              <ellipse rx="3" ry="6" transform="translate(0 4.5) scale(.75)" />
-              <ellipse rx="6" ry="3" transform="translate(-4.5 0) scale(.75)" />
-              <ellipse rx="6" ry="3" transform="translate(4.5 0) scale(.75)" />
-              <circle r="1.6" fill="var(--t-bg)" />
-            </g>
-          </svg>
-        </div>
-      );
+    case "botanical": return <div className="tpl-divider bo-divider" aria-hidden="true"><span /></div>;
     case "minimal": return <div className="tpl-divider mi-divider" aria-hidden="true" />;
     case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><i /><Star4 size={10} /><i /></div>;
     case "heritage": return <div className="tpl-divider" aria-hidden="true"><PatternStrip className="he-divider" height={14} /></div>;
@@ -126,12 +102,22 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
 /** Ornament around the message: heritage medallion above, botanical sprig below. */
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
   if (template === "heritage" && position === "before") return <Medallion className="he-medallion--mini" />;
-  if (template === "botanical" && position === "after") return <Sprig className="tpl-message-mark" />;
+  if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
 }
 
-/** Ornament after the closing signature. */
-export function ClosingMark({ template }: { template: InvitationTemplateId }) {
+/** Ornament after the closing signature (botanical: a monogram in a wreath, shown first by CSS order). */
+export function ClosingMark({ template, hosts = "" }: { template: InvitationTemplateId; hosts?: string }) {
+  if (template === "botanical") {
+    const [first, second] = initialsOf(hosts);
+    return (
+      <span className="bo-wreath" aria-hidden="true">
+        <span className="bo-monogram">
+          {first ?? "✦"}{second && <><i>&amp;</i>{second}</>}
+        </span>
+      </span>
+    );
+  }
   if (template === "heritage") return <PatternStrip className="he-closing-strip" height={14} />;
   if (template === "confetti") return <span className="co-dots" aria-hidden="true"><i /><i /><i /></span>;
   return null;
@@ -139,7 +125,7 @@ export function ClosingMark({ template }: { template: InvitationTemplateId }) {
 
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
-  if (template === "botanical") return <Sprig className="tpl-footer-mark" />;
+  if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "heritage") return <PatternStrip className="he-footer-strip" height={14} />;
   if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON</span>;
   return null;

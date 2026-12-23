@@ -46,7 +46,7 @@
 .tpl-message-text{font-size:18px;line-height:1.55;white-space:pre-line;overflow-wrap:break-word;max-width:30ch;margin:0 auto}
 .tpl-message-mark{display:block;margin:14px auto 0;color:var(--t-accent)}
 .tpl-date-card{display:flex;flex-direction:column;align-items:center;gap:14px}
-.tpl-date-label,.tpl-date-value{display:none}
+.tpl-date-label,.tpl-date-value,.tpl-date-compose{display:none}
 .tpl-date-full{font-family:var(--t-font-heading);font-size:28px;line-height:1.2}
 .tpl-date-weekday{margin-top:6px;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--t-muted)}
 .tpl-date-clock{font-family:var(--t-font-heading);font-size:26px;line-height:1.2;color:var(--t-accent)}
@@ -75,45 +75,7 @@
 .tpl-page .envelope-seal{font-family:var(--t-font-heading);font-style:normal}
 [data-template=heritage] .envelope,[data-template=campus] .envelope,[data-template=night] .envelope{--t-focus:var(--t-hero-accent)}
 
-/* ═════════════ 1 · botanical ═════════════ */
-[data-template=botanical] .tpl-hero{background:radial-gradient(ellipse 72% 48% at 50% 62%,var(--t-soft),transparent 72%),var(--t-hero-bg)}
-.bo-stage{display:flex;align-items:flex-end;justify-content:center;padding-top:calc(28 * var(--u))}
-.tpl-hero[data-mode=compact] .bo-stage{align-items:flex-start}
-.bo-arch{--arch-h:min(calc(76 * var(--vh)),760px);position:relative;width:84%;max-width:460px;min-height:max(var(--arch-h),calc(520 * var(--u)));border:1px solid color-mix(in srgb,var(--t-accent) 45%,transparent);border-bottom:0;border-radius:999px 999px 0 0}
-.bo-arch::before{content:"";position:absolute;inset:8px 8px 0;border:1px solid color-mix(in srgb,var(--t-accent) 25%,transparent);border-bottom:0;border-radius:inherit;pointer-events:none}
-.bo-arch-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(16 * var(--u));text-align:center;padding:calc(var(--arch-h) * .18) calc(22 * var(--u)) calc(30 * var(--u))}
-.bo-arch-inner .tpl-kicker{color:var(--t-muted)}
-.tpl-hero--botanical .tpl-names{--fs-s:58;--fs-m:46;--fs-l:36;--cw:.44;--avail:calc(84cqi - 44 * var(--u));font-style:italic;line-height:1.02;color:var(--t-ink)}
-.tpl-hero--botanical .tpl-joiner{margin:calc(4 * var(--u)) 0;font-size:calc(30 * var(--u));color:var(--t-accent)}
-.bo-title{font:500 calc(13 * var(--u))/1.5 var(--t-font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--t-muted)}
-.bo-date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:calc(6 * var(--u))}
-.bo-date-side{padding:0 calc(14 * var(--u));font:500 calc(12 * var(--u))/1.3 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-ink)}
-.bo-date-side:first-child{border-right:1px solid var(--t-line);text-align:right}
-.bo-date-side:last-child{border-left:1px solid var(--t-line);text-align:left}
-.bo-date-main{display:flex;flex-direction:column;align-items:center;padding:0 calc(14 * var(--u))}
-.bo-date-main b{font:500 calc(44 * var(--u))/1 var(--t-font-heading);color:var(--t-ink)}
-.bo-date-main small{font:500 calc(12 * var(--u))/1.3 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase}
-.bo-venue{font:italic 400 calc(20 * var(--u))/1.3 var(--t-font-heading);color:var(--t-muted)}
-.bo-branch{position:absolute;bottom:0;width:calc(64 * var(--u));aspect-ratio:80/420;overflow:visible}
-.bo-branch--left{left:calc(-44 * var(--u))}
-.bo-branch--right{right:calc(-44 * var(--u));transform:scaleX(-1)}
-.bo-stem{fill:none;stroke:var(--t-deco-1);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:1}
-.bo-leaf{fill:color-mix(in srgb,var(--t-deco-2) 50%,transparent);stroke:var(--t-deco-1);stroke-width:1.2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:0 50%}
-.bo-bud{fill:var(--t-deco-1)}
-@container (min-width:1024px){.tpl-hero--botanical .tpl-names{--u:1.4px}}
-[data-template=botanical] .tpl-head h2{font-weight:500;font-size:34px}
-[data-template=botanical] .tpl-divider svg{color:var(--t-accent)}
-[data-template=botanical] .tpl-message-text{font:italic 400 24px/1.4 var(--t-font-heading)}
-[data-template=botanical] .tpl-date-full{font-weight:500;font-size:30px}
-[data-template=botanical] .tpl-date-clock{font-style:italic}
-[data-template=botanical] .tpl-count-cell{gap:10px}
-[data-template=botanical] .tpl-count-num{display:grid;place-items:center;width:68px;max-width:100%;aspect-ratio:1;border-radius:50%;background:var(--t-soft);border:1px solid var(--t-line);font-weight:500}
-[data-template=botanical] .tpl-count-label{font-size:11px}
-[data-template=botanical] .tpl-closing-line{font-style:italic}
-[data-template=botanical] .tpl-signature{font-weight:500}
-[data-template=botanical] .tpl-footer{background:var(--t-soft);border:0}
-[data-template=botanical] .tpl-footer-mark{color:var(--t-accent);margin-bottom:6px}
-@container (min-width:768px){[data-template=botanical] .tpl-count-num{width:88px}}
+/* 1 · botanical: see templates-botanical.css (v2 art direction). */
 
 /* ═════════════ 2 · editorial ═════════════ */
 .ed-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:calc(20 * var(--u));padding:calc(20 * var(--u))}
@@ -459,8 +421,6 @@
 @media(max-width:1023px){.tpl-phone{width:100%;height:70vh;--tpl-hero-h:70vh}}
 
 /* ───────────── Motion: one entrance after the envelope opens, ≤ 1 ambient loop ───────────── */
-@keyframes tpl-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes tpl-leaf{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @keyframes tpl-rise{from{opacity:0;transform:translateY(var(--rise,8px))}to{opacity:1;transform:none}}
 @keyframes tpl-fade{from{opacity:0}to{opacity:1}}
 @keyframes tpl-settle{from{transform:scale(1.04)}to{transform:none}}
@@ -479,8 +439,6 @@
 @media(prefers-reduced-motion:no-preference){
   /* Entrances start when the envelope opens (or on load where there is no envelope). */
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--botanical .bo-stem{animation:tpl-draw 1.8s var(--ease-paper) var(--d0) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--botanical .bo-leaf{animation:tpl-leaf .7s var(--ease-paper) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-names>*{--rise:40%;display:block;animation:tpl-rise .7s var(--ease-paper) both;animation-delay:var(--d0)}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-names>.tpl-line2{animation-delay:calc(var(--d0) + 90ms)}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-cover{animation:tpl-settle 1.2s var(--ease-paper) var(--d0) both}

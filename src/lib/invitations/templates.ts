@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "prata" | "unbounded" | "plexMono";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "prata" | "unbounded" | "plexMono";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -26,7 +26,7 @@ export type InvitationTemplate = {
   name: Localized;
   description: Localized;
   recommendedFor: readonly InvitationEventType[];
-  fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey };
+  fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey; script?: TemplateFontKey };
   tokens: TemplateTokens;
   shape: TemplateShape;
   envelope: EnvelopeTokens;
@@ -37,20 +37,21 @@ export const invitationTemplates = [
     id: "botanical", order: 1,
     name: { uz: "Botanika", ru: "Ботаника", en: "Botanical" },
     description: {
-      uz: "Ravoq va yashil novdalar — nafis va tabiiy",
-      ru: "Арка и живые ветви — нежно и естественно",
-      en: "An arched window of climbing greenery — soft and natural",
+      uz: "Akvarel gullar, evkalipt va oltin — romantik to‘y uchun",
+      ru: "Акварельные цветы, эвкалипт и золото — для романтичной свадьбы",
+      en: "Watercolour roses, eucalyptus and gold — for a romantic wedding",
     },
     recommendedFor: ["wedding", "family"],
-    fonts: { heading: "cormorant", body: "manrope" },
+    fonts: { heading: "cormorant", body: "manrope", script: "greatVibes" },
+    // v2 "Garden letter" (spec: v2 art direction). deco-3 is the gold ink for small caps text (checked in the tests); deco-4 is foil only.
     tokens: {
-      bg: "#F3F4EE", surface: "#FBFBF7", soft: "#E6EADF", ink: "#24332A", muted: "#56645A",
-      accent: "#4F6B4B", accentInk: "#FFFFFF", line: "#D9DFD2",
-      heroBg: "#F3F4EE", heroInk: "#24332A", heroAccent: "#4F6B4B",
-      deco: ["#A9B9A0", "#C8D3BF"],
+      bg: "#F7F2EA", surface: "#FFFDF8", soft: "#F1E7DC", ink: "#2C3A2F", muted: "#5B675C",
+      accent: "#52704E", accentInk: "#FFFFFF", line: "#E4D8C6",
+      heroBg: "#F7F2EA", heroInk: "#2C3A2F", heroAccent: "#52704E",
+      deco: ["#9DB394", "#E3A79C", "#7F6036", "#C9A563"],
     },
-    shape: { radius: "20px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 18px 40px -28px rgba(36,51,42,.35)" },
-    envelope: { paper: "#F1F2EA", paperDeep: "#E2E7DA", flap: "#DCE3D3", seal: "#4F6B4B", sealDeep: "#3C5239", sealInk: "#FFFFFF", sealShape: "round" },
+    shape: { radius: "22px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -34px rgba(60,48,32,.45)" },
+    envelope: { paper: "#FBF6EE", paperDeep: "#F1E7DC", flap: "#EADFCF", seal: "#5F7B5A", sealDeep: "#3F5A3C", sealInk: "#FFFDF8", sealShape: "round" },
   },
   {
     id: "editorial", order: 2,
@@ -210,6 +211,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
   playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
   cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',
+  greatVibes: 'var(--font-great-vibes), "Great Vibes", var(--font-cormorant), Georgia, cursive',
   prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
   unbounded: 'var(--font-unbounded), "Unbounded", "Arial Black", system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
@@ -226,6 +228,7 @@ export function templateStyle(template: InvitationTemplate): Record<string, stri
     "--t-font-heading": fontStacks[fonts.heading],
     "--t-font-body": fontStacks[fonts.body],
     "--t-font-mono": fontStacks[fonts.mono ?? "plexMono"],
+    "--t-font-script": fontStacks[fonts.script ?? fonts.heading],
     "--t-radius": shape.radius, "--t-radius-control": shape.controlRadius,
     "--t-border": shape.border, "--t-shadow": shape.shadow,
     "--t-env-paper": e.paper, "--t-env-paper-deep": e.paperDeep, "--t-env-flap": e.flap,

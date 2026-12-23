@@ -80,6 +80,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
     ["campus hero title", "#D8DEE6", "#102A43", 4.5],
     ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
+    // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
+    ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
+    ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
+    ["botanical gold ink on soft", "#7F6036", "#F1E7DC", 4.5],
+    ["botanical seal initials", "#FFFDF8", "#5F7B5A", 4.5],
   ];
   for (const [label, text, background, minimum] of pairs) {
     assert.ok(contrast(text, background) >= minimum, `${label}: ${contrast(text, background).toFixed(2)}`);
