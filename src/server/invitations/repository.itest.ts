@@ -63,7 +63,7 @@ test("reads a draft only with its own live token", async () => {
   assert.equal(await findByAccess(client, second.record.id, hashAccessToken(second.token)), null);
 });
 
-test("updates a draft until payment is confirmed, then locks it", async () => {
+test("updates a draft freely until payment is confirmed", async () => {
   const { record, token } = await createDraft();
   const changed = { ...draft, templateId: "minimal" as const, details: { ...draft.details, venue: "Villa Garden" } };
 
@@ -79,8 +79,33 @@ test("updates a draft until payment is confirmed, then locks it", async () => {
   await client.query("UPDATE invitations SET status = 'pending_payment' WHERE id = $1", [record.id]);
   assert.equal((await updateDraft(client, record.id, hashAccessToken(token), changed)).kind, "updated", "still editable while awaiting payment");
 
-  await client.query("UPDATE invitations SET status = 'paid' WHERE id = $1", [record.id]);
-  assert.deepEqual(await updateDraft(client, record.id, hashAccessToken(token), changed), { kind: "locked", status: "paid" });
+});
+
+test("a paid invitation changes in place, within limits", async () => {
+  const { record, token } = await createDraft();
+  const hash = hashAccessToken(token);
+  await client.query("UPDATE invitations SET status = 'published', public_slug = $2, published_at = now() WHERE id = $1", [record.id, createPublicSlug()]);
+
+  const fixed = { ...draft, details: { ...draft.details, hosts: "Анна и Тимур", venue: "Villa Garden" } };
+  const updated = await updateDraft(client, record.id, hash, fixed);
+  assert.equal(updated.kind, "updated");
+  if (updated.kind === "updated") {
+    assert.equal(updated.record.status, "published");
+    assert.equal(updated.record.details.hosts, "Анна и Тимур");
+  }
+  const audit = await client.query<{ metadata: { fields: string[] } }>(
+    "SELECT metadata FROM audit_events WHERE aggregate_id = $1 AND event_type = 'live_content_updated'", [record.id]);
+  assert.deepEqual(audit.rows[0].metadata.fields.sort(), ["hosts", "venue"]);
+
+  assert.deepEqual(await updateDraft(client, record.id, hash, { ...fixed, templateId: "minimal" }), { kind: "locked", status: "published", reason: "design" });
+  assert.deepEqual(await updateDraft(client, record.id, hash, { ...fixed, details: { ...fixed.details, hosts: " " } }), { kind: "incomplete" });
+
+  // 30 days after the event that was paid for, the invitation is frozen.
+  await client.query(`UPDATE invitations SET event_details = jsonb_set(event_details, '{date}', '"2020-01-01"') WHERE id = $1`, [record.id]);
+  assert.deepEqual(await updateDraft(client, record.id, hash, fixed), { kind: "locked", status: "published", reason: "window" });
+
+  await client.query("UPDATE invitations SET status = 'cancelled', public_slug = NULL, published_at = NULL WHERE id = $1", [record.id]);
+  assert.deepEqual(await updateDraft(client, record.id, hash, fixed), { kind: "locked", status: "cancelled", reason: "status" });
 });
 
 test("allocates a stable slug once and retries on collision", async () => {

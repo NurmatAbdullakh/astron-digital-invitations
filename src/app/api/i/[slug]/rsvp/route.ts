@@ -1,6 +1,6 @@
 import { validateRsvp } from "@/lib/invitations/rsvp";
 import { clientKey, createRateLimiter, errorResponse, isDatabaseUnavailable, json, readJsonBody } from "@/server/http";
-import { isWellFormedAccessToken } from "@/server/invitations/secrets";
+import { isWellFormedAccessToken, isWellFormedGuestCode } from "@/server/invitations/secrets";
 import { answerInvitation } from "@/server/rsvp/service";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +21,10 @@ export async function POST(request: Request, context: Context) {
   if (!result.ok) return json({ error: "invalid_rsvp", field: result.field }, 422);
   const rawToken = (body as { editToken?: unknown }).editToken;
   if (rawToken !== undefined && (typeof rawToken !== "string" || !isWellFormedAccessToken(rawToken))) return errorResponse(422, "invalid_token");
+  const rawGuest = (body as { guestCode?: unknown }).guestCode;
+  if (rawGuest !== undefined && (typeof rawGuest !== "string" || !isWellFormedGuestCode(rawGuest))) return errorResponse(422, "invalid_guest");
   try {
-    const outcome = await answerInvitation(slug, result.value, typeof rawToken === "string" ? rawToken : null);
+    const outcome = await answerInvitation(slug, result.value, typeof rawToken === "string" ? rawToken : null, typeof rawGuest === "string" ? rawGuest : null);
     if (outcome.kind === "closed") return errorResponse(404, "not_found");
     if (outcome.kind === "full") return errorResponse(409, "rsvp_full");
     if (outcome.kind === "unknown_token") return errorResponse(409, "unknown_token");

@@ -42,3 +42,12 @@ test("ids must be UUIDs", () => {
   assert.equal(isUuid("3f2b8c1e-5d4a-4b6f-9a1e-2c3d4e5f6a7b"), true);
   assert.equal(isUuid("1 OR 1=1"), false);
 });
+
+test("guest codes are 10 unambiguous characters", async () => {
+  const { createGuestCode, isWellFormedGuestCode } = await import("./secrets");
+  const code = createGuestCode();
+  assert.equal(code.length, 10);
+  assert.equal(isWellFormedGuestCode(code), true);
+  assert.equal(isWellFormedGuestCode("abcdefghj1"), false);
+  assert.equal(isWellFormedGuestCode("abc"), false);
+});

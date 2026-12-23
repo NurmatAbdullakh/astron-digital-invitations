@@ -68,7 +68,8 @@ export async function PUT(request: Request, context: Context) {
   try {
     const outcome = await saveGuestDraft(access.id, access.token, result.value);
     if (outcome.kind === "not_found") return errorResponse(404, "not_found");
-    if (outcome.kind === "locked") return json({ error: "not_editable", status: outcome.status }, 409);
+    if (outcome.kind === "locked") return json({ error: "not_editable", status: outcome.status, reason: outcome.reason }, 409);
+    if (outcome.kind === "incomplete") return json({ error: "invitation_incomplete" }, 422);
     return json(present(outcome.record));
   } catch (error) {
     return failure(error, "update");

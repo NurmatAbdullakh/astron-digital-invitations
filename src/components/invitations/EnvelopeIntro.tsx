@@ -9,7 +9,7 @@ type Stage = "sealed" | "opening" | "open";
  * rendered from the start; the envelope is a decorative overlay with a real button.
  * Reduced motion skips straight to the open invitation.
  */
-export default function EnvelopeIntro({ children, openLabel, initials }: { children: ReactNode; openLabel: string; initials: string }) {
+export default function EnvelopeIntro({ children, openLabel, initials, addressee }: { children: ReactNode; openLabel: string; initials: string; addressee?: { label: string; name: string } }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -21,9 +21,11 @@ export default function EnvelopeIntro({ children, openLabel, initials }: { child
       started.current = true;
       list.push(window.setTimeout(() => setStage("open"), 0));
     } else {
-      list.push(window.setTimeout(() => open(false), 1400));
+      // A personal greeting needs a moment to be read before the envelope opens.
+      list.push(window.setTimeout(() => open(false), addressee ? 3200 : 1400));
     }
     return () => list.forEach((id) => window.clearTimeout(id));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount
   }, []);
 
   function open(moveFocus: boolean) {
@@ -45,6 +47,7 @@ export default function EnvelopeIntro({ children, openLabel, initials }: { child
         <div className="envelope" aria-hidden={stage !== "sealed"}>
           <div className="envelope-back" />
           <div className="envelope-pocket" />
+          {addressee && <p className="envelope-to"><span>{addressee.label}</span>{addressee.name}</p>}
           <div className="envelope-flap" />
           <button type="button" className="envelope-seal" onClick={() => open(true)} aria-label={openLabel} disabled={stage !== "sealed"}>
             <span aria-hidden="true">{initials}</span>

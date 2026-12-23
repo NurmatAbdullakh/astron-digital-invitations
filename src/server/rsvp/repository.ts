@@ -35,7 +35,7 @@ export type SubmitRsvpResult =
  * With an edit token hash the guest's own earlier answer is replaced; a token
  * that does not belong to this invitation is refused. Call inside a transaction.
  */
-export async function submitRsvp(db: Queryable, slug: string, input: RsvpInput, newTokenHash: string, editTokenHash: string | null): Promise<SubmitRsvpResult> {
+export async function submitRsvp(db: Queryable, slug: string, input: RsvpInput, newTokenHash: string, editTokenHash: string | null, guestCode: string | null = null): Promise<SubmitRsvpResult> {
   // Locks the invitation row, so concurrent answers cannot both pass the cap check.
   const invitation = await db.query<{ id: string }>(
     `SELECT id FROM invitations
@@ -57,14 +57,28 @@ export async function submitRsvp(db: Queryable, slug: string, input: RsvpInput, 
     return updated.rows[0] ? { kind: "updated", response: toResponse(updated.rows[0]) } : { kind: "unknown_token" };
   }
 
+  // A personal link ties the reply to the listed guest; answering again replaces it.
+  const guest = guestCode
+    ? (await db.query<{ id: string }>(`SELECT id FROM invitation_guests WHERE invitation_id = $1 AND code = $2`, [invitationId, guestCode])).rows[0]
+    : undefined;
+  if (guest) {
+    const replaced = await db.query<ResponseRow>(
+      `UPDATE rsvp_responses SET guest_name = $2, attending = $3, party_size = $4, note = $5, updated_at = now()
+        WHERE guest_id = $1
+        RETURNING id, guest_name, attending, party_size, note, created_at, updated_at`,
+      [guest.id, input.name, input.attending, input.partySize, input.note],
+    );
+    if (replaced.rows[0]) return { kind: "updated", response: toResponse(replaced.rows[0]) };
+  }
+
   const count = await db.query<{ total: string }>(`SELECT count(*) AS total FROM rsvp_responses WHERE invitation_id = $1`, [invitationId]);
   if (Number(count.rows[0].total) >= MAX_RSVP_PER_INVITATION) return { kind: "full" };
 
   const inserted = await db.query<ResponseRow>(
-    `INSERT INTO rsvp_responses (invitation_id, edit_token_sha256, guest_name, attending, party_size, note)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO rsvp_responses (invitation_id, edit_token_sha256, guest_name, attending, party_size, note, guest_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id, guest_name, attending, party_size, note, created_at, updated_at`,
-    [invitationId, newTokenHash, input.name, input.attending, input.partySize, input.note],
+    [invitationId, newTokenHash, input.name, input.attending, input.partySize, input.note, guest?.id ?? null],
   );
   return { kind: "created", response: toResponse(inserted.rows[0]) };
 }

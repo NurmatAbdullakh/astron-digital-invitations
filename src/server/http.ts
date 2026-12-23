@@ -13,11 +13,11 @@ export function errorResponse(status: number, code: string) {
 }
 
 /** Reads a small JSON body; returns undefined when it is missing, too large or not JSON. */
-export async function readJsonBody(request: Request): Promise<unknown> {
+export async function readJsonBody(request: Request, maxBytes = MAX_JSON_BODY_BYTES): Promise<unknown> {
   const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > MAX_JSON_BODY_BYTES) return undefined;
+  if (declared > maxBytes) return undefined;
   const text = await request.text().catch(() => "");
-  if (!text || new TextEncoder().encode(text).length > MAX_JSON_BODY_BYTES) return undefined;
+  if (!text || new TextEncoder().encode(text).length > maxBytes) return undefined;
   try {
     return JSON.parse(text);
   } catch {

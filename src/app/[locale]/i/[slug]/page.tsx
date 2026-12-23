@@ -7,7 +7,9 @@ import InvitationExtras from "@/components/invitations/InvitationExtras";
 import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
 import { sealText } from "@/lib/invitations/initials";
 import { getInvitationTemplate } from "@/lib/invitations/templates";
+import { getGuestForLink } from "@/server/guests/service";
 import { getPublishedInvitation } from "@/server/invitations/service";
+import { extrasCopy } from "@/lib/invitations/extras-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +26,8 @@ const translations = {
 const dateLocales: Record<InvitationLocale, string> = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" };
 
 /** Permanent public invitation, served from PostgreSQL by its opaque slug. */
-export default async function PublishedInvitationPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
-  const { locale, slug } = await params;
+export default async function PublishedInvitationPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<{ g?: string | string[] }> }) {
+  const [{ locale, slug }, query] = await Promise.all([params, searchParams]);
   if (!invitationLocales.includes(locale as InvitationLocale)) notFound();
 
   let invitation;
@@ -38,6 +40,10 @@ export default async function PublishedInvitationPage({ params }: { params: Prom
   if (!invitation) notFound();
 
   const t = translations[locale as InvitationLocale];
+  // A personal link (?g=code) greets the guest by name; anything else shows the general invitation.
+  const guestCode = typeof query.g === "string" ? query.g : undefined;
+  const guestRow = await getGuestForLink(slug, guestCode).catch(() => null);
+  const guest = guestRow && guestCode ? { code: guestCode, name: guestRow.name } : null;
   const { details } = invitation;
   const formattedDate = details.date
     ? new Intl.DateTimeFormat(dateLocales[invitation.locale], { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${details.date}T12:00:00`))
@@ -46,12 +52,12 @@ export default async function PublishedInvitationPage({ params }: { params: Prom
 
   return (
     <main className="public-invitation-page">
-      <EnvelopeIntro openLabel={t.open} initials={sealText(details.hosts || details.title)}>
+      <EnvelopeIntro openLabel={t.open} initials={sealText(details.hosts || details.title)} addressee={guest ? { label: extrasCopy[locale as InvitationLocale].to, name: guest.name } : undefined}>
         <InvitationArtwork template={template.id} theme={template.theme} invitationLabel={t.invite}
           dateCaption={t.date} hosts={details.hosts || details.title} title={details.title}
           date={formattedDate} time={details.time} locationLabel={t.place} venue={details.venue}
           address={details.address} message={details.message || t.note} />
-        <InvitationExtras slug={slug} locale={locale as InvitationLocale} template={template.id} details={details} />
+        <InvitationExtras slug={slug} locale={locale as InvitationLocale} template={template.id} details={details} guest={guest} />
       </EnvelopeIntro>
       <footer className="public-invite-footer"><span>Astron · Digital invitations</span><Link href={`/${locale}/templates`}>{t.back} ↗</Link></footer>
     </main>

@@ -5,7 +5,7 @@ import Countdown from "./Countdown";
 import RsvpForm from "./RsvpForm";
 
 /** Sections under the published invitation card: countdown, programme, directions and the reply form. */
-export default function InvitationExtras({ slug, locale, template, details }: { slug: string; locale: InvitationLocale; template: InvitationTemplateId; details: InvitationDetails }) {
+export default function InvitationExtras({ slug, locale, template, details, guest }: { slug: string; locale: InvitationLocale; template: InvitationTemplateId; details: InvitationDetails; guest?: { code: string; name: string } | null }) {
   const t = extrasCopy[locale];
   const start = eventStart(details);
   const schedule = visibleSchedule(details.schedule);
@@ -27,7 +27,7 @@ export default function InvitationExtras({ slug, locale, template, details }: { 
           {t.directions}
         </a>
       </section>}
-      {details.rsvp && <RsvpForm slug={slug} t={t} />}
+      {details.rsvp && <RsvpForm slug={slug} t={t} guest={guest ?? null} />}
     </div>
   );
 }

@@ -6,13 +6,13 @@ import type { ExtrasCopy } from "@/lib/invitations/extras-copy";
 
 type Saved = RsvpInput & { editToken: string };
 
-function storageKey(slug: string) {
-  return `astron:rsvp:${slug}`;
+function storageKey(slug: string, guestCode?: string) {
+  return guestCode ? `astron:rsvp:${slug}:${guestCode}` : `astron:rsvp:${slug}`;
 }
 
-function readSaved(slug: string): Saved | null {
+function readSaved(slug: string, guestCode?: string): Saved | null {
   try {
-    const raw = window.localStorage.getItem(storageKey(slug));
+    const raw = window.localStorage.getItem(storageKey(slug, guestCode));
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<Saved>;
     const checked = validateRsvp(value);
@@ -22,10 +22,10 @@ function readSaved(slug: string): Saved | null {
   }
 }
 
-function writeSaved(slug: string, value: Saved | null) {
+function writeSaved(slug: string, value: Saved | null, guestCode?: string) {
   try {
-    if (value) window.localStorage.setItem(storageKey(slug), JSON.stringify(value));
-    else window.localStorage.removeItem(storageKey(slug));
+    if (value) window.localStorage.setItem(storageKey(slug, guestCode), JSON.stringify(value));
+    else window.localStorage.removeItem(storageKey(slug, guestCode));
   } catch { /* Storage blocked: the answer is still sent, it just cannot be edited later. */ }
 }
 
@@ -33,10 +33,11 @@ function writeSaved(slug: string, value: Saved | null) {
  * Guest reply form. The guest's edit token lives only in this browser and lets
  * them change their own answer later; it is sent in the request body, never in a URL.
  */
-export default function RsvpForm({ slug, t }: { slug: string; t: ExtrasCopy }) {
+export default function RsvpForm({ slug, t, guest }: { slug: string; t: ExtrasCopy; guest: { code: string; name: string } | null }) {
+  const code = guest?.code;
   const [saved, setSaved] = useState<Saved | null>(null);
   const [editing, setEditing] = useState(true);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(guest?.name ?? "");
   const [attending, setAttending] = useState<boolean | null>(null);
   const [partySize, setPartySize] = useState(1);
   const [note, setNote] = useState("");
@@ -44,13 +45,13 @@ export default function RsvpForm({ slug, t }: { slug: string; t: ExtrasCopy }) {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    const value = readSaved(slug);
+    const value = readSaved(slug, code);
     if (!value) return;
     queueMicrotask(() => {
       setSaved(value); setEditing(false);
       setName(value.name); setAttending(value.attending); setPartySize(Math.max(1, value.partySize)); setNote(value.note);
     });
-  }, [slug]);
+  }, [slug, code]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -62,12 +63,12 @@ export default function RsvpForm({ slug, t }: { slug: string; t: ExtrasCopy }) {
     try {
       const send = (editToken?: string) => fetch(`/api/i/${slug}/rsvp`, {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify(editToken ? { ...checked.value, editToken } : checked.value),
+        body: JSON.stringify({ ...checked.value, ...(editToken ? { editToken } : {}), ...(code ? { guestCode: code } : {}) }),
       });
       let response = await send(saved?.editToken);
       if (response.status === 409 && saved) {
         // The earlier answer is gone (e.g. removed by support): send it as a new one.
-        writeSaved(slug, null);
+        writeSaved(slug, null, code);
         response = await send();
       }
       if (response.status === 429) { setError(t.errorLimit); return; }
@@ -76,7 +77,7 @@ export default function RsvpForm({ slug, t }: { slug: string; t: ExtrasCopy }) {
       const body = (await response.json()) as { editToken?: string };
       const editToken = body.editToken ?? saved?.editToken;
       const next = editToken ? { ...checked.value, editToken } : null;
-      if (next) writeSaved(slug, next);
+      if (next) writeSaved(slug, next, code);
       setSaved(next ?? { ...checked.value, editToken: "" });
       setEditing(false);
     } catch {
@@ -99,7 +100,7 @@ export default function RsvpForm({ slug, t }: { slug: string; t: ExtrasCopy }) {
 
   return (
     <section className="extras-card extras-rsvp scroll-reveal" aria-labelledby="rsvp-title">
-      <h2 id="rsvp-title">{t.rsvpTitle}</h2>
+      <h2 id="rsvp-title">{guest ? t.rsvpTitleNamed.replace("{name}", guest.name) : t.rsvpTitle}</h2>
       <p className="extras-help">{t.rsvpHelp}</p>
       <form onSubmit={(event) => void submit(event)} noValidate>
         <label htmlFor="rsvp-name">{t.name}</label>
