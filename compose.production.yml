@@ -47,6 +47,10 @@ services:
       # Internal admin at /admin (HTTP Basic). Off (404) unless both are set; password ≥ 16 chars.
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Telegram bot / Mini App. Off unless token and secret are both set.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
     ports:
       - "127.0.0.1:3100:3000"
     depends_on:

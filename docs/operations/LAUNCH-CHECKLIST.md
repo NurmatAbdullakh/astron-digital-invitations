@@ -47,3 +47,23 @@ Then redeploy (workflow dispatch) so the container picks up the new environment.
 - [ ] Watch `docker compose logs web` for `payme callback failed`, `click … failed`, `checkout start failed`.
 - [ ] Orders stuck in `pending_payment` with a `succeeded` payment should not exist; check `/admin?status=pending_payment` weekly.
 - [ ] Rollback: redeploy the previous commit (`CONTABO-AUTOMATED-DEPLOYMENT.md`, "Rollback"). Never roll back migrations together with the app, and never delete the PostgreSQL volume.
+
+## 7. Telegram bot and Mini App (Product Owner, optional)
+
+Off until both secrets are set. Requires an HTTPS `NEXT_PUBLIC_SITE_URL`.
+
+| Variable | Notes |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | From @BotFather. Never in Git or chat. |
+| `TELEGRAM_WEBHOOK_SECRET` | `openssl rand -hex 32`. |
+| `TELEGRAM_BOT_USERNAME` | Optional, without `@`. For reference; the app does not read it yet. |
+
+- [ ] Create the bot in @BotFather (`/newbot`).
+- [ ] Put the token in the VPS `.env`.
+- [ ] Generate the secret with `openssl rand -hex 32` and put it in the same `.env`.
+- [ ] Redeploy.
+- [ ] Register the bot: `docker compose -f compose.production.yml exec web node scripts/telegram-setup.mjs` (outside Docker: `node scripts/telegram-setup.mjs` with the variables exported). Every line must say `ok`.
+- [ ] Optionally set the Main Mini App in BotFather (`/newapp`) for the `t.me/<bot>?startapp` link.
+- [ ] Check on real clients (Android, iOS, Desktop, Telegram Web): `/start` buttons, menu button, back button, a payment opening in the browser, «Отправить в Telegram».
+
+The CSP allows the script from `telegram.org` and framing by `https://web.telegram.org` (not for `/admin`).

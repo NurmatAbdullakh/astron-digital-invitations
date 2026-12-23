@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { dateParts } from "@/lib/invitations/content";
+import { openExternal } from "@/lib/telegram/webapp";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
 import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
@@ -106,6 +108,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [offer, setOffer] = useState<CheckoutOffer | "loading" | null>("loading");
   const [phone, setPhone] = useState("");
   const [paying, setPaying] = useState(false);
+  const router = useRouter();
   const [paidOrderId, setPaidOrderId] = useState("");
   const [paidHref, setPaidHref] = useState("");
   const [askPending, setAskPending] = useState(false);
@@ -237,7 +240,11 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     setError(""); setNotice(t.paying); setPaying(true); dirty.current = false;
     try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
     const result = await startCheckout(serverRefKey(storageKey), toDraft(form), provider, phone.trim());
-    if (result.ok) { window.location.assign(result.payUrl); return; }
+    if (result.ok) {
+      // In Telegram the payment opens in the system browser; the Mini App waits on the order page.
+      if (openExternal(result.payUrl)) router.push(`/${locale}/order/${result.invitationId}`);
+      return;
+    }
     setPaying(false); setNotice("");
     if (result.reason === "paid") { setPaidOrderId(readServerRef(serverRefKey(storageKey))?.id ?? ""); setNotice(t.checkoutPaid); return; }
     if (result.reason === "unavailable") { setOffer(null); setNotice(t.checkoutUnavailable); return; }

@@ -7,7 +7,9 @@ import "./catalog-first.css";
 import "./motion.css";
 import "./templates.css";
 import "./templates-botanical.css";
+import "./telegram.css";
 import { templateFontVariables } from "./template-fonts";
+import TelegramBridge from "@/components/telegram/TelegramBridge";
 
 // Self-hosted at build time (CSP font-src 'self'); both have Cyrillic for the Russian UI.
 // Manrope is the variable font (200–800): the templates use 200, 300 and 800 as well.
@@ -33,5 +35,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8f7f2" };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="ru" className={`${serif.variable} ${sans.variable} ${templateFontVariables}`}><body>{children}</body></html>;
+  return <html lang="ru" className={`${serif.variable} ${sans.variable} ${templateFontVariables}`}><body>{children}<TelegramBridge /></body></html>;
 }

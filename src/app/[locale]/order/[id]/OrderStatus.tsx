@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import { getWebApp, telegramShareUrl } from "@/lib/telegram/webapp";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
@@ -17,7 +18,7 @@ const copy = {
     failedTitle: "To‘lov amalga oshmadi", failedHelp: "Pul yechilmagan bo‘lsa, taklifnoma qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.",
     noAccessTitle: "Buyurtma topilmadi", noAccessHelp: "Buyurtma holatini faqat taklifnoma yaratilgan qurilma va brauzerda ko‘rish mumkin.",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
-    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
+    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", telegram: "Telegram’ga yuborish", shareText: "Sizni taklif qilamiz!", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
     retry: "Qayta to‘lash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
@@ -28,7 +29,7 @@ const copy = {
     failedTitle: "Оплата не прошла", failedHelp: "Если деньги не списаны, приглашение сохранено как черновик. Можно оплатить ещё раз.",
     noAccessTitle: "Заказ не найден", noAccessHelp: "Статус заказа можно посмотреть только на том устройстве и в том браузере, где создавали приглашение.",
     offline: "Нет связи с сервером. Пробуем снова…",
-    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
+    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", telegram: "Отправить в Telegram", shareText: "Приглашаем вас!", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
     retry: "Оплатить снова", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
@@ -39,7 +40,7 @@ const copy = {
     failedTitle: "Payment did not go through", failedHelp: "If you were not charged, your invitation is kept as a draft. You can pay again.",
     noAccessTitle: "Order not found", noAccessHelp: "The order status is available only on the device and browser where the invitation was created.",
     offline: "Server unavailable. Trying again…",
-    copy: "Copy link", copied: "Link copied", share: "Share", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
+    copy: "Copy link", copied: "Link copied", share: "Share", telegram: "Send in Telegram", shareText: "You are invited!", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
     retry: "Pay again", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
   },
 } as const;
@@ -127,6 +128,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
           <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
           {notice && <p className="order-notice" role="status">{notice}</p>}
           <div className="order-actions">
+            {getWebApp() && <button type="button" className="order-primary btn-sheen" onClick={() => getWebApp()?.openTelegramLink(telegramShareUrl(publicUrl, t.shareText))}>{t.telegram}</button>}
             <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
             <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
           </div>
