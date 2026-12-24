@@ -86,7 +86,8 @@ export default async function TemplatesPage({
   return (
     <main className="cine">
       <CatalogHeader locale={lang} path="templates" />
-      <h1 className="cine-title">{t.heading}</h1>
+      {/* Visually hidden (PO: no heading on the home screen); kept for screen readers and SEO. */}
+      <h1 className="cine-title cine-title--hidden">{t.heading}</h1>
 
       <HeroCarousel key={category} labels={ui}>
         {featured.map((template, index) => <Slide key={template.id} template={template} locale={lang} type={eventFor(template.recommendedFor)} eager={index === 0} />)}
