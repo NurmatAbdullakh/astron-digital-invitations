@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Great_Vibes, IBM_Plex_Mono, Playfair, Prata, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Great_Vibes, IBM_Plex_Mono, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -24,6 +24,12 @@ export const forum = Forum({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-forum", display: "swap", preload: false,
 });
 
+// Minimal v2 names and numerals: Spectral light (Latin, Cyrillic incl. Ў Қ Ғ Ҳ, and U+02BB).
+export const spectral = Spectral({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["200", "300"], style: ["normal", "italic"],
+  variable: "--font-spectral", display: "swap", preload: false,
+});
+
 export const prata = Prata({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-prata", display: "swap", preload: false,
 });
@@ -42,4 +48,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable].join(" ");

@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum" | "spectral";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -77,20 +77,21 @@ export const invitationTemplates = [
     id: "minimal", order: 3,
     name: { uz: "Minimal", ru: "Минимализм", en: "Minimal" },
     description: {
-      uz: "Faqat sana va ismlar — ko‘p havo, ortiqcha hech narsa yo‘q",
-      ru: "Только дата и имена — много воздуха, ничего лишнего",
-      en: "Just the date and the names — lots of air, nothing extra",
+      uz: "Paxta qog‘oz, bosma monogramma, bitta nozik chiziq va zarhal",
+      ru: "Хлопковая бумага, тиснёная монограмма, тонкий рисунок и фольга",
+      en: "Cotton paper, a blind-embossed monogram, one fine drawing and foil",
     },
     recommendedFor: ["wedding", "family", "corporate", "graduation"],
-    fonts: { heading: "manrope", body: "manrope" },
+    fonts: { heading: "spectral", body: "manrope" },
+    // v2 "Letterpress" (spec §10.10): linen desk, cotton sheet, ink, cinnabar stamp. deco: foil gold (art only).
     tokens: {
-      bg: "#FBF8F7", surface: "#FFFFFF", soft: "#F3ECEB", ink: "#1F1B1C", muted: "#695F61",
-      accent: "#94505A", accentInk: "#FFFFFF", line: "#EAE2E2",
-      heroBg: "#FBF8F7", heroInk: "#1F1B1C", heroAccent: "#94505A",
-      deco: ["#94505A"],
+      bg: "#E9E2D5", surface: "#F8F4EC", soft: "#EFE9DD", ink: "#23201C", muted: "#5C554B",
+      accent: "#8C3524", accentInk: "#FFFFFF", line: "#D5CBB8",
+      heroBg: "#E9E2D5", heroInk: "#23201C", heroAccent: "#8C3524",
+      deco: ["#B08D4F"],
     },
     shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-line)", shadow: "none" },
-    envelope: { paper: "#FFFFFF", paperDeep: "#F3ECEB", flap: "#F6F0EF", seal: "#94505A", sealDeep: "#94505A", sealInk: "#FFFFFF", sealShape: "round" },
+    envelope: { paper: "#F8F4EC", paperDeep: "#EFE9DD", flap: "#F3EEE4", seal: "#8C3524", sealDeep: "#6A2517", sealInk: "#F8F4EC", sealShape: "square" },
   },
   {
     id: "night", order: 4,
@@ -213,6 +214,7 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
 const fontStacks: Record<TemplateFontKey, string> = {
   forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
+  spectral: 'var(--font-spectral), "Spectral", Georgia, "Times New Roman", serif',
   playfairCut: 'var(--font-playfair-cut), var(--font-serif), Georgia, serif',
   playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
   cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',

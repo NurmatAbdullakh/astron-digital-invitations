@@ -999,3 +999,40 @@ Supersedes §4.4.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/night-{390,1280,intro-390}.jpg`.
+
+### 10.10 `minimal`: "Letterpress" (Минимал / Minimal) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.3.
+
+| | |
+|---|---|
+| Mood | Japanese and Swiss letterpress: quiet, generous, expensive by material rather than by quantity. |
+| References in words (nothing copied) | Cotton stationery with a deckled edge, blind embossing, botanical line engraving, a printer's stamp, the Swiss grid. |
+| Signature moment | The invitation lies under a sheet of vellum, seen softly through it, held by a paper band with a square cinnabar stamp. The stamp (a real button; or 2.4 s) lets the band slip off and the vellum slide up and away; the branch settles, the monogram is pressed and the foil hairlines are drawn. |
+| Composition, 390 px | Deckled sheet on linen: kicker and day·month → foil hairline → one ginkgo branch with a blind-embossed monogram under it → names left-aligned on their own lines → title → foil hairline → large day, month and year | weekday, time, venue. |
+| Composition, 1280 px | One wide sheet: the branch and monogram on the left, the type on the right. |
+| Ambient | None (deliberately); a light parallax on the branch. |
+
+**Palette** (contrast in `templates.test.ts`): linen `#E9E2D5`, sheet `#F8F4EC`, ink `#23201C`, muted `#5C554B`, cinnabar `#8C3524`, foil gold `#B08D4F` (art and hairlines only).
+
+**Type:** Spectral 200/300 and italic (names, numerals, headings, message; Latin, Cyrillic including Ў Қ Ғ Ҳ, and U+02BB), Manrope (labels).
+
+**Art:** `docs/design/templates-v2/generate-minimal-art.mjs` → `public/templates/minimal/` (ginkgo branch with one gilded leaf, two single leaves, emboss medallion, three deckled sheets, linen, vellum, stamp): ≈ 128 KB raw, ≈ 50 KB gzip.
+
+**Sections:** message on its own sheet under a gilded leaf; date as a letterpress plate; countdown ruled like a ledger; place on a sheet; names with the stamp; leaf dividers. Blocks are "pressed" onto the page on scroll.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — the branch crossed the monogram, a leaf was cut off, the grain was noisy, the joiner had a double gap; 2 — the vellum was opaque (nothing seen through it) and the catalogue card was crowded; 3 — the invitation now shows through the vellum, the hero no longer starts invisible under it, the card's art takes only the free height.
+
+| Criterion | Score |
+|---|---|
+| Richness | 8 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/minimal-{390,1280,intro-390}.jpg`.

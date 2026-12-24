@@ -31,7 +31,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
 export function Divider({ template }: { template: InvitationTemplateId }) {
   switch (template) {
     case "botanical": return <div className="tpl-divider bo-divider" aria-hidden="true"><span /></div>;
-    case "minimal": return <div className="tpl-divider mi-divider" aria-hidden="true" />;
+    case "minimal": return <div className="tpl-divider mi-divider" aria-hidden="true"><span /></div>;
     case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><span /></div>;
     case "heritage": return <div className="tpl-divider he-divider" aria-hidden="true"><span /></div>;
     case "confetti": return <div className="tpl-divider co-divider" aria-hidden="true"><i /><i /><i /><i /><i /></div>;
@@ -42,6 +42,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
 
 /** Ornament around the message: heritage medallion above, botanical sprig below. */
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
+  if (template === "minimal" && position === "before") return <span className="mi-message-leaf" aria-hidden="true" />;
   if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
   if (template === "heritage" && position === "before") return <span className="he-medallion-mini" aria-hidden="true" />;
   if (template === "night" && position === "before") return <span className="ni-message-moon" aria-hidden="true" />;
@@ -61,6 +62,10 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
       </span>
     );
   }
+  if (template === "minimal") {
+    const letters = initialsOf(hosts);
+    return letters.length ? <span className="mi-hanko" aria-hidden="true">{letters.join(" ")}</span> : null;
+  }
   if (template === "night") return <span className="ni-medallion" aria-hidden="true"><Constellation name={hosts} /></span>;
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-dots" aria-hidden="true"><i /><i /><i /></span>;
@@ -70,6 +75,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
+  if (template === "minimal") return <span className="mi-footer-mark" aria-hidden="true" />;
   if (template === "night") return <span className="ni-footer-horizon" aria-hidden="true" />;
   if (template === "heritage") return <span className="he-footer-band" aria-hidden="true" />;
   if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON<i /></span>;

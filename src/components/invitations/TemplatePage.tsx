@@ -54,7 +54,7 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   const content = (
     <div className="tpl-root">
       {/* v2 templates: scroll reveal, hero parallax and pausing the ambient motion off screen. */}
-      {(id === "botanical" || id === "heritage" || id === "editorial" || id === "night") && <TemplateMotion />}
+      {(id === "botanical" || id === "heritage" || id === "editorial" || id === "night" || id === "minimal") && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
@@ -71,7 +71,7 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   return (
     <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
       {envelope ? (
-        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "editorial" || id === "night" ? 0 : id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : id === "editorial" ? "cover" : id === "night" ? "lanterns" : "envelope"}
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "editorial" || id === "night" || id === "minimal" ? 0 : id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : id === "editorial" ? "cover" : id === "night" ? "lanterns" : id === "minimal" ? "vellum" : "envelope"}
           cover={id === "editorial" ? <EditorialCover locale={locale} eventType={eventType} details={details} /> : undefined}>
           {content}
         </EnvelopeIntro>

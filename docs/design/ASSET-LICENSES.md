@@ -16,3 +16,5 @@ Recorded own art: `public/templates/heritage/*.svg` (TASK-ASTRON-TEMPLATES-002) 
 Recorded own art: `public/templates/editorial/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-editorial-art.mjs`; no copied, traced, stock or AI-generated images.
 
 Recorded own art: `public/templates/night/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-night-art.mjs`, and the constellation letter skeletons in `heroes/constellation.tsx` are our own; no copied, traced, stock or AI-generated images.
+
+Recorded own art: `public/templates/minimal/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-minimal-art.mjs`; no copied, traced, stock or AI-generated images.

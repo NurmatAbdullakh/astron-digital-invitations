@@ -99,6 +99,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["night muted on low sky", "#BDBAD4", "#2C2C66", 4.5],
     ["night muted on card", "#BDBAD4", "#232C66", 4.5],
     ["night seal initials", "#FFF1CB", "#1D2458", 4.5],
+    // minimal v2: desk (bg) is darker than the sheet; labels, stamp initials
+    ["minimal muted on desk", "#5C554B", "#E9E2D5", 4.5],
+    ["minimal cinnabar on desk", "#8C3524", "#E9E2D5", 4.5],
+    ["minimal stamp initials", "#F8F4EC", "#8C3524", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

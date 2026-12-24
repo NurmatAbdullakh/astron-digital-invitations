@@ -46,3 +46,21 @@ Redo the remaining templates at the v2 level, one section and one commit per tem
 - Verified: tsc, eslint, `npm run validate`, unit tests, build; screenshots at 390, 360 and 1280, intro and reduced motion at 390, catalogue card, preview page.
 - Not verified: a real phone, Telegram's in-app browser, the builder preview. No QA run.
 - Open PO decisions: the updated catalogue description (uz/ru/en); the 3 s intro length; Forum shows ‘ in place of ʻ.
+
+## minimal («Минимал», letterpress) — IN_REVIEW
+- Spec: `docs/design/INVITATION-TEMPLATE-COLLECTION.md` §10.10.
+- Original art from `generate-minimal-art.mjs`; hero, monogram, `templates-minimal.css`, vellum intro (`EnvelopeIntro variant="vellum"`), registry tokens and description, Spectral font.
+- No new data fields, API, migrations or dependencies. The template id and its event types are unchanged.
+
+### Acceptance criteria
+- [x] Original art, ≤ 60 KB gzip (≈ 50 KB).
+- [x] Distinct intro, reveal motion, `prefers-reduced-motion` respected.
+- [x] uz/ru/en and all event types use the existing fields; long names fit at 390 and 360 px.
+- [ ] Product Owner approves the design on the stand.
+
+### Handoff notes
+- Same branch `feat/templates-v2-rest`, committed locally, not pushed.
+- Verified: tsc, eslint, `npm run validate`, unit tests, build; screenshots at 390, 360 and 1280, intro, opening and reduced motion at 390, catalogue card, preview page.
+- Not verified: a real phone, Telegram's in-app browser (`backdrop-filter` of the vellum), the builder preview. No QA run.
+- Open PO decisions: the new catalogue description (uz/ru/en); the cinnabar accent instead of the old plum; the monogram of a family line takes its first and last word (e.g. «Karimovlar oilasi» → K, O).
+

@@ -79,55 +79,7 @@
 
 /* 2 · editorial: see templates-editorial.css (v2 art direction). */
 
-/* ═════════════ 3 · minimal ═════════════ */
-.mi-layout{display:flex;flex-direction:column;justify-content:space-between;gap:calc(32 * var(--u));padding:calc(24 * var(--u))}
-.mi-layout>.tpl-kicker{font-weight:500;font-size:calc(12 * var(--u));letter-spacing:.24em;color:var(--t-muted)}
-.mi-body{display:flex;flex-direction:column;gap:calc(22 * var(--u))}
-.mi-date{display:flex;flex-direction:column;gap:calc(10 * var(--u))}
-.mi-day{font:200 min(34cqi,240px)/.85 var(--t-font-heading);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--t-ink)}
-.mi-year{display:flex;align-items:center;gap:calc(12 * var(--u));font:300 calc(40 * var(--u))/1 var(--t-font-heading);color:var(--t-muted)}
-.mi-year i{width:calc(10 * var(--u));height:calc(10 * var(--u));border-radius:50%;background:var(--t-accent)}
-.mi-side{display:flex;flex-direction:column;gap:calc(18 * var(--u))}
-.mi-rule{display:block;width:calc(48 * var(--u));height:1px;background:var(--t-ink)}
-.tpl-hero--minimal .tpl-names{--fs-s:30;--fs-m:26;--fs-l:22;--cw:.6;font-weight:500;line-height:1.2;color:var(--t-ink)}
-.tpl-hero--minimal .tpl-joiner{display:inline;margin-right:.3em;font-weight:300;color:var(--t-muted)}
-.tpl-hero--minimal .tpl-line2 .tpl-name{display:inline}
-.tpl-hero--minimal .mi-names--giant{--fs-s:64;--fs-m:64;--fs-l:48;font-weight:300;line-height:1.05}
-.mi-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(14 * var(--u)) calc(20 * var(--u))}
-.mi-details dt{font:700 calc(11 * var(--u))/1.3 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted)}
-.mi-details dd{margin-top:4px;font:500 calc(14 * var(--u))/1.4 var(--t-font-body);overflow-wrap:break-word}
-@container (min-width:1024px){
-  .mi-layout{padding:48px 64px}
-  .mi-body{flex-direction:row;align-items:flex-end;gap:72px}
-  .mi-day{font-size:240px}
-  .mi-side{flex:1;max-width:460px;padding-bottom:12px}
-}
-[data-template=minimal] .tpl-block,[data-template=minimal] .tpl-place-card,[data-template=minimal] .tpl-closing{text-align:left;align-items:flex-start}
-[data-template=minimal] .tpl-head{align-items:flex-start;gap:14px}
-.mi-mark{display:block;width:24px;height:1px;background:var(--t-accent)}
-[data-template=minimal] .tpl-head h2{font-weight:300;font-size:30px}
-.mi-divider{height:1px;background:var(--t-line)}
-[data-template=minimal] .tpl-card{background:none;border:0;box-shadow:none;padding:0}
-[data-template=minimal] .tpl-message-text{max-width:28ch;margin:0;font-weight:300;font-size:22px;line-height:1.5}
-[data-template=minimal] .tpl-date-card{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:.4em;row-gap:6px}
-[data-template=minimal] :is(.tpl-date-day,.tpl-date-time,.tpl-date-clock){display:contents}
-[data-template=minimal] .tpl-date-full{order:1;font:500 22px/1.3 var(--t-font-body)}
-[data-template=minimal] .tpl-date-value{display:inline;order:2;font:500 22px/1.3 var(--t-font-body);color:var(--t-accent)}
-[data-template=minimal] .tpl-date-value::before{content:"· ";color:var(--t-muted)}
-[data-template=minimal] .tpl-date-weekday{order:3;flex-basis:100%;margin:0;font-weight:400;font-size:15px;letter-spacing:0;text-transform:none}
-[data-template=minimal] :is(.tpl-date-phrase,.tpl-date-label){display:none}
-[data-template=minimal] .tpl-count{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
-[data-template=minimal] .tpl-count-cell{flex-direction:row;align-items:baseline;gap:8px}
-[data-template=minimal] .tpl-count-num{font-family:var(--t-font-body);font-weight:200;font-size:48px}
-[data-template=minimal] .tpl-count-label{font-weight:500;font-size:13px;letter-spacing:0;text-transform:none}
-@container (min-width:768px){[data-template=minimal] .tpl-count{grid-template-columns:repeat(4,minmax(0,1fr))}}
-[data-template=minimal] .tpl-place-venue{font:500 20px/1.3 var(--t-font-body)}
-[data-template=minimal] .tpl-map{background:none;border:1px solid var(--t-ink);color:var(--t-ink)}
-[data-template=minimal] .tpl-map:is(:hover,:focus-visible){background:var(--t-ink);color:#fff}
-[data-template=minimal] .tpl-closing-line{font-weight:300;font-size:20px}
-[data-template=minimal] .tpl-signature{font-weight:500;font-size:18px}
-[data-template=minimal] .tpl-footer-inner{align-items:flex-start;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;text-align:left}
-[data-template=minimal] .tpl-footer-link{padding-left:0;font-size:12px;font-weight:500}
+/* 3 · minimal: see templates-minimal.css (v2 art direction). */
 
 /* 4 · night: see templates-night.css (v2 art direction). */
 
@@ -278,7 +230,6 @@
 
 /* ───────────── Envelope seals ───────────── */
 [data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
-[data-template=minimal] .envelope-seal{width:60px;height:60px;margin:-30px 0 0 -30px;background:var(--t-env-seal);font-weight:500;font-size:16px}
 [data-template=confetti] .envelope-seal{width:72px;height:72px;margin:-36px 0 0 -36px;background:var(--t-env-seal);font-weight:700;font-size:16px;clip-path:polygon(50.0% 0.0%,60.4% 11.4%,75.0% 6.7%,78.3% 21.7%,93.3% 25.0%,88.6% 39.6%,100.0% 50.0%,88.6% 60.4%,93.3% 75.0%,78.3% 78.3%,75.0% 93.3%,60.4% 88.6%,50.0% 100.0%,39.6% 88.6%,25.0% 93.3%,21.7% 78.3%,6.7% 75.0%,11.4% 60.4%,0.0% 50.0%,11.4% 39.6%,6.7% 25.0%,21.7% 21.7%,25.0% 6.7%,39.6% 11.4%)}
 [data-template=summit] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:12px;background:var(--t-env-seal);font-weight:800;font-size:16px}
 [data-template=campus] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--t-env-seal);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -308,8 +259,6 @@
 @media(prefers-reduced-motion:no-preference){
   /* Entrances start when the envelope opens (or on load where there is no envelope). */
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-date{animation:tpl-rise .8s var(--ease-paper) var(--d0) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-side{animation:tpl-rise .8s var(--ease-paper) calc(var(--d0) + 150ms) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--confetti .co-card{animation:tpl-pop .6s cubic-bezier(.34,1.56,.64,1) var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--confetti .co-bit{animation:tpl-bob 6s ease-in-out calc(var(--k) * -.45s) infinite alternate}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-grid{animation:tpl-grow .8s var(--ease-paper) var(--d0) both}
