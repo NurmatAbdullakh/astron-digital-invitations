@@ -22,7 +22,7 @@ const texts = {
 
 const calls = [
   ["setWebhook", { url: `${siteUrl}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message"] }],
-  ["setChatMenuButton", { menu_button: { type: "web_app", text: "Astron", web_app: { url: `${siteUrl}/uz/templates` } } }],
+  ["setChatMenuButton", { menu_button: { type: "web_app", text: "Astron", web_app: { url: `${siteUrl}/` } } }],
   // Uzbek is the default for users whose language has no own entry.
   ...["", "uz", "ru", "en"].flatMap((code) => {
     const t = texts[code || "uz"];

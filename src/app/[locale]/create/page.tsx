@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound, redirect } from "next/navigation";
 import InvitationBuilder from "./InvitationBuilder";
 import { isInvitationTemplateId } from "@/lib/invitations/templates";
@@ -12,6 +12,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const title = titles[locale as (typeof locales)[number]] ?? titles.uz;
   return { title, robots: { index: false, follow: false } };
 }
+
+// Android shrinks the page for the keyboard; iOS is handled in the builder.
+export const viewport: Viewport = { interactiveWidget: "resizes-content", viewportFit: "cover" };
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
