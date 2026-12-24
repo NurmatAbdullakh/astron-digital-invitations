@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Nunito, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Manrope, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -48,6 +48,17 @@ export const playfairDisplayCut = Playfair({
   variable: "--font-playfair-cut", display: "swap", preload: false,
 });
 
+// Summit v2 serif against Manrope: hosts, date numerals, message (Latin, Cyrillic, U+02BB).
+export const notoSerifDisplay = Noto_Serif_Display({
+  subsets: ["latin", "cyrillic", "cyrillic-ext", "latin-ext"], weight: ["300", "400"], style: ["normal", "italic"],
+  variable: "--font-noto-display", display: "swap", preload: false,
+});
+
+// Summit v2 sans: the site's Manrope has no cyrillic-ext (Uzbek Ҳ Қ Ғ), and names need it.
+export const manropeExt = Manrope({
+  subsets: ["latin", "cyrillic", "cyrillic-ext", "latin-ext"], variable: "--font-manrope-ext", display: "swap", preload: false,
+});
+
 export const unbounded = Unbounded({
   subsets: ["latin", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-unbounded", display: "swap", preload: false,
 });
@@ -56,4 +67,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, manropeExt.variable].join(" ");

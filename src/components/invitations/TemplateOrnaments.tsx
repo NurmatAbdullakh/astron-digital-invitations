@@ -14,12 +14,12 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "night": return <span className="tpl-mark ni-mark" aria-hidden="true" />;
     case "heritage": return <span className="tpl-mark he-mark" aria-hidden="true" />;
     case "confetti": return <span className="tpl-mark co-mark" aria-hidden="true" />;
-    case "summit": return <span className="tpl-mark su-mark" aria-hidden="true">{number} /</span>;
+    case "summit": return <span className="tpl-mark su-mark" aria-hidden="true">{number}</span>;
     case "campus": return <span className="tpl-mark ca-mark" aria-hidden="true" />;
   }
 }
 
-/** Between consecutive blocks. Editorial and summit draw none (their titles separate the blocks). */
+/** Between consecutive blocks. Editorial draws none and summit hides its own (their titles separate the blocks). */
 export function Divider({ template }: { template: InvitationTemplateId }) {
   switch (template) {
     case "botanical": return <div className="tpl-divider bo-divider" aria-hidden="true"><span /></div>;
@@ -60,6 +60,10 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
     return letters.length ? <span className="mi-hanko" aria-hidden="true">{letters.join(" ")}</span> : null;
   }
   if (template === "night") return <span className="ni-medallion" aria-hidden="true"><Constellation name={hosts} /></span>;
+  if (template === "summit") {
+    const letters = initialsOf(hosts);
+    return letters.length ? <span className="su-emblem" aria-hidden="true">{letters.join("")}</span> : null;
+  }
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-cupcake" aria-hidden="true" />;
   return null;
@@ -68,6 +72,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
+  if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-footer-mark" aria-hidden="true" />;
   if (template === "minimal") return <span className="mi-footer-mark" aria-hidden="true" />;
   if (template === "night") return <span className="ni-footer-horizon" aria-hidden="true" />;

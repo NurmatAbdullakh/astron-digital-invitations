@@ -1073,3 +1073,42 @@ Supersedes §4.6.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/confetti-{390,1280,intro-390}.jpg`.
+
+### 10.12 `summit`: "The atrium" (Sammit / Саммит) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.7.
+
+| | |
+|---|---|
+| Mood | A company summit and its evening: composed, architectural, premium. |
+| References in words (nothing copied) | Architects' drafting sheets, champagne anodised metal, engraved passes, conference programmes, the view up an atrium. The buildings are invented. |
+| Signature moment | An access badge (event type, skyline, headline, date, a decorative bar strip) stands in a graphite sleeve over an atrium seen from below. A real button (a champagne diamond with the initials) slides the badge out, the sleeve drops and the invitation appears; it also opens after 2.8 s. |
+| Composition, 390 px | Double champagne frame → kicker and day.month — year → skyline inside drafting orbits → serif line → uppercase sans headline → programme (date, time, venue) on a rail. |
+| Composition, 1280 px | Headline and programme on the left, the skyline on the right, one frame around both. |
+| Headline | Company events and graduations lead with the title; weddings, birthdays and family days lead with the names (`summitLines`). |
+| Motion | The skyline builds from the ground, the headline rises, programme rows slide in; blocks slide up on scroll; parallax on the skyline. No ambient loop. |
+
+**Palette** (contrast in `templates.test.ts`): graphite `#101216` / `#15171C`, surface `#1D2027`, ink `#F3EDE1`, muted `#B9B3A6`, champagne `#DCC390`; ivory ticket `#EDE4D0` with ink `#1B1D22` and labels `#6B5526`.
+
+**Type:** Manrope 800 (headline, a cut with `cyrillic-ext` for Uzbek Ҳ Қ Ғ) with Noto Serif Display 300 and italic (serif line, numerals, section titles). Manrope has no U+02BB, so U+2018 is shown (as in heritage).
+
+**Art:** `docs/design/templates-v2/generate-summit-art.mjs` → `public/templates/summit/` (skyline, atrium, emblem, facade, grain): ≈ 48 KB raw, ≈ 15 KB gzip.
+
+**Sections:** message as an opening remark; date as a champagne ticket with a time stub; countdown on split-flap plates; place under the atrium; initials in a drafting rosette; footer with a facade of fins.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — the ticket stub showed the phrase form of the time, the badge was blank below the headline once pulled out; 2 — the catalogue card carried time and venue rows, Manrope lacked U+02BB and Uzbek Cyrillic letters.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 8 |
+| Composition | 9 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/summit-{390,1280,intro-390}.jpg`.
+

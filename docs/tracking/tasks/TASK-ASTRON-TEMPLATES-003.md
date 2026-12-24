@@ -80,3 +80,21 @@ Redo the remaining templates at the v2 level, one section and one commit per tem
 - Verified: tsc, eslint, `npm run validate`, unit tests, build; screenshots at 390, 360 and 1280, intro, opening and reduced motion at 390, catalogue card, preview page.
 - Not verified: a real phone, Telegram's in-app browser and older Safari (the hole animation needs CSS `@property`), the builder preview. No QA run.
 - Open PO decisions: the new catalogue description (uz/ru/en); confetti stays for birthday and graduation only; Caveat shows ‘ in place of ʻ.
+
+## summit («Саммит», the atrium) — IN_REVIEW
+- Spec: `docs/design/INVITATION-TEMPLATE-COLLECTION.md` §10.12.
+- Original art from `generate-summit-art.mjs`; hero, `templates-summit.css`, access-badge intro (`EnvelopeIntro variant="badge"`, `SummitBadge`), registry tokens and description, Noto Serif Display and a `cyrillic-ext` Manrope.
+- No new data fields, API, migrations or dependencies. The template id and its event types are unchanged.
+
+### Acceptance criteria
+- [x] Original art, ≤ 60 KB gzip (≈ 15 KB).
+- [x] Distinct intro, reveal motion, `prefers-reduced-motion` respected.
+- [x] uz/ru/en and all event types use the existing fields; long names and company names fit at 390 and 360 px.
+- [ ] Product Owner approves the design on the stand.
+
+### Handoff notes
+- Same branch `feat/templates-v2-rest`, committed locally, not pushed.
+- Verified: tsc, eslint, `npm run validate`, unit tests, build; screenshots at 390, 360 and 1280, intro and opening, catalogue card, preview page.
+- Not verified: a real phone, Telegram's in-app browser, the builder preview. No QA run.
+- Open PO decisions: the new catalogue description (uz/ru/en); summit stays recommended for corporate only; the countdown title says «До праздника» for company events too (shared copy).
+

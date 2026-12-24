@@ -20,3 +20,5 @@ Recorded own art: `public/templates/night/*.svg` (TASK-ASTRON-TEMPLATES-003) is 
 Recorded own art: `public/templates/minimal/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-minimal-art.mjs`; no copied, traced, stock or AI-generated images.
 
 Recorded own art: `public/templates/confetti/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-confetti-art.mjs`; no copied, traced, stock or AI-generated images.
+
+Recorded own art: `public/templates/summit/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-summit-art.mjs`; the skyline and atrium are invented (no real building, logo or brand); no copied, traced, stock or AI-generated images.

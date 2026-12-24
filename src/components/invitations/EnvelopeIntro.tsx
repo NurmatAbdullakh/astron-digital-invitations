@@ -32,15 +32,17 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * over the invitation; the band slips off and the vellum slides up and away.
  * `variant="popper"` (confetti v2): a party popper on three paper sheets; it bursts confetti and a
  * round hole grows from its mouth through the sheets.
+ * `variant="badge"` (summit v2): an access badge (`cover`) stands in a sleeve; it slides out and up,
+ * then the sleeve drops away.
  * `variant="cover"` (editorial v2): the closed magazine; its front cover (`cover`) flips open on the spine.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper"; cover?: ReactNode }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper" | "badge"; cover?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "badge" ? { wait: 2800, open: 2100 } : variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -96,6 +98,12 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
             </>
           ) : variant === "vellum" ? (
             <div className="vellum-sheet"><div className="vellum-band" /></div>
+          ) : variant === "badge" ? (
+            <>
+              <div className="badge-wall" />
+              <div className="badge-holder" aria-hidden="true">{cover}</div>
+              <div className="badge-sleeve" />
+            </>
           ) : variant === "cover" ? (
             <div className="cover-sheet" aria-hidden="true">{cover}<div className="cover-inside" /></div>
           ) : (

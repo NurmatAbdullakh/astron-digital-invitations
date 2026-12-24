@@ -89,8 +89,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["confetti ink on lilac balloon", "#23204A", "#C3BDF8", 4.5],
     ["confetti cream on ink", "#FFF4E6", "#23204A", 4.5],
     ["confetti sunflower link on ink", "#FFC233", "#23204A", 4.5],
-    ["summit ink on hero accent", "#0F1720", "#7D97FF", 4.5],
-    ["summit hero muted", "#C9CED6", "#0F1720", 4.5],
+    ["summit graphite on champagne", "#15171C", "#DCC390", 4.5],
+    ["summit hero muted", "#B9B3A6", "#101216", 4.5],
+    ["summit muted on card", "#B9B3A6", "#1D2027", 4.5],
+    ["summit ink on the programme card", "#1B1D22", "#EDE4D0", 4.5],
+    ["summit labels on the programme card", "#6B5526", "#EDE4D0", 4.5],
     ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
     ["campus hero title", "#D8DEE6", "#102A43", 4.5],
     ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
@@ -118,7 +121,7 @@ test("other text pairs used by the templates meet AA", () => {
   const footers: [string, string, string][] = [
     ["botanical", invitationTemplates[0].tokens.accent, invitationTemplates[0].tokens.soft],
     ["night", invitationTemplates[3].tokens.accent, invitationTemplates[3].tokens.bg],
-    ["summit", invitationTemplates[6].tokens.heroAccent, invitationTemplates[6].tokens.ink],
+    ["summit", invitationTemplates[6].tokens.accent, invitationTemplates[6].tokens.soft],
   ];
   for (const [label, text, background] of footers) assert.ok(contrast(text, background) >= 4.5, `${label} footer link`);
 });

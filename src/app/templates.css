@@ -87,54 +87,7 @@
 
 /* 6 · confetti: see templates-confetti.css (v2 art direction). */
 
-/* ═════════════ 7 · summit ═════════════ */
-.su-layout{position:relative;display:flex;flex-direction:column;padding:calc(20 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u))}
-.su-grid{position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 25%);transform-origin:top}
-.su-top{display:flex;justify-content:space-between;align-items:baseline;gap:calc(16 * var(--u))}
-.su-host{min-width:0;font:700 calc(14 * var(--u))/1.3 var(--t-font-body);color:var(--t-hero-ink);overflow-wrap:break-word}
-.su-kicker{flex:none;font-family:var(--t-font-mono);font-weight:500;font-size:calc(12 * var(--u));letter-spacing:.12em;color:#C9CED6;text-align:right}
-.su-bar{display:block;flex:none;width:calc(64 * var(--u));height:calc(6 * var(--u));margin-top:max(calc(18 * var(--vh) - 40 * var(--u)),calc(24 * var(--u)));background:var(--t-hero-accent)}
-.tpl-hero--summit .su-title{--fs-s:50;--fs-m:40;--fs-l:32;--cw:.62;--avail:calc(100cqi - 40 * var(--u));margin:calc(24 * var(--u)) 0 calc(32 * var(--u));font-weight:800;line-height:1.02;letter-spacing:-.03em;color:var(--t-hero-ink)}
-.su-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:auto;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.16)}
-.su-facts--odd .su-fact:last-child{grid-column:1/-1}
-.su-fact{min-width:0;padding:calc(14 * var(--u));background:var(--t-hero-bg)}
-.su-fact dt{font:500 calc(12 * var(--u))/1.3 var(--t-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t-hero-accent)}
-.su-fact dd{margin-top:calc(6 * var(--u));font:600 calc(16 * var(--u))/1.35 var(--t-font-body);color:var(--t-hero-ink);overflow-wrap:break-word}
-.su-fact--address dd{font-size:calc(14 * var(--u));color:#C9CED6}
-@container (min-width:1024px){
-  .su-layout{padding:32px 56px 48px}
-  .su-grid{background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 8.333%)}
-  .tpl-hero--summit .su-title{--u:1.9px;--avail:calc(80cqi - 56px);max-width:16ch}
-  .su-facts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  .su-facts--odd .su-fact:last-child{grid-column:auto}
-}
-[data-template=summit] .tpl-block,[data-template=summit] .tpl-place-card,[data-template=summit] .tpl-closing{text-align:left;align-items:flex-start}
-[data-template=summit] .tpl-block{position:relative;margin-block:-14px;padding-block:14px}
-[data-template=summit] .tpl-block:is([data-index="2"],[data-index="4"]){background:var(--t-surface);box-shadow:0 0 0 100vmax var(--t-surface);clip-path:inset(0 -100vmax)}
-[data-template=summit] .tpl-head{align-items:flex-start;gap:12px;padding-top:16px;border-top:1px solid var(--t-line)}
-.su-mark{font:500 13px/1 var(--t-font-mono);color:var(--t-accent)}
-[data-template=summit] .tpl-head h2{font-weight:800;font-size:28px;letter-spacing:-.01em}
-[data-template=summit] .tpl-card{background:none;border:0;box-shadow:none;padding:0}
-[data-template=summit] .tpl-message-text{max-width:34ch;margin:0;font-size:18px;line-height:1.6}
-[data-template=summit] .tpl-date-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:start;gap:20px}
-[data-template=summit] .tpl-date-label{display:block;margin-bottom:6px;font:400 12px/1.3 var(--t-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t-muted)}
-[data-template=summit] .tpl-date-full{font:800 24px/1.2 var(--t-font-body)}
-[data-template=summit] .tpl-date-weekday{font-size:13px;letter-spacing:.08em}
-[data-template=summit] .tpl-date-phrase{display:none}
-[data-template=summit] .tpl-date-value{display:block;font:500 24px/1.2 var(--t-font-mono);color:var(--t-ink)}
-[data-template=summit] .tpl-count{gap:0;border-top:1px solid var(--t-line);border-bottom:1px solid var(--t-line)}
-[data-template=summit] .tpl-count-cell{align-items:flex-start;padding:14px 10px}
-[data-template=summit] .tpl-count-cell+.tpl-count-cell{border-left:1px solid var(--t-line)}
-[data-template=summit] .tpl-count-num{font:500 36px/1 var(--t-font-mono)}
-[data-template=summit] .tpl-count-label{font:400 12px/1.3 var(--t-font-mono);letter-spacing:.06em}
-[data-template=summit] .tpl-place-venue{font:800 22px/1.25 var(--t-font-body)}
-[data-template=summit] .tpl-map{font-weight:700}
-[data-template=summit] .tpl-closing-line{font:600 18px/1.4 var(--t-font-body)}
-[data-template=summit] .tpl-signature{font:800 20px/1.3 var(--t-font-body)}
-[data-template=summit] .tpl-footer{background:var(--t-ink);color:#fff;border:0;--t-focus:var(--t-hero-accent)}
-[data-template=summit] .tpl-footer-brand{font-family:var(--t-font-mono);text-transform:uppercase;letter-spacing:.12em}
-[data-template=summit] .tpl-footer-sep::before{content:"\00a0/"}
-[data-template=summit] .tpl-footer-link{color:var(--t-hero-accent)}
+/* 7 · summit: see templates-summit.css (v2 art direction). */
 
 /* ═════════════ 8 · campus ═════════════ */
 .ca-layout{position:relative;display:flex;flex-direction:column;padding:calc(24 * var(--u)) 0 calc(44 * var(--u))}
@@ -179,7 +132,6 @@
 
 /* ───────────── Envelope seals ───────────── */
 [data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
-[data-template=summit] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:12px;background:var(--t-env-seal);font-weight:800;font-size:16px}
 [data-template=campus] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--t-env-seal);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 [data-template=campus] .envelope-seal::before{content:"";width:10px;height:10px;background:currentColor;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 
@@ -201,12 +153,6 @@
 @media(prefers-reduced-motion:no-preference){
   /* Entrances start when the envelope opens (or on load where there is no envelope). */
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-grid{animation:tpl-grow .8s var(--ease-paper) var(--d0) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-title{animation:tpl-rise .8s var(--ease-paper) calc(var(--d0) + .2s) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-fact{animation:tpl-rise .6s var(--ease-paper) both;animation-delay:calc(var(--d0) + .35s)}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-fact:nth-child(2){animation-delay:calc(var(--d0) + .42s)}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-fact:nth-child(3){animation-delay:calc(var(--d0) + .49s)}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-fact:nth-child(4){animation-delay:calc(var(--d0) + .56s)}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-year{animation:tpl-fade 1s ease var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-cap{animation:tpl-toss .9s var(--ease-paper) calc(var(--d0) + .2s) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-ribbon{animation:tpl-ribbon .7s var(--ease-paper) calc(var(--d0) + .3s) both}
