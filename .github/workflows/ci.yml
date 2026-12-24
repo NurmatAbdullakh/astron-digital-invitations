@@ -61,10 +61,20 @@ jobs:
         run: test -s .next/standalone/server.js
       - name: Validate production Compose configuration
         env:
-          NEXT_PUBLIC_SITE_URL: https://invitation.169.58.113.208.nip.io
+          NEXT_PUBLIC_SITE_URL: https://invite.169.58.113.208.nip.io
           ASTRON_DB_PASSWORD: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
         run: docker compose -f compose.production.yml config --quiet
       - name: Build production web image
-        run: docker build --build-arg NEXT_PUBLIC_SITE_URL=https://invitation.169.58.113.208.nip.io -t astron-invitations:web-ci .
+        # Explicit target: without it Docker builds the last stage (migration), not the web server.
+        run: docker build --target runner --build-arg NEXT_PUBLIC_SITE_URL=https://invite.169.58.113.208.nip.io -t astron-invitations:web-ci .
+      - name: Smoke-check the production web image (pages and template art)
+        run: |
+          docker run -d --name web-ci -p 3099:3000 \
+            -e DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused \
+            -e NEXT_PUBLIC_SITE_URL=https://invite.169.58.113.208.nip.io \
+            astron-invitations:web-ci
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3099/ru/templates && break; sleep 2; done
+          scripts/smoke-check.sh http://127.0.0.1:3099 || { docker logs web-ci | tail -50; exit 1; }
+          docker rm -f web-ci
       - name: Build migration image
         run: docker build --target migration -t astron-invitations:migration-ci .
