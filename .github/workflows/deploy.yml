@@ -17,7 +17,7 @@ jobs:
     name: Validate release
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SITE_URL: https://invitation.169.58.113.208.nip.io
+      NEXT_PUBLIC_SITE_URL: https://invite.169.58.113.208.nip.io
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -81,8 +81,11 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -euo pipefail
+          # The remote script must print DEPLOY_COMPLETE as its last step. If anything on the
+          # server swallows the rest of the script (e.g. a command reading stdin), the marker is
+          # missing and this step fails instead of reporting a false success.
           ssh -o BatchMode=yes -o IdentitiesOnly=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
+            "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE' | tee deploy.log
           set -Eeuo pipefail
           APP_DIR=/opt/astron/digital-invitations
           if [[ ! -d "$APP_DIR/.git" ]]; then
@@ -116,6 +119,8 @@ jobs:
             health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container_id")
             if [[ "$health" == "healthy" ]]; then
               docker compose -f compose.production.yml ps
+              scripts/smoke-check.sh http://127.0.0.1:3100
+              echo "DEPLOY_COMPLETE $(git rev-parse --short HEAD)"
               exit 0
             fi
             if [[ "$health" == "unhealthy" ]]; then
@@ -129,3 +134,17 @@ jobs:
           echo "Web container did not become healthy in time." >&2
           exit 1
           REMOTE
+          grep -q '^DEPLOY_COMPLETE ' deploy.log || {
+            echo "Deploy script did not reach its end on the server." >&2
+            exit 1
+          }
+
+      - name: Checkout for public smoke check
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Public smoke check over HTTPS
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://invite.169.58.113.208.nip.io' }}
+        run: scripts/smoke-check.sh "$PRODUCTION_URL"
