@@ -1,6 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogHeader, catalogCopy, Poster } from "@/components/catalog/parts";
+import Rail from "@/components/catalog/Rail";
+import type { InvitationLocale } from "@/lib/invitations/draft";
+import { templatesFor } from "@/lib/invitations/templates";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const content = {
@@ -34,6 +38,8 @@ const content = {
 const locales = ["uz", "ru", "en"] as const;
 const categories = Object.keys(content) as (keyof typeof content)[];
 
+export const viewport: Viewport = { themeColor: "#0d0b0a" };
+
 export function generateStaticParams() {
   return locales.flatMap((locale) => categories.map((category) => ({ locale, category })));
 }
@@ -57,8 +63,10 @@ export default async function EventCategoryPage({ params }: { params: Promise<{ 
   const { locale, category } = await params;
   if (!locales.includes(locale as (typeof locales)[number]) || !categories.includes(category as keyof typeof content)) notFound();
   const item = content[category as keyof typeof content][locale as keyof typeof content.wedding];
-  const home = locale === "ru" ? "Главная" : locale === "en" ? "Home" : "Bosh sahifa";
   const catalog = locale === "ru" ? "Создать приглашение" : locale === "en" ? "Create invitation" : "Taklifnoma yaratish";
+  const lang = locale as InvitationLocale;
+  const type = category as keyof typeof content;
+  const ui = catalogCopy[lang];
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -68,11 +76,19 @@ export default async function EventCategoryPage({ params }: { params: Promise<{ 
     areaServed: "UZ"
   };
   return (
-    <main className="category-page">
+    <main className="cine category-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <header className="site-header"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><nav className="main-nav"><Link href={`/${locale}`}>{home}</Link><Link href={`/${locale}/create?type=${category}`}>{catalog}</Link></nav><div className="locale-switch">{locales.map((lang) => <Link key={lang} href={`/${lang}/${category}`}>{lang.toUpperCase()}</Link>)}</div></header>
-      <section className="category-hero"><p className="eyebrow">ASTRON DIGITAL INVITATIONS</p><h1>{item[0]}</h1><p className="hero-description">{item[1]}</p><div className="category-panel"><span className="category-flower">✳</span><p>{item[2]}</p><Link className="button button-primary" href={`/${locale}/create?type=${category}`}>{catalog}<span aria-hidden="true">↗</span></Link></div></section>
-      <footer className="site-footer"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><p>{item[1]}</p><span>© {new Date().getFullYear()} Astron</span></footer>
+      <CatalogHeader locale={lang} path={category} />
+      <section className="category-hero">
+        <p className="eyebrow">ASTRON DIGITAL INVITATIONS</p><h1>{item[0]}</h1><p className="hero-description">{item[1]}</p><p className="category-detail">{item[2]}</p>
+        <Link className="cine-btn cine-btn--main" href={`/${locale}/create?type=${category}`}>{catalog}</Link>
+      </section>
+      <div className="cine-rows">
+        <Rail id="row-category" title={ui.rows[type]} previous={ui.previous} next={ui.next}>
+          {templatesFor(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type} />)}
+        </Rail>
+      </div>
+      <footer className="cine-footer"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><span>© {new Date().getFullYear()} Astron · Digital Invitations</span></footer>
     </main>
   );
 }

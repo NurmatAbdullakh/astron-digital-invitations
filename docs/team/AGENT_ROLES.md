@@ -8,6 +8,7 @@
 | Project Manager | Roadmap, sprint, risks | Delivery plan |
 | Business Analyst | Requirements, stories | Clear acceptance criteria |
 | UI/UX Designer | Flows, wireframes, design system | Design specifications |
+| Art Director | Concept, original art and build of one premium invitation template | Committed template, screenshots, rubric scores |
 | Architect | Architecture, ADRs, API/data contracts | Technical decisions |
 | Backend Engineer | Backend implementation | Code, tests, API docs |
 | Frontend Engineer | Frontend implementation | UI, tests, accessibility |

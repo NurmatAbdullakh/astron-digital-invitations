@@ -56,8 +56,6 @@ test("text colours meet WCAG AA (spec §3.3)", () => {
   for (const { id, tokens: t } of invitationTemplates) {
     for (const text of ["ink", "muted", "accent"] as const) {
       for (const background of ["bg", "surface", "soft"] as const) {
-        // Confetti's accent never sits on soft (spec §3.3: labels on tiles use ink).
-        if (id === "confetti" && text === "accent" && background === "soft") continue;
         const ratio = contrast(t[text], t[background]);
         assert.ok(ratio >= 4.5, `${id}: ${text} on ${background} is ${ratio.toFixed(2)}`);
       }
@@ -70,16 +68,52 @@ test("text colours meet WCAG AA (spec §3.3)", () => {
 
 test("other text pairs used by the templates meet AA", () => {
   const pairs: [string, string, string, number][] = [
-    ["heritage white on pomegranate", "#FFFFFF", "#8E2F25", 4.5],
-    ["heritage hero ink on envelope flap", "#FFF6E8", "#7A271F", 4.5],
-    ["confetti ink on yellow chip", "#1D1A38", "#FFB020", 4.5],
-    ["confetti ink on blue chip", "#1D1A38", "#5BA3FF", 4.5],
-    ["confetti ink on green chip", "#1D1A38", "#14A38B", 4.5],
-    ["summit ink on hero accent", "#0F1720", "#7D97FF", 4.5],
-    ["summit hero muted", "#C9CED6", "#0F1720", 4.5],
-    ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
-    ["campus hero title", "#D8DEE6", "#102A43", 4.5],
-    ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
+    // heritage v2: pomegranate kickers, turquoise ink labels, door hint and seal
+    ["heritage pomegranate on bg", "#9E2A2B", "#F6EEDD", 4.5],
+    ["heritage pomegranate on niche", "#9E2A2B", "#FFF8E8", 4.5],
+    ["heritage pomegranate on soft", "#9E2A2B", "#EFE1C4", 4.5],
+    ["heritage turquoise ink on niche", "#0E605D", "#FFF8E8", 4.5],
+    ["heritage turquoise ink on soft", "#0E605D", "#EFE1C4", 4.5],
+    ["heritage cream on door", "#FFF1CF", "#0F2C5C", 4.5],
+    ["heritage seal initials", "#17233F", "#E4A11B", 4.5],
+    // editorial v2: paper on ink (countdown, footer) and the vermilion on paper
+    ["editorial paper on ink", "#FAF7F1", "#121110", 4.5],
+    ["editorial vermilion on paper", "#C0301A", "#FAF7F1", 4.5],
+    ["editorial seal initials", "#FFFFFF", "#C0301A", 4.5],
+    ["editorial art vermilion on ink", "#E8462A", "#121110", 4.5],
+    ["editorial ink on the vermilion cover", "#121110", "#E8462A", 4.5],
+    // confetti v2: numerals on the four paper balloons, kicker chip, clock pill, footer
+    ["confetti ink on coral balloon", "#23204A", "#FF9488", 4.5],
+    ["confetti ink on mint balloon", "#23204A", "#8FD9C1", 4.5],
+    ["confetti ink on sunflower", "#23204A", "#FFC233", 4.5],
+    ["confetti ink on lilac balloon", "#23204A", "#C3BDF8", 4.5],
+    ["confetti cream on ink", "#FFF4E6", "#23204A", 4.5],
+    ["confetti sunflower link on ink", "#FFC233", "#23204A", 4.5],
+    ["summit graphite on champagne", "#15171C", "#DCC390", 4.5],
+    ["summit hero muted", "#B9B3A6", "#101216", 4.5],
+    ["summit muted on card", "#B9B3A6", "#1D2027", 4.5],
+    ["summit ink on the programme card", "#1B1D22", "#EDE4D0", 4.5],
+    ["summit labels on the programme card", "#6B5526", "#EDE4D0", 4.5],
+    // campus v2: diploma text, gold ink on parchment, gold on navy, oxblood button
+    ["campus ink on the diploma", "#12294A", "#F7EFDA", 4.5],
+    ["campus muted on the diploma", "#4F5B6E", "#F7EFDA", 4.5],
+    ["campus gold ink on the diploma", "#735516", "#F7EFDA", 4.5],
+    ["campus gold ink on bg", "#735516", "#EFE6CF", 4.5],
+    ["campus muted on soft", "#4F5B6E", "#E6DABB", 4.5],
+    ["campus gold on navy", "#E3BD62", "#102A43", 4.5],
+    ["campus year on the ribbon", "#102A43", "#B08A34", 4.5],
+    ["campus white on oxblood", "#FFFFFF", "#8A2A2B", 4.5],
+    // night v2: date title and closing line, names on the lightest sky, card text
+    ["night pale gold on bg", "#F3DDAA", "#0C1030", 4.5],
+    ["night ink on low sky", "#F6EDDA", "#2C2C66", 4.5],
+    ["night gold on low sky", "#E3BD70", "#2C2C66", 4.5],
+    ["night muted on low sky", "#BDBAD4", "#2C2C66", 4.5],
+    ["night muted on card", "#BDBAD4", "#232C66", 4.5],
+    ["night seal initials", "#FFF1CB", "#1D2458", 4.5],
+    // minimal v2: desk (bg) is darker than the sheet; labels, stamp initials
+    ["minimal muted on desk", "#5C554B", "#E9E2D5", 4.5],
+    ["minimal cinnabar on desk", "#8C3524", "#E9E2D5", 4.5],
+    ["minimal stamp initials", "#F8F4EC", "#8C3524", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
@@ -93,7 +127,7 @@ test("other text pairs used by the templates meet AA", () => {
   const footers: [string, string, string][] = [
     ["botanical", invitationTemplates[0].tokens.accent, invitationTemplates[0].tokens.soft],
     ["night", invitationTemplates[3].tokens.accent, invitationTemplates[3].tokens.bg],
-    ["summit", invitationTemplates[6].tokens.heroAccent, invitationTemplates[6].tokens.ink],
+    ["summit", invitationTemplates[6].tokens.accent, invitationTemplates[6].tokens.soft],
   ];
   for (const [label, text, background] of footers) assert.ok(contrast(text, background) >= 4.5, `${label} footer link`);
 });
@@ -111,9 +145,9 @@ test("existing ids keep resolving and unknown ids fall back to botanical", () =>
 
 test("templateStyle exposes the token contract as CSS custom properties", () => {
   const style = templateStyle(getInvitationTemplate("heritage"));
-  assert.equal(style["--t-hero-bg"], "#8E2F25");
-  assert.equal(style["--t-deco-4"], "#E9C46A");
+  assert.equal(style["--t-hero-bg"], "#F6EEDD");
+  assert.equal(style["--t-deco-4"], "#1D4C96");
   assert.match(style["--t-font-heading"]!, /--font-prata/);
   assert.match(style["--t-font-mono"]!, /--font-plex-mono/);
-  assert.equal(style["--t-env-seal-ink"], "#2B1F1A");
+  assert.equal(style["--t-env-seal-ink"], "#17233F");
 });

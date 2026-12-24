@@ -12,6 +12,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     <main>
       <header className="admin-head">
         <h1>Заказы</h1>
+        <Link href="/admin/payments">Переводы на карту →</Link>
         <ul className="admin-summary">
           {summary.map((row) => <li key={row.status}><span>{row.status}</span><strong>{row.n}</strong>{row.status === "paid" && <em>{sum(row.total_minor)}</em>}</li>)}
         </ul>
@@ -27,7 +28,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <button type="submit">Найти</button>
         </div>
       </form>
-      <p className="admin-note">Показаны последние 50. Статус оплаты меняется только колбэками Click/Payme.</p>
+      <p className="admin-note">Показаны последние 50. Статус оплаты меняется колбэками Click/Payme или решением по чеку перевода.</p>
       <table className="admin-table">
         <thead><tr><th>Заказ</th><th>Создан</th><th>Статус</th><th>Сумма</th><th>Провайдер</th><th>Телефон</th><th>Приглашение</th></tr></thead>
         <tbody>

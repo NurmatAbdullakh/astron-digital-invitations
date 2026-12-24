@@ -10,6 +10,7 @@ These role profiles are GitHub Copilot custom-agent definitions and canonical ro
 | Project Manager | [project-manager.agent.md](./project-manager.agent.md) |
 | Business Analyst | [business-analyst.agent.md](./business-analyst.agent.md) |
 | UI/UX Designer | [ui-ux-designer.agent.md](./ui-ux-designer.agent.md) |
+| Art Director (premium invitation templates) | [art-director.agent.md](./art-director.agent.md) |
 | Software Architect | [architect.agent.md](./architect.agent.md) |
 | Backend Engineer | [backend-engineer.agent.md](./backend-engineer.agent.md) |
 | Frontend Engineer | [frontend-engineer.agent.md](./frontend-engineer.agent.md) |
