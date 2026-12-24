@@ -1,15 +1,8 @@
 import { initialsOf } from "@/lib/invitations/initials";
 import type { InvitationTemplateId } from "@/lib/invitations/templates";
+import Constellation from "./heroes/constellation";
 
 // Original SVG and CSS ornaments of the template collection (spec §4). All decorative: aria-hidden.
-
-function Star4({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 0L14 10 24 12 14 14 12 24 10 14 0 12 10 10Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 function Squiggle({ color = "#5BA3FF", width = 30 }: { color?: string; width?: number }) {
   return (
@@ -26,7 +19,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "botanical": return <span className="tpl-mark bo-mark" aria-hidden="true" />;
     case "editorial": return <span className="tpl-mark ed-mark" aria-hidden="true"><i>{number}</i><span /></span>;
     case "minimal": return <span className="tpl-mark mi-mark" aria-hidden="true" />;
-    case "night": return <span className="tpl-mark ni-mark" aria-hidden="true"><Star4 size={14} /></span>;
+    case "night": return <span className="tpl-mark ni-mark" aria-hidden="true" />;
     case "heritage": return <span className="tpl-mark he-mark" aria-hidden="true" />;
     case "confetti": return <span className="tpl-mark" aria-hidden="true"><Squiggle /></span>;
     case "summit": return <span className="tpl-mark su-mark" aria-hidden="true">{number} /</span>;
@@ -39,7 +32,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
   switch (template) {
     case "botanical": return <div className="tpl-divider bo-divider" aria-hidden="true"><span /></div>;
     case "minimal": return <div className="tpl-divider mi-divider" aria-hidden="true" />;
-    case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><i /><Star4 size={10} /><i /></div>;
+    case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><span /></div>;
     case "heritage": return <div className="tpl-divider he-divider" aria-hidden="true"><span /></div>;
     case "confetti": return <div className="tpl-divider co-divider" aria-hidden="true"><i /><i /><i /><i /><i /></div>;
     case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><i /><i /><i /></div>;
@@ -51,6 +44,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
   if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
   if (template === "heritage" && position === "before") return <span className="he-medallion-mini" aria-hidden="true" />;
+  if (template === "night" && position === "before") return <span className="ni-message-moon" aria-hidden="true" />;
   if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
 }
@@ -67,6 +61,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
       </span>
     );
   }
+  if (template === "night") return <span className="ni-medallion" aria-hidden="true"><Constellation name={hosts} /></span>;
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-dots" aria-hidden="true"><i /><i /><i /></span>;
   return null;
@@ -75,6 +70,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
+  if (template === "night") return <span className="ni-footer-horizon" aria-hidden="true" />;
   if (template === "heritage") return <span className="he-footer-band" aria-hidden="true" />;
   if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON<i /></span>;
   return null;

@@ -62,7 +62,7 @@ Customers cannot change colours, fonts or layouts. There are no AI-generated des
 | 1 | `botanical` | Botanika / Ботаника / Botanical | wedding, family | Cormorant Garamond / Manrope | Centred arched window with line-drawn branches climbing its sides |
 | 2 | `editorial` | Editorial / Журнал / Editorial | wedding, birthday, corporate | Playfair Display / Manrope | Magazine cover: masthead, huge stacked names, accent cover block, ruled info strip |
 | 3 | `minimal` | Minimal / Минимализм / Minimal | wedding, family, corporate, graduation | Manrope only | Date-led: giant thin "12.06" numerals, names small beneath, left-aligned |
-| 4 | `night` | Yulduzli tun / Звёздная ночь / Starry Night | wedding, birthday, corporate | Prata / Manrope | Full-bleed midnight sky, CSS star field, gold crescent, centred gold names |
+| 4 | `night` | Yulduzli tun / Звёздная ночь / Starry Night | wedding, birthday, corporate | Forum / Manrope (Cormorant italic) | v2 «Lantern sky» (§10.9): gold-leaf crescent, hanging lanterns, initials as constellations |
 | 5 | `heritage` | Naqsh / Узоры / Heritage | family, wedding | Prata / Manrope | Pomegranate band with geometric star border and a rosette medallion; cream lower half |
 | 6 | `confetti` | Konfetti / Конфетти / Confetti | birthday, graduation | Unbounded / Manrope | Tilted "sticker" card with a bold outline and hard shadow on butter yellow, confetti shapes, age badge |
 | 7 | `summit` | Sammit / Саммит / Summit | corporate | Manrope 800 / Manrope + IBM Plex Mono | Dark hero with visible grid lines; event title first; 2×2 facts grid |
@@ -408,6 +408,8 @@ Each template's block table uses the same rows:
 **Thumbnail:** date numerals, year and names.
 
 ### 4.4 `night`: Yulduzli tun / Звёздная ночь / Starry Night
+
+> Superseded by §10.9 (v2 art direction).
 
 | | |
 |---|---|
@@ -958,3 +960,42 @@ Supersedes §4.2.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/editorial-{390,1280,intro-390}.jpg`.
+
+### 10.9 `night`: "Lantern sky" (Yulduzli tun / Звёздная ночь) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.4.
+
+| | |
+|---|---|
+| Mood | An evening celebration in a garden under the open sky: calm, warm, quietly luxurious. |
+| References in words (nothing copied) | Engraved celestial charts, gold leaf, pierced metal lanterns, poplars against a summer dusk. |
+| Signature moment | Five unlit lanterns hang in the dark and light up one by one; they rise away, the sky fades in, and the hosts' initials draw themselves star by star as constellations. A real button (a ringed disc with the initials) opens it, or it opens after 3 s. |
+| Composition, 390 px | Lanterns at the sides → gold crescent on an engraved chart → constellation initials → kicker → names → title → ruled date → time and venue → garden horizon. |
+| Composition, 1280 px | The same centred column; the sky fills the width, six larger lanterns frame it, the horizon runs across. |
+| Ambient | Lanterns sway, the moon's glow breathes; paused off screen. Parallax on sky and lanterns. |
+
+**Constellations:** original single-stroke letter skeletons for Latin and Cyrillic (including Ў Қ Ғ Ҳ) in `heroes/constellation.tsx`; up to two initials from the hosts line (the title if there are no hosts); a star figure as fallback.
+
+**Palette** (contrast in `templates.test.ts`): sky `#080A20`→`#2C2C66`, page `#0C1030`, surface `#141A42`, ink `#F6EDDA`, muted `#BDBAD4`, gold `#E3BD70`, pale gold `#F3DDAA`.
+
+**Type:** Forum (names, headings, numerals), Cormorant Garamond italic (joiner, title, message), Manrope (labels). Forum has no U+02BB, so U+2018 is shown (as in heritage).
+
+**Art:** `docs/design/templates-v2/generate-night-art.mjs` → `public/templates/night/` (sky, star tile, gold-leaf moon, three lanterns, horizon, astrolabe ring, divider): ≈ 64 KB raw, ≈ 26 KB gzip.
+
+**Sections:** message in an arched window; date in an astrolabe ring; countdown in four lantern panes; place card ending in the horizon; initials again in the ring; dark footer with the horizon. Blocks come out of the dark on scroll.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — the gold leaf read as square pixels, the intro hint was faint, the lanterns sat high; 2 — on 1280 the sky art was a narrow column with visible seams (redrawn 1200 px wide).
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 9 |
+| Typography | 8 |
+| Composition | 9 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/night-{390,1280,intro-390}.jpg`.

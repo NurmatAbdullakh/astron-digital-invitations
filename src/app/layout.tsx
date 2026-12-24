@@ -8,6 +8,7 @@ import "./motion.css";
 import "./templates.css";
 import "./templates-botanical.css";
 import "./templates-heritage.css";
+import "./templates-night.css";
 import "./templates-editorial.css";
 import "./telegram.css";
 import { templateFontVariables } from "./template-fonts";

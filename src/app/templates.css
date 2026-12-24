@@ -73,7 +73,7 @@
 
 /* ───────────── Envelope (per-template seal) ───────────── */
 .tpl-page .envelope-seal{font-family:var(--t-font-heading);font-style:normal}
-[data-template=campus] .envelope,[data-template=night] .envelope{--t-focus:var(--t-hero-accent)}
+[data-template=campus] .envelope{--t-focus:var(--t-hero-accent)}
 
 /* 1 · botanical: see templates-botanical.css (v2 art direction). */
 
@@ -129,39 +129,7 @@
 [data-template=minimal] .tpl-footer-inner{align-items:flex-start;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;text-align:left}
 [data-template=minimal] .tpl-footer-link{padding-left:0;font-size:12px;font-weight:500}
 
-/* ═════════════ 4 · night ═════════════ */
-[data-template=night] .tpl-hero{background:linear-gradient(180deg,#0E1729,#16223A)}
-[data-template=night] :is(.tpl-hero,.tpl-footer)::before,[data-template=night] .tpl-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:calc(390 * var(--u,1px)) calc(640 * var(--u,1px))}
-[data-template=night] :is(.tpl-hero,.tpl-footer)::before{background-image:radial-gradient(1px 1px at 8% 12%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 23% 31%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 41% 7%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 62% 22%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 83% 9%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 92% 38%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 14% 58%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 33% 76%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 57% 64%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 76% 84%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 5% 92%,#F4ECDD 50%,transparent 51%),radial-gradient(1px 1px at 47% 95%,#F4ECDD 50%,transparent 51%)}
-[data-template=night] .tpl-hero::after{opacity:.7;background-image:radial-gradient(1.5px 1.5px at 17% 21%,#D8B46A 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 46%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 71% 14%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 57%,#D8B46A 50%,transparent 51%),radial-gradient(1.5px 1.5px at 52% 33%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 9% 71%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 92%,#D8B46A 50%,transparent 51%),radial-gradient(1.5px 1.5px at 27% 88%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 95% 77%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 61%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 79% 41%,#F4ECDD 50%,transparent 51%),radial-gradient(1.5px 1.5px at 3% 36%,#F4ECDD 50%,transparent 51%)}
-.ni-layout{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14 * var(--u));padding:calc(48 * var(--u)) calc(24 * var(--u));text-align:center}
-.ni-moon{width:calc(44 * var(--u));height:calc(44 * var(--u));color:var(--t-hero-accent)}
-.ni-layout>.tpl-kicker{letter-spacing:.32em;color:var(--t-hero-accent)}
-.tpl-hero--night .tpl-names{--fs-s:52;--fs-m:42;--fs-l:32;--cw:.6;line-height:1.12;color:var(--t-hero-ink)}
-.tpl-hero--night .tpl-joiner{margin:calc(2 * var(--u)) 0;font-size:calc(30 * var(--u));color:var(--t-hero-accent)}
-.ni-rule{display:flex;align-items:center;gap:calc(10 * var(--u));color:var(--t-hero-accent)}
-.ni-rule i{width:calc(72 * var(--u));height:1px;background:currentColor}
-.ni-rule svg{width:calc(12 * var(--u));height:calc(12 * var(--u))}
-.ni-title{font:400 calc(20 * var(--u))/1.35 var(--t-font-heading)}
-.ni-date{font:500 calc(15 * var(--u))/1.4 var(--t-font-body);letter-spacing:.2em;text-transform:uppercase}
-.ni-meta{margin-top:calc(-6 * var(--u));font:400 calc(14 * var(--u))/1.4 var(--t-font-body);color:var(--t-muted)}
-.ni-venue{font:400 calc(18 * var(--u))/1.35 var(--t-font-heading);color:var(--t-muted)}
-.ni-constellation{display:none;position:absolute;width:160px;color:var(--t-hero-accent)}
-.ni-constellation--a{top:9%;left:7%}
-.ni-constellation--b{bottom:9%;right:7%}
-@container (min-width:1024px){.ni-constellation{display:block}.tpl-hero--night .tpl-names{--u:1.6px}}
-.ni-mark{display:flex}
-[data-template=night] .tpl-divider i{width:75px;height:1px;background:color-mix(in srgb,var(--t-accent) 35%,transparent)}
-[data-template=night] .tpl-card::before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--t-accent) 22%,transparent);border-radius:3px;pointer-events:none}
-[data-template=night] .tpl-message-text{font-size:22px;line-height:1.5;font-family:var(--t-font-heading)}
-[data-template=night] .tpl-date-weekday{letter-spacing:.2em}
-[data-template=night] .tpl-count-cell{padding:14px 4px 12px;background:var(--t-soft);border-top:2px solid var(--t-accent);border-radius:4px}
-[data-template=night] .tpl-count-num{font-size:34px}
-[data-template=night] .tpl-count-label{font-size:11px}
-[data-template=night] .tpl-place-venue{font-size:24px}
-[data-template=night] .tpl-signature{color:var(--t-accent)}
-[data-template=night] .tpl-footer{position:relative;isolation:isolate;border-color:var(--t-line)}
-[data-template=night] .tpl-footer::before{opacity:.5}
+/* 4 · night: see templates-night.css (v2 art direction). */
 
 /* 5 · heritage: see templates-heritage.css (v2 art direction). */
 
@@ -311,7 +279,6 @@
 /* ───────────── Envelope seals ───────────── */
 [data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
 [data-template=minimal] .envelope-seal{width:60px;height:60px;margin:-30px 0 0 -30px;background:var(--t-env-seal);font-weight:500;font-size:16px}
-[data-template=night] .envelope-seal{font-size:20px}
 [data-template=confetti] .envelope-seal{width:72px;height:72px;margin:-36px 0 0 -36px;background:var(--t-env-seal);font-weight:700;font-size:16px;clip-path:polygon(50.0% 0.0%,60.4% 11.4%,75.0% 6.7%,78.3% 21.7%,93.3% 25.0%,88.6% 39.6%,100.0% 50.0%,88.6% 60.4%,93.3% 75.0%,78.3% 78.3%,75.0% 93.3%,60.4% 88.6%,50.0% 100.0%,39.6% 88.6%,25.0% 93.3%,21.7% 78.3%,6.7% 75.0%,11.4% 60.4%,0.0% 50.0%,11.4% 39.6%,6.7% 25.0%,21.7% 21.7%,25.0% 6.7%,39.6% 11.4%)}
 [data-template=summit] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:12px;background:var(--t-env-seal);font-weight:800;font-size:16px}
 [data-template=campus] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--t-env-seal);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -331,8 +298,6 @@
 @keyframes tpl-rise{from{opacity:0;transform:translateY(var(--rise,8px))}to{opacity:1;transform:none}}
 @keyframes tpl-fade{from{opacity:0}to{opacity:1}}
 @keyframes tpl-settle{from{transform:scale(1.04)}to{transform:none}}
-@keyframes tpl-twinkle{from{opacity:1}to{opacity:.45}}
-@keyframes tpl-sweep{from{transform:translateX(-120%) skewX(-18deg);opacity:1}90%{opacity:1}to{transform:translateX(420%) skewX(-18deg);opacity:0}}
 @keyframes tpl-pop{from{scale:.92}to{scale:1}}
 @keyframes tpl-bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 @keyframes tpl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -345,11 +310,6 @@
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-date{animation:tpl-rise .8s var(--ease-paper) var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-side{animation:tpl-rise .8s var(--ease-paper) calc(var(--d0) + 150ms) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--night .ni-moon{animation:tpl-fade 1.2s ease var(--d0) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--night .tpl-names{position:relative;overflow:hidden}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--night .tpl-names::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,236,200,.35),transparent);transform:translateX(-120%);animation:tpl-sweep 1.4s var(--ease-paper) calc(var(--d0) + .4s) both;pointer-events:none}
-  .tpl-page:not(:has(.is-sealed)) [data-template=night] .tpl-hero[data-mode=page]::before{animation:tpl-twinkle 4s ease-in-out infinite alternate}
-  .tpl-page:not(:has(.is-sealed)) [data-template=night] .tpl-hero[data-mode=page]::after{animation:tpl-twinkle 6s ease-in-out infinite alternate}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--confetti .co-card{animation:tpl-pop .6s cubic-bezier(.34,1.56,.64,1) var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--confetti .co-bit{animation:tpl-bob 6s ease-in-out calc(var(--k) * -.45s) infinite alternate}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--summit .su-grid{animation:tpl-grow .8s var(--ease-paper) var(--d0) both}

@@ -92,6 +92,13 @@ test("other text pairs used by the templates meet AA", () => {
     ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
     ["campus hero title", "#D8DEE6", "#102A43", 4.5],
     ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
+    // night v2: date title and closing line, names on the lightest sky, card text
+    ["night pale gold on bg", "#F3DDAA", "#0C1030", 4.5],
+    ["night ink on low sky", "#F6EDDA", "#2C2C66", 4.5],
+    ["night gold on low sky", "#E3BD70", "#2C2C66", 4.5],
+    ["night muted on low sky", "#BDBAD4", "#2C2C66", 4.5],
+    ["night muted on card", "#BDBAD4", "#232C66", 4.5],
+    ["night seal initials", "#FFF1CB", "#1D2458", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

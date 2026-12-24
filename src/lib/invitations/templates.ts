@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -96,20 +96,21 @@ export const invitationTemplates = [
     id: "night", order: 4,
     name: { uz: "Yulduzli tun", ru: "Звёздная ночь", en: "Starry Night" },
     description: {
-      uz: "To‘q osmon, yulduzlar va oltin — kechki bayram uchun",
-      ru: "Тёмное небо, звёзды и золото — для вечернего праздника",
-      en: "Midnight sky, stars and gold — for an evening celebration",
+      uz: "Oltin hilol, fonuslar va yulduz turkumlari — kechki bayram uchun",
+      ru: "Золотой полумесяц, фонари и созвездия — для вечернего праздника",
+      en: "A gold crescent, lanterns and constellations — for an evening celebration",
     },
+    // v2 "Lantern sky" (spec §10.9). deco: gold, cream, flame.
     recommendedFor: ["wedding", "birthday", "corporate"],
-    fonts: { heading: "prata", body: "manrope" },
+    fonts: { heading: "forum", script: "cormorant", body: "manrope" },
     tokens: {
-      bg: "#0E1729", surface: "#16223A", soft: "#1D2C48", ink: "#F4ECDD", muted: "#B8B1A4",
-      accent: "#D8B46A", accentInk: "#1A1409", line: "#2B3A57",
-      heroBg: "#0E1729", heroInk: "#F4ECDD", heroAccent: "#D8B46A",
-      deco: ["#D8B46A", "#F4ECDD"],
+      bg: "#0C1030", surface: "#141A42", soft: "#1A2150", ink: "#F6EDDA", muted: "#BDBAD4",
+      accent: "#E3BD70", accentInk: "#161030", line: "#303872",
+      heroBg: "#0B0F2A", heroInk: "#F6EDDA", heroAccent: "#E3BD70",
+      deco: ["#E3BD70", "#F6EDDA", "#FFC56B"],
     },
-    shape: { radius: "6px", controlRadius: "6px", border: "1px solid var(--t-line)", shadow: "0 20px 50px -30px rgba(0,0,0,.6)" },
-    envelope: { paper: "#1D2C48", paperDeep: "#16223A", flap: "#22335A", seal: "#D8B46A", sealDeep: "#A8843F", sealInk: "#1A1409", sealShape: "round" },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 50px -30px rgba(0,0,0,.6)" },
+    envelope: { paper: "#1A2150", paperDeep: "#141A42", flap: "#232C66", seal: "#E3BD70", sealDeep: "#9C7232", sealInk: "#161030", sealShape: "round" },
   },
   {
     id: "heritage", order: 5,
@@ -210,6 +211,7 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
 }
 
 const fontStacks: Record<TemplateFontKey, string> = {
+  forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
   playfairCut: 'var(--font-playfair-cut), var(--font-serif), Georgia, serif',
   playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',

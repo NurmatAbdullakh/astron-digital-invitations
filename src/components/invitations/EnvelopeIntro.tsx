@@ -16,15 +16,17 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * seal and part to the sides when it opens; the pieces become falling petals.
  * `variant="door"` (heritage v2): a carved blue gate; its two leaves swing inwards from the
  * medallion knocker and warm light comes through.
+ * `variant="lanterns"` (night v2): in the dark, five hanging lanterns light up one by one; then
+ * they rise away and the night sky fades in.
  * `variant="cover"` (editorial v2): the closed magazine; its front cover (`cover`) flips open on the spine.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover"; cover?: ReactNode }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns"; cover?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -65,6 +67,11 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
               <div className="door-light" />
               <div className="door-leaf door-leaf--l" />
               <div className="door-leaf door-leaf--r" />
+            </>
+          ) : variant === "lanterns" ? (
+            <>
+              <div className="intro-dusk" />
+              {[0, 1, 2, 3, 4].map((n) => <i key={n} className="intro-lantern" style={{ "--n": n } as React.CSSProperties}><b /></i>)}
             </>
           ) : variant === "cover" ? (
             <div className="cover-sheet" aria-hidden="true">{cover}<div className="cover-inside" /></div>
