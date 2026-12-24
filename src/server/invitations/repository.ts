@@ -52,13 +52,13 @@ function toRecord(row: InvitationRow): InvitationRecord {
 
 export async function recordAuditEvent(
   db: Queryable,
-  event: { aggregateId: string; eventType: string; actorType: "system" | "customer" | "admin" | "payment_provider"; metadata?: Record<string, unknown> },
+  event: { aggregateId: string; eventType: string; actorType: "system" | "customer" | "admin" | "payment_provider"; metadata?: Record<string, unknown>; actorReference?: string },
 ) {
   await db.query(
     // clock_timestamp(), not now(): several events in one transaction keep their order.
-    `INSERT INTO audit_events (aggregate_type, aggregate_id, event_type, actor_type, metadata, created_at)
-     VALUES ('invitation', $1, $2, $3, $4::jsonb, clock_timestamp())`,
-    [event.aggregateId, event.eventType, event.actorType, JSON.stringify(event.metadata ?? {})],
+    `INSERT INTO audit_events (aggregate_type, aggregate_id, event_type, actor_type, metadata, actor_reference, created_at)
+     VALUES ('invitation', $1, $2, $3, $4::jsonb, $5, clock_timestamp())`,
+    [event.aggregateId, event.eventType, event.actorType, JSON.stringify(event.metadata ?? {}), event.actorReference?.slice(0, 160) ?? null],
   );
 }
 

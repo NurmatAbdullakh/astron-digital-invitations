@@ -1,0 +1,89 @@
+/* Product visual design and motion — docs/design/PRODUCT-VISUAL-DESIGN-AND-MOTION.md (E1–E12) */
+:root{
+  --serif:var(--font-serif),"Playfair Display",Georgia,serif;
+  --sans:var(--font-sans),"Manrope",Arial,sans-serif;
+  --gold:#b8925a;--gold-soft:#d9bf8c;--paper-deep:#efece3;
+  --lift:0 30px 60px -22px rgba(31,37,30,.42);
+  --ease-paper:cubic-bezier(.22,1,.36,1);
+}
+body{font-family:var(--sans)}
+::selection{background:#d9bf8c66}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #4f664f;outline-offset:2px}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float-soft{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes light-sweep{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(320%) skewX(-18deg)}}
+@keyframes seal-pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,146,90,.45),0 8px 18px rgba(80,50,20,.35)}50%{box-shadow:0 0 0 12px rgba(184,146,90,0),0 8px 18px rgba(80,50,20,.35)}}
+@keyframes sparkle-rise{0%{opacity:0;transform:translateY(0) rotate(45deg) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translateY(-46vh) rotate(225deg) scale(1)}}
+@keyframes envelope-away{to{opacity:0;transform:translate(-50%,-30%) scale(.94)}}
+@keyframes draw-check{to{stroke-dashoffset:0}}
+@keyframes hint-blink{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* E2 staggered entrance */
+.reveal-up{animation:fade-up .9s var(--ease-paper) both;animation-delay:calc(var(--d,0) * 90ms)}
+
+/* E5 scroll reveal: progressive enhancement, no JS, no hidden content without support */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .scroll-reveal{animation:fade-up linear both;animation-timeline:view();animation-range:entry 5% entry 45%}
+  }
+}
+
+
+
+
+/* E12 how it works */
+
+/* E7 sheen on primary buttons */
+.btn-sheen{position:relative;overflow:hidden;isolation:isolate}
+.btn-sheen::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:34%;z-index:-1;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.btn-sheen:hover::after,.btn-sheen:focus-visible::after{animation:light-sweep .9s var(--ease-paper)}
+.template-detail-cta,.guided-next,.guided-pay,.order-primary{transition:background .25s var(--ease-paper),transform .25s var(--ease-paper),box-shadow .25s}
+.template-detail-cta:hover,.guided-next:hover,.order-primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(31,37,30,.6)}
+
+/* E8 template preview */
+.template-detail-artwork .tpl-phone{animation:fade-up 1s var(--ease-paper) both}
+.template-detail-copy>*{animation:fade-up .9s var(--ease-paper) both}
+.template-detail-copy>*:nth-child(2){animation-delay:.08s}.template-detail-copy>*:nth-child(3){animation-delay:.16s}.template-detail-copy>*:nth-child(4){animation-delay:.24s}.template-detail-copy>*:nth-child(5){animation-delay:.32s}.template-detail-copy>*:nth-child(n+6){animation-delay:.4s}
+
+/* E9 builder */
+.guided-step-copy,.guided-fields,.guided-review-card{animation:fade-up .55s var(--ease-paper) both}
+.guided-fields{animation-delay:.06s}
+.guided-progress-track span{transition:width .6s var(--ease-paper)}
+.guided-preview-stage>*{animation:float-soft 8s ease-in-out infinite}
+.guided-fields input,.guided-fields textarea{transition:border-color .2s,box-shadow .2s}
+.guided-fields input:focus,.guided-fields textarea:focus{box-shadow:0 0 0 4px #dfe7d8}
+
+/* E10 envelope */
+.envelope-intro{position:relative;width:100%;max-width:470px}
+.envelope-card{outline:none;transition:opacity .7s ease .55s,transform 1s var(--ease-paper) .5s}
+.envelope-intro.is-sealed .envelope-card{opacity:0;transform:translateY(70px) scale(.88)}
+.envelope{position:fixed;left:50%;top:50%;z-index:40;width:min(440px,calc(100vw - 28px));aspect-ratio:1.45;transform:translate(-50%,-50%);perspective:1100px;pointer-events:none}
+.envelope-back,.envelope-pocket,.envelope-flap{position:absolute;left:0;right:0}
+.envelope-back{inset:0;border-radius:4px;background:linear-gradient(160deg,var(--t-env-paper,#efe6d4),var(--t-env-paper-deep,#e2d5bc));box-shadow:0 40px 80px -30px rgba(50,40,20,.45)}
+.envelope-pocket{inset:0;border-radius:4px;background:linear-gradient(200deg,var(--t-env-paper,#f3ebdb),var(--t-env-paper-deep,#e6dac2));clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.04)}
+.envelope-flap{top:0;height:58%;background:linear-gradient(180deg,var(--t-env-flap,#ecdfc7),var(--t-env-paper-deep,#dccdb0));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .8s var(--ease-paper);z-index:2}
+.envelope-seal{position:absolute;left:50%;top:58%;z-index:3;width:68px;height:68px;margin:-34px 0 0 -34px;border:0;border-radius:50%;cursor:pointer;pointer-events:auto;background:radial-gradient(circle at 35% 30%,var(--t-env-seal-light,#dcbd86),var(--t-env-seal,#b8925a) 55%,var(--t-env-seal-deep,#8c6a3b));color:var(--t-env-seal-ink,#fff8e8);font:italic 500 20px/1 var(--serif);animation:seal-pulse 2.2s ease-in-out infinite;transition:transform .35s var(--ease-paper),opacity .35s}
+.envelope-seal:hover{transform:scale(1.06)}
+.envelope-hint{position:absolute;left:0;right:0;top:calc(100% + 18px);text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted,#7a7461);animation:hint-blink 2.4s ease-in-out infinite}
+.envelope-intro.is-opening .envelope-flap{transform:rotateX(180deg)}
+.envelope-intro.is-opening .envelope-seal{opacity:0;transform:scale(.6)}
+.envelope-intro.is-opening .envelope-hint{opacity:0;animation:none}
+.envelope-intro.is-opening .envelope{animation:envelope-away .7s ease .75s forwards}
+.envelope-sparkles{position:fixed;inset:0;z-index:41;pointer-events:none;overflow:hidden}
+.envelope-sparkles i{position:absolute;left:calc(6% + var(--i) * 6.5%);top:62%;width:7px;height:7px;background:var(--t-deco-1,var(--gold-soft));box-shadow:0 0 10px 2px color-mix(in srgb,var(--t-deco-1,#e8cf9a) 70%,transparent);opacity:0;animation:sparkle-rise 2.8s ease-out both;animation-delay:calc(var(--i) * 90ms + 300ms)}
+.envelope-sparkles i:nth-child(odd){width:5px;height:5px;top:70%;background:var(--t-deco-2,#fff3d6)}
+
+/* E11 order celebration */
+.confetti-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+.order-check{width:44px;height:44px}
+.order-check circle{fill:#dcefd6}
+.order-check path{fill:none;stroke:#2f5a29;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw-check .6s var(--ease-paper) .2s forwards}
+.order-card{animation:fade-up .6s var(--ease-paper) both}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal-up,.scroll-reveal,.template-detail-artwork .tpl-phone,.template-detail-copy>*,.guided-step-copy,.guided-fields,.guided-review-card,.guided-preview-stage>*,.order-card,.envelope-seal,.envelope-hint,.btn-sheen::after{animation:none!important}
+  .order-check path{animation:none;stroke-dashoffset:0}
+  .envelope,.envelope-sparkles{display:none}
+  .envelope-intro .envelope-card{opacity:1!important;transform:none!important;transition:none}
+}

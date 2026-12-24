@@ -21,6 +21,7 @@ An **agent** defines a role and responsibility. A **skill** provides specialist 
 | [threejs-webgl-development](./frontend/threejs-webgl-development/SKILL.md) | Create interactive 3D web experiences with Three.js, React Three Fiber, WebGL, shaders, and optimized 3D assets. |
 | [frontend-performance](./frontend/frontend-performance/SKILL.md) | Diagnose and improve frontend loading, rendering, runtime, and Core Web Vitals. |
 | [ui-ux-accessibility](./frontend/ui-ux-accessibility/SKILL.md) | Design accessible, consistent interfaces and interaction patterns. Use for UI reviews, design systems, forms, navigation, and WCAG improvements. |
+| [premium-invitation-template](./design/premium-invitation-template/SKILL.md) | Build one premium, art-directed invitation template (original layered SVG art, motion, screenshot self-critique) at a controlled token cost. |
 | [frontend-testing](./frontend/frontend-testing/SKILL.md) | Build reliable frontend testing with unit, component, integration, visual, and end-to-end tests. |
 
 ## Backend & Architecture

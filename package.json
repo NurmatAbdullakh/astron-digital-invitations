@@ -12,6 +12,7 @@
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
     "test:integration": "tsx --test \"src/**/*.itest.ts\"",
     "validate": "node scripts/validate-tasks.mjs",
+    "shots": "node scripts/template-shots.mjs",
     "dashboard:build": "node scripts/generate-dashboard.mjs",
     "dashboard:serve": "node scripts/serve-dashboard.mjs"
   },

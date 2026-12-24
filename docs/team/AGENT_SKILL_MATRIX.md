@@ -8,6 +8,7 @@ Use this matrix to load specialist guidance into a persistent role chat. Load on
 | Business Analyst | No dedicated BA skill; use role profile and approved requirements. | `ai/prompt-engineering` for LLM requirements. |
 | Project Manager | No dedicated PM skill; use task template and workflow. | `ai/llm-evaluation` for AI evaluation planning. |
 | UI/UX Designer | `frontend/ui-ux-accessibility` | `frontend/desktop-web-apps`, `frontend/react-nextjs-development` as relevant. |
+| Art Director | `design/premium-invitation-template` | `frontend/ui-ux-accessibility`, `frontend/frontend-performance` as relevant. |
 | Software Architect | `architecture/system-design` | Backend API/database, Docker CI/CD, AI agent, and security skills as relevant. |
 | Backend Engineer | `backend/nodejs-backend` | API, database, auth, Redis, WebSocket, Docker, tool-calling, and LLM integration skills as relevant. |
 | Frontend Engineer | `frontend/react-nextjs-development` | Desktop, Telegram, PWA, offline-first, performance, accessibility, testing, Three.js as relevant. |

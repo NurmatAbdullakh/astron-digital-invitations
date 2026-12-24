@@ -126,6 +126,7 @@ export async function startCheckout(
       return { kind: "ok", order: toOrder(updated.rows[0]), locale: row.locale };
     }
     await db.query(`UPDATE orders SET status = 'cancelled', updated_at = now() WHERE id = $1`, [existing.id]);
+    await cancelManualPayments(db, [existing.id]);
     await recordAuditEvent(db, { aggregateId: row.id, eventType: "order_replaced_price_changed", actorType: "system", metadata: { order: existing.order_number } });
   }
 
@@ -143,6 +144,20 @@ export async function startCheckout(
     return { kind: "ok", order, locale: row.locale };
   }
   throw new Error("Could not allocate a unique order number.");
+}
+
+/** Closes manual-transfer attempts of orders that can no longer be paid that way. */
+export async function cancelManualPayments(db: Queryable, orderIds: string[]) {
+  await db.query(
+    `UPDATE payments SET status = 'cancelled', cancelled_at = now(), updated_at = now()
+      WHERE order_id = ANY($1::uuid[]) AND provider = 'manual' AND status = 'pending'`,
+    [orderIds],
+  );
+  await db.query(
+    `UPDATE manual_payments SET status = 'cancelled', updated_at = now()
+      WHERE order_id = ANY($1::uuid[]) AND status IN ('pending_payment', 'receipt_submitted', 'processing', 'pending_review', 'rejected')`,
+    [orderIds],
+  );
 }
 
 /** Locks an order by its public number for provider processing. */
@@ -164,10 +179,10 @@ export async function lockOrderById(db: Queryable, orderId: string) {
 }
 
 /**
- * The only path to `published`: called after a provider-verified payment, in the
+ * The only path to `published`: called after a provider-verified or admin-approved payment, in the
  * same transaction. Idempotent: a second call returns the existing slug.
  */
-export async function markPaidAndPublish(db: Queryable, orderId: string, provider: "click" | "payme"): Promise<string> {
+export async function markPaidAndPublish(db: Queryable, orderId: string, provider: "click" | "payme" | "manual"): Promise<string> {
   const order = await lockOrderById(db, orderId);
   if (!order) throw new Error("Order not found.");
   const invitation = await db.query<{ status: InvitationStatus; public_slug: string | null }>(
@@ -178,27 +193,30 @@ export async function markPaidAndPublish(db: Queryable, orderId: string, provide
     return invitation.rows[0].public_slug;
   }
   // Any other open order for this invitation is superseded by this payment.
-  await db.query(`UPDATE orders SET status = 'cancelled', updated_at = now() WHERE invitation_id = $1 AND id <> $2 AND status = 'pending_payment'`, [order.invitationId, order.id]);
+  const superseded = await db.query<{ id: string }>(`UPDATE orders SET status = 'cancelled', updated_at = now() WHERE invitation_id = $1 AND id <> $2 AND status = 'pending_payment' RETURNING id`, [order.invitationId, order.id]);
+  // An approved manual payment is already final here; open attempts (e.g. Click paid first) are closed.
+  await cancelManualPayments(db, [order.id, ...superseded.rows.map((row) => row.id)]);
   await db.query(`UPDATE orders SET status = 'paid', paid_at = coalesce(paid_at, now()), updated_at = now() WHERE id = $1`, [order.id]);
   const slug = await assignPublicSlug(db, order.invitationId);
   await db.query(
     `UPDATE invitations SET status = 'published', published_at = coalesce(published_at, now()), updated_at = now() WHERE id = $1`,
     [order.invitationId],
   );
-  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: "order_paid", actorType: "payment_provider", metadata: { order: order.orderNumber, provider } });
+  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: "order_paid", actorType: provider === "manual" ? "admin" : "payment_provider", metadata: { order: order.orderNumber, provider } });
   await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: "invitation_published", actorType: "system", metadata: { slug } });
   return slug;
 }
 
 /** A cancelled or failed unpaid order returns the invitation to an editable draft. */
-export async function releaseOrder(db: Queryable, orderId: string, status: "cancelled" | "failed", provider: "click" | "payme") {
+export async function releaseOrder(db: Queryable, orderId: string, status: "cancelled" | "failed" | "expired", provider: "click" | "payme" | "manual") {
   const order = await lockOrderById(db, orderId);
   if (!order || order.status !== "pending_payment") return;
   const active = await db.query(`SELECT 1 FROM payments WHERE order_id = $1 AND status IN ('initiated', 'pending')`, [orderId]);
   if (active.rowCount) return; // another attempt on this order is still running
   await db.query(`UPDATE orders SET status = $2, updated_at = now() WHERE id = $1`, [orderId, status]);
+  await cancelManualPayments(db, [orderId]);
   await db.query(`UPDATE invitations SET status = 'draft', updated_at = now() WHERE id = $1 AND status = 'pending_payment'`, [order.invitationId]);
-  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: `order_${status}`, actorType: "payment_provider", metadata: { order: order.orderNumber, provider } });
+  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: `order_${status}`, actorType: provider === "manual" ? "system" : "payment_provider", metadata: { order: order.orderNumber, provider } });
 }
 
 /** Latest order of an invitation, for the guest's status page. */
