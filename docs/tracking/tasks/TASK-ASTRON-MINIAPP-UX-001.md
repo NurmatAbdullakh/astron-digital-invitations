@@ -31,3 +31,6 @@ Issue 4 also needs a change to the bot reply URLs and a re-run of `scripts/teleg
 - Note: as the spec says, a focused text field on a touch device counts as keyboard open, so the builder may start in the compact layout (and the search tab may hide the bar) if a client focuses without showing the keyboard. Check on iPhone.
 - Blockers: none.
 - Next step: review and merge, deploy, then (with PO approval) re-run `scripts/telegram-setup.mjs` on production.
+
+## Follow-up (PO, 2026-12-24)
+- Home screen heading removed visually (kept as a visually hidden `h1` for screen readers and SEO).
