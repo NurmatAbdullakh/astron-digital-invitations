@@ -594,6 +594,8 @@ Each template's block table uses the same rows:
 
 ### 4.8 `campus`: Kampus / Кампус / Campus
 
+> Superseded by §10.13 (v2 art direction).
+
 | | |
 |---|---|
 | Description | uz «Bitiruvchilar uchun: katta yil raqami, shapka va lenta» · ru «Для выпускников: крупный год выпуска, шапочка и лента» · en «For graduates: a big class year, a cap and a ribbon» |
@@ -1090,7 +1092,7 @@ Supersedes §4.7.
 
 **Palette** (contrast in `templates.test.ts`): graphite `#101216` / `#15171C`, surface `#1D2027`, ink `#F3EDE1`, muted `#B9B3A6`, champagne `#DCC390`; ivory ticket `#EDE4D0` with ink `#1B1D22` and labels `#6B5526`.
 
-**Type:** Manrope 800 (headline, a cut with `cyrillic-ext` for Uzbek Ҳ Қ Ғ) with Noto Serif Display 300 and italic (serif line, numerals, section titles). Manrope has no U+02BB, so U+2018 is shown (as in heritage).
+**Type:** Manrope 800 (headline) with Noto Serif Display 300 and italic (serif line, numerals, section titles). Manrope has no U+02BB, so U+2018 is shown (as in heritage). Manrope also has no Uzbek Ҳ Қ Ғ glyphs (in any subset), so these letters use the system sans.
 
 **Art:** `docs/design/templates-v2/generate-summit-art.mjs` → `public/templates/summit/` (skyline, atrium, emblem, facade, grain): ≈ 48 KB raw, ≈ 15 KB gzip.
 
@@ -1112,3 +1114,39 @@ Supersedes §4.7.
 
 **Screenshots:** `docs/design/screenshots/templates-v2/summit-{390,1280,intro-390}.jpg`.
 
+### 10.13 `campus`: "The diploma" (Kampus / Кампус) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.8.
+
+| | |
+|---|---|
+| Mood | Graduation day: proud and joyful. Navy, old gold, parchment, oxblood ribbon. |
+| References in words (nothing copied) | Chalk boards, diploma scrolls with wax-red ribbon, engraved collegiate stationery, caps thrown in the air. The crest and the college hall are invented. |
+| Signature moment | A rolled diploma, tied with a bow and a gold knot with the initials, hangs under the crest. The knot is a real button; it also opens after 2.6 s. The bow comes undone, the two rolls part and the sheet unrolls over the screen, then fades into the invitation. |
+| Composition, 390 px | Three mortarboards around the crest → the year on a gold ribbon → a diploma between two rolls (kicker, names, title, flourish, date, weekday and time, venue) with a medal. |
+| Composition, 1280 px | Crest, year and caps on the left, the diploma on the right. |
+| Motion | Caps are thrown up from below and then sway; crest and sheet rise; blocks settle in on scroll; parallax on the caps. Paused off screen. |
+
+**Palette** (contrast in `templates.test.ts`): navy `#102A43`, parchment `#F7EFDA`, bg `#EFE6CF`, ink `#12294A`, muted `#4F5B6E`, gold `#E3BD62` on navy, gold ink `#735516` on parchment, oxblood `#8A2A2B`.
+
+**Type:** EB Garamond (all user text; Latin, Cyrillic with Ў Қ Ғ Ҳ, and U+02BB) with Alumni Sans 800 for numerals only (year, day, time, countdown).
+
+**Art:** `docs/design/templates-v2/generate-campus-art.mjs` → `public/templates/campus/` (crest, three caps, year ribbon, diploma roll, bow and tail, medal, chalk doodles, paper, flourish, corner, hall, wreath, books): ≈ 143 KB raw, ≈ 31 KB gzip.
+
+**Sections:** message as a citation with engraved corners; date on a chalk board with a large day numeral; countdown on four pennants; place under the invented hall; initials in a laurel; footer with books.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — a gap between the ribbon and the diploma, chalk drawings behind the countdown and date numerals, a blank unrolling sheet; 2 — chalk tile repeated too densely on desktop.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 9 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/campus-{390,1280,intro-390}.jpg`.

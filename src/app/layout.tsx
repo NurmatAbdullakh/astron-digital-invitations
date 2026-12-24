@@ -11,6 +11,7 @@ import "./templates-heritage.css";
 import "./templates-night.css";
 import "./templates-minimal.css";
 import "./templates-summit.css";
+import "./templates-campus.css";
 import "./templates-confetti.css";
 import "./templates-editorial.css";
 import "./telegram.css";

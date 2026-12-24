@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "manropeExt";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -162,7 +162,7 @@ export const invitationTemplates = [
       en: "Architecture, champagne metal and a programme — for company events",
     },
     recommendedFor: ["corporate"],
-    fonts: { heading: "manropeExt", script: "notoDisplay", body: "manropeExt" },
+    fonts: { heading: "manrope", script: "notoDisplay", body: "manrope" },
     // v2 "Summit" (spec §10.12): graphite and champagne. deco: champagne, light, deep (art).
     tokens: {
       bg: "#15171C", surface: "#1D2027", soft: "#111317", ink: "#F3EDE1", muted: "#B9B3A6",
@@ -177,20 +177,21 @@ export const invitationTemplates = [
     id: "campus", order: 8,
     name: { uz: "Kampus", ru: "Кампус", en: "Campus" },
     description: {
-      uz: "Bitiruvchilar uchun: katta yil raqami, shapka va lenta",
-      ru: "Для выпускников: крупный год выпуска, шапочка и лента",
-      en: "For graduates: a big class year, a cap and a ribbon",
+      uz: "Gerb, osmonga otilgan shapkalar va diplom o‘rami — bitiruv uchun",
+      ru: "Герб, взлетающие шапочки и свиток диплома — для выпускного",
+      en: "A crest, caps in the air and a diploma scroll — for graduation",
     },
     recommendedFor: ["graduation"],
-    fonts: { heading: "unbounded", body: "manrope", mono: "plexMono" },
+    fonts: { heading: "ebGaramond", script: "alumni", body: "ebGaramond" },
+    // v2 "Campus" (spec §10.13): navy, old gold, parchment and oxblood. deco: gold, light gold, bronze, oxblood.
     tokens: {
-      bg: "#F4F1E8", surface: "#FFFFFF", soft: "#ECE6D6", ink: "#102A43", muted: "#4A5A6B",
-      accent: "#B42318", accentInk: "#FFFFFF", line: "#D8D2C2",
-      heroBg: "#102A43", heroInk: "#FFFFFF", heroAccent: "#F2B705",
-      deco: ["#F2B705"],
+      bg: "#EFE6CF", surface: "#FBF6E8", soft: "#E6DABB", ink: "#12294A", muted: "#4F5B6E",
+      accent: "#8A2A2B", accentInk: "#FFFFFF", line: "#CDBB89",
+      heroBg: "#102A43", heroInk: "#FBF6E8", heroAccent: "#E3BD62",
+      deco: ["#C9A24A", "#F6E3A6", "#8A6A24", "#8A2A2B"],
     },
-    shape: { radius: "12px", controlRadius: "10px", border: "1px solid var(--t-line)", shadow: "0 12px 30px -22px rgba(16,42,67,.45)" },
-    envelope: { paper: "#102A43", paperDeep: "#0B1F33", flap: "#163556", seal: "#F2B705", sealDeep: "#C99700", sealInk: "#102A43", sealShape: "round" },
+    shape: { radius: "6px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 18px 36px -24px rgba(16,42,67,.6)" },
+    envelope: { paper: "#102A43", paperDeep: "#081A2E", flap: "#163556", seal: "#C9A24A", sealDeep: "#8A6A24", sealInk: "#102A43", sealShape: "round" },
   },
 ] as const satisfies readonly InvitationTemplate[];
 
@@ -223,10 +224,10 @@ const fontStacks: Record<TemplateFontKey, string> = {
   greatVibes: 'var(--font-great-vibes), "Great Vibes", var(--font-cormorant), Georgia, cursive',
   elMessiri: 'var(--font-el-messiri), "El Messiri", Georgia, serif',
   prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
-  unbounded: 'var(--font-unbounded), "Unbounded", "Arial Black", system-ui, sans-serif',
+  ebGaramond: 'var(--font-eb-garamond), "EB Garamond", Georgia, serif',
+  alumni: 'var(--font-alumni), "Alumni Sans", "Arial Narrow", system-ui, sans-serif',
   nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
-  manropeExt: 'var(--font-manrope-ext), "Manrope", ui-sans-serif, system-ui, sans-serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };

@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Manrope, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -54,17 +54,17 @@ export const notoSerifDisplay = Noto_Serif_Display({
   variable: "--font-noto-display", display: "swap", preload: false,
 });
 
-// Summit v2 sans: the site's Manrope has no cyrillic-ext (Uzbek Ҳ Қ Ғ), and names need it.
-export const manropeExt = Manrope({
-  subsets: ["latin", "cyrillic", "cyrillic-ext", "latin-ext"], variable: "--font-manrope-ext", display: "swap", preload: false,
+// Campus v2: a book serif for diploma text (Latin, Cyrillic incl. Ў Қ Ғ Ҳ, and U+02BB).
+export const ebGaramond = EB_Garamond({
+  subsets: ["latin", "cyrillic", "cyrillic-ext", "latin-ext"], style: ["normal", "italic"], variable: "--font-eb-garamond", display: "swap", preload: false,
 });
-
-export const unbounded = Unbounded({
-  subsets: ["latin", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-unbounded", display: "swap", preload: false,
+// Campus v2 collegiate numerals only: the year, the day, the countdown (no user text: it lacks Ҳ Қ Ғ).
+export const alumniSans = Alumni_Sans({
+  subsets: ["latin", "cyrillic"], weight: "800", variable: "--font-alumni", display: "swap", preload: false,
 });
 
 export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, manropeExt.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable].join(" ");

@@ -73,7 +73,6 @@
 
 /* ───────────── Envelope (per-template seal) ───────────── */
 .tpl-page .envelope-seal{font-family:var(--t-font-heading);font-style:normal}
-[data-template=campus] .envelope{--t-focus:var(--t-hero-accent)}
 
 /* 1 · botanical: see templates-botanical.css (v2 art direction). */
 
@@ -89,51 +88,10 @@
 
 /* 7 · summit: see templates-summit.css (v2 art direction). */
 
-/* ═════════════ 8 · campus ═════════════ */
-.ca-layout{position:relative;display:flex;flex-direction:column;padding:calc(24 * var(--u)) 0 calc(44 * var(--u))}
-.ca-top{position:relative;padding-left:calc(16 * var(--u))}
-.ca-year{display:block;margin-right:-6cqi;font:800 min(27cqi,340px)/.8 var(--t-font-heading);letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px var(--t-hero-accent)}
-.ca-cap{position:absolute;top:calc(-14 * var(--u));right:calc(14 * var(--u));width:calc(120 * var(--u));height:calc(90 * var(--u));rotate:-12deg;color:var(--t-hero-ink)}
-.ca-text{display:flex;flex-direction:column;gap:calc(12 * var(--u));margin-top:auto;padding:calc(40 * var(--u)) calc(20 * var(--u)) 0}
-.ca-text>.tpl-kicker{font-family:var(--t-font-mono);font-weight:500;font-size:calc(12 * var(--u));letter-spacing:.14em;color:var(--t-hero-accent)}
-.tpl-hero--campus .tpl-names{--fs-s:40;--fs-m:32;--fs-l:26;--cw:.74;--avail:calc(100cqi - 40 * var(--u));font-weight:700;line-height:1.08;color:var(--t-hero-ink)}
-.tpl-hero--campus .tpl-joiner{display:inline;margin-right:.3em;font-size:.6em;font-weight:600;color:var(--t-hero-accent)}
-.tpl-hero--campus .tpl-line2 .tpl-name{display:inline}
-.ca-title{font:500 calc(16 * var(--u))/1.45 var(--t-font-body);color:#D8DEE6}
-.ca-ribbon{display:flex;align-items:center;width:112%;height:calc(48 * var(--u));margin:calc(36 * var(--u)) 0 0 -6%;padding:0 10%;rotate:-4deg;background:var(--t-hero-accent);color:#102A43;font:500 calc(13 * var(--u))/1 var(--t-font-mono);letter-spacing:.1em;text-transform:uppercase}
-.ca-ribbon span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (min-width:1024px){
-  .ca-layout{padding-top:40px}
-  .ca-top{padding-left:48px}
-  .ca-text{padding:40px 56px 0;max-width:900px}
-  .tpl-hero--campus .tpl-names{--u:1.6px}
-}
-[data-template=campus] .tpl-block,[data-template=campus] .tpl-place-card,[data-template=campus] .tpl-closing{text-align:left;align-items:flex-start}
-[data-template=campus] .tpl-head{flex-direction:row;align-items:center;gap:12px}
-.ca-mark{flex:none;width:16px;height:22px;background:var(--t-accent);clip-path:polygon(0 0,100% 50%,0 100%)}
-[data-template=campus] .tpl-head h2{font-weight:700;font-size:24px}
-.ca-divider{gap:4px}
-.ca-divider i{width:10px;height:10px;border-right:2px solid var(--t-accent);border-bottom:2px solid var(--t-accent);rotate:45deg}
-[data-template=campus] .tpl-card{border-left:6px solid var(--t-ink)}
-[data-template=campus] .tpl-message-text{max-width:none;margin:0;font-weight:500;font-size:19px;line-height:1.55}
-[data-template=campus] .tpl-date-card{align-items:flex-start}
-[data-template=campus] .tpl-date-full{font-weight:700;font-size:24px}
-[data-template=campus] .tpl-date-weekday{font-weight:600;letter-spacing:.1em}
-[data-template=campus] .tpl-date-phrase{display:none}
-[data-template=campus] .tpl-date-value{display:inline-flex;padding:8px 18px;border-radius:999px;background:var(--t-ink);color:#fff;font:500 16px/1.2 var(--t-font-mono)}
-[data-template=campus] .tpl-count-num{width:100%;padding:14px 0;border-radius:10px;background:var(--t-ink);color:#F2B705;font:500 34px/1 var(--t-font-mono);text-align:center}
-[data-template=campus] .tpl-count-label{font-size:12px}
-[data-template=campus] .tpl-place-venue{font-weight:700;font-size:20px}
-[data-template=campus] .tpl-map{font:600 14px/1.2 var(--t-font-heading)}
-[data-template=campus] .tpl-closing-line{font-weight:700;font-size:20px}
-[data-template=campus] .tpl-signature{font:600 17px/1.4 var(--t-font-body)}
-[data-template=campus] .tpl-footer{background:var(--t-ink);color:#fff;border:0;border-top:4px solid #F2B705;--t-focus:#F2B705}
-[data-template=campus] .tpl-footer-link{color:#F2B705}
+/* 8 · campus: see templates-campus.css (v2 art direction). */
 
 /* ───────────── Envelope seals ───────────── */
 [data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
-[data-template=campus] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--t-env-seal);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-[data-template=campus] .envelope-seal::before{content:"";width:10px;height:10px;background:currentColor;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 
 /* ───────────── Surfaces: catalogue card, preview phone frame, builder ───────────── */
 .tpl-phone{position:relative;width:390px;max-width:100%;height:min(80vh,820px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #e4e2d8;border-radius:28px;background:#fff;box-shadow:0 30px 70px -30px rgba(33,39,31,.45);--tpl-hero-h:min(80vh,820px);scrollbar-width:thin}
@@ -146,16 +104,11 @@
 @keyframes tpl-fade{from{opacity:0}to{opacity:1}}
 @keyframes tpl-settle{from{transform:scale(1.04)}to{transform:none}}
 @keyframes tpl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes tpl-toss{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-24px) rotate(18deg)}100%{transform:translateY(0) rotate(0)}}
-@keyframes tpl-ribbon{from{transform:translateX(-20%);opacity:0}to{transform:none;opacity:1}}
 @keyframes tpl-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(125vh) rotate(540deg)}}
 
 @media(prefers-reduced-motion:no-preference){
   /* Entrances start when the envelope opens (or on load where there is no envelope). */
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-year{animation:tpl-fade 1s ease var(--d0) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-cap{animation:tpl-toss .9s var(--ease-paper) calc(var(--d0) + .2s) both}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--campus .ca-ribbon{animation:tpl-ribbon .7s var(--ease-paper) calc(var(--d0) + .3s) both}
 }
 @media(prefers-reduced-motion:reduce){
   .tpl-map{transition:none}

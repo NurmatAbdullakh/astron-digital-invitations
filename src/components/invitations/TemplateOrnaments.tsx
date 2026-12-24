@@ -27,7 +27,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><span /></div>;
     case "heritage": return <div className="tpl-divider he-divider" aria-hidden="true"><span /></div>;
     case "confetti": return <div className="tpl-divider co-divider" aria-hidden="true"><span /></div>;
-    case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><i /><i /><i /></div>;
+    case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
@@ -64,6 +64,10 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
     const letters = initialsOf(hosts);
     return letters.length ? <span className="su-emblem" aria-hidden="true">{letters.join("")}</span> : null;
   }
+  if (template === "campus") {
+    const letters = initialsOf(hosts);
+    return <span className="ca-wreath" aria-hidden="true">{letters.length ? letters.join(" ") : "✦"}</span>;
+  }
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-cupcake" aria-hidden="true" />;
   return null;
@@ -72,6 +76,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
+  if (template === "campus") return <span className="ca-books" aria-hidden="true" />;
   if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-footer-mark" aria-hidden="true" />;
   if (template === "minimal") return <span className="mi-footer-mark" aria-hidden="true" />;

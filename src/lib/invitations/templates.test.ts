@@ -94,9 +94,15 @@ test("other text pairs used by the templates meet AA", () => {
     ["summit muted on card", "#B9B3A6", "#1D2027", 4.5],
     ["summit ink on the programme card", "#1B1D22", "#EDE4D0", 4.5],
     ["summit labels on the programme card", "#6B5526", "#EDE4D0", 4.5],
-    ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],
-    ["campus hero title", "#D8DEE6", "#102A43", 4.5],
-    ["campus scoreboard numbers", "#F2B705", "#102A43", 4.5],
+    // campus v2: diploma text, gold ink on parchment, gold on navy, oxblood button
+    ["campus ink on the diploma", "#12294A", "#F7EFDA", 4.5],
+    ["campus muted on the diploma", "#4F5B6E", "#F7EFDA", 4.5],
+    ["campus gold ink on the diploma", "#735516", "#F7EFDA", 4.5],
+    ["campus gold ink on bg", "#735516", "#EFE6CF", 4.5],
+    ["campus muted on soft", "#4F5B6E", "#E6DABB", 4.5],
+    ["campus gold on navy", "#E3BD62", "#102A43", 4.5],
+    ["campus year on the ribbon", "#102A43", "#B08A34", 4.5],
+    ["campus white on oxblood", "#FFFFFF", "#8A2A2B", 4.5],
     // night v2: date title and closing line, names on the lightest sky, card text
     ["night pale gold on bg", "#F3DDAA", "#0C1030", 4.5],
     ["night ink on low sky", "#F6EDDA", "#2C2C66", 4.5],
