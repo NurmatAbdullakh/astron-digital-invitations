@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
@@ -47,8 +47,11 @@ const copy = {
 
 const POLL_MS = 3000;
 const SLOW_AFTER_MS = 90_000;
+// A manual transfer waits for a human: poll rarely, within the API rate limit.
+const MANUAL_POLL_MS = 30_000;
 
-export default function OrderStatus({ locale, invitationId, botName }: { locale: Locale; invitationId: string; botName: string }) {
+export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: ReactNode }) {
+  const isManual = Boolean(manual);
   const t = copy[locale];
   const inTelegram = useSyncExternalStore(onTelegramReady, () => Boolean(getWebApp()), () => false);
   const [state, setState] = useState<GuestStatus | "not_found" | "loading">("loading");
@@ -74,11 +77,11 @@ export default function OrderStatus({ locale, invitationId, botName }: { locale:
       const settled = result === "not_found" || result.status === "published" || result.status === "draft" || result.status === "cancelled";
       if (settled) return;
       if (Date.now() - started > SLOW_AFTER_MS) setSlow(true);
-      timer = window.setTimeout(poll, Date.now() - started > SLOW_AFTER_MS ? POLL_MS * 4 : POLL_MS);
+      timer = window.setTimeout(poll, isManual ? MANUAL_POLL_MS : Date.now() - started > SLOW_AFTER_MS ? POLL_MS * 4 : POLL_MS);
     }
     void poll();
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [invitationId]);
+  }, [invitationId, isManual]);
 
   const publicUrl = state !== "loading" && state !== "not_found" && state.status === "published" && state.publicSlug && origin
     ? `${origin}/${state.locale}/i/${state.publicSlug}` : "";
@@ -119,7 +122,8 @@ export default function OrderStatus({ locale, invitationId, botName }: { locale:
           <p>{botName ? t.returnTelegram : t.returnApp}</p>
           {botName && <><a className="order-primary" href={`https://t.me/${botName}`}>{t.openTelegram} →</a><p className="order-support">{t.returnWeb}</p></>}
         </>}
-        {status && status.status === "pending_payment" && <>
+        {status && status.status === "pending_payment" && manual}
+        {status && status.status === "pending_payment" && !manual && <>
           <h1>{t.waitingTitle}</h1>
           <div className="order-spinner" aria-hidden="true" />
           <p>{slow ? t.slowHelp : t.waitingHelp}</p>

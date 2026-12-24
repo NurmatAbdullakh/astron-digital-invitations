@@ -1,6 +1,8 @@
 // Checkout configuration from the environment. Everything fails closed: with no
 // approved price or no merchant credentials, that provider (or checkout) is off.
 
+import { getManualConfig, type ManualConfig } from "@/server/payments/manual/config";
+
 export type PaymeConfig = { merchantId: string; key: string; checkoutUrl: string; accountField: string };
 export type ClickConfig = { serviceId: string; merchantId: string; secretKey: string; payUrl: string };
 export type CommerceConfig = {
@@ -8,11 +10,12 @@ export type CommerceConfig = {
   currency: "UZS";
   payme: PaymeConfig | null;
   click: ClickConfig | null;
+  manual: ManualConfig | null;
   /** Absolute origin for provider return links; null disables checkout. */
   siteUrl: string | null;
 };
 
-type Env = Record<string, string | undefined>;
+export type Env = Record<string, string | undefined>;
 
 const MAX_PRICE_UZS = 10_000_000;
 
@@ -60,15 +63,16 @@ export function getCommerceConfig(env: Env = process.env): CommerceConfig {
     ? { serviceId: clickService, merchantId: clickMerchant, secretKey: clickSecret, payUrl: clickPayUrl }
     : null;
 
-  return { priceMinor: parsePriceMinor(text(env, "INVITATION_PRICE_UZS")), currency: "UZS", payme, click, siteUrl };
+  return { priceMinor: parsePriceMinor(text(env, "INVITATION_PRICE_UZS")), currency: "UZS", payme, click, manual: getManualConfig(env), siteUrl };
 }
 
-export type ProviderId = "click" | "payme";
+export type ProviderId = "click" | "payme" | "manual";
 
 export function availableProviders(config: CommerceConfig): ProviderId[] {
   if (config.priceMinor === null || config.siteUrl === null) return [];
   const providers: ProviderId[] = [];
   if (config.click) providers.push("click");
   if (config.payme) providers.push("payme");
+  if (config.manual) providers.push("manual");
   return providers;
 }
