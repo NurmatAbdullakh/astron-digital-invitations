@@ -1,0 +1,115 @@
+/* Invitation template collection — docs/design/INVITATION-TEMPLATE-COLLECTION.md
+   Tokens come from the registry as custom properties (templateStyle). Shared blocks are
+   written once below; per-template differences are grouped under [data-template=…].
+   --u is one "design pixel" of the 390 px mobile layout: hero sizes scale down in compact
+   frames (catalogue cards, builder preview) and are raised on wider pages. */
+
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ───────────── Root, frames and resets ───────────── */
+.tpl-page{--t-env-seal-light:color-mix(in srgb,var(--t-env-seal) 62%,#fff);min-height:100vh;background:var(--t-bg);color:var(--t-ink);font-family:var(--t-font-body)}
+.tpl-page .envelope-intro{max-width:none}
+.tpl-root{container-type:inline-size;width:100%;overflow-x:clip;background:var(--t-bg);color:var(--t-ink);font-family:var(--t-font-body);font-size:16px;line-height:1.5}
+.tpl-thumb,.tpl-frame{container-type:inline-size;position:relative;overflow:hidden;background:var(--t-hero-bg);color:var(--t-hero-ink);font-family:var(--t-font-body);line-height:1.5}
+.tpl-thumb{width:100%;aspect-ratio:3/4}
+.tpl-frame{aspect-ratio:9/16;border-radius:20px}
+/* Resets at element weight: they beat the site-wide h1/h2 rules (earlier stylesheet) but never a template class. */
+:where(.tpl-root,.tpl-thumb,.tpl-frame) :is(h1,h2,p,dl,dd,ul){margin:0;max-width:none;letter-spacing:normal}
+:where(.tpl-root,.tpl-thumb,.tpl-frame) :is(h1,h2){font-weight:400;line-height:1.1}
+:is(.tpl-root,.tpl-thumb,.tpl-frame) :is(.tpl-names,h2,.tpl-signature,.tpl-place-venue,[class$=-title],[class$=-venue]){text-wrap:balance;overflow-wrap:break-word;hyphens:manual}
+.tpl-page a:focus-visible,.tpl-page button:focus-visible,.tpl-phone:focus-visible{outline:2px solid var(--t-focus);outline-offset:3px}
+[data-template=night]{color-scheme:dark}
+
+/* ───────────── Hero (shared) ───────────── */
+.tpl-hero{--u:min(1px,calc(100cqi / 390));--vh:1svh;--t-focus:var(--t-hero-accent);position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;min-height:var(--tpl-hero-h,min(100svh,920px));background:var(--t-hero-bg);color:var(--t-hero-ink)}
+.tpl-hero[data-mode=compact]{--vh:calc(var(--u) * 8.44);min-height:0;height:100%}
+.tpl-hero>div{flex:1 1 auto;min-width:0}
+@container (min-width:700px){.tpl-hero{--u:1.15px}}
+@container (min-width:1024px){.tpl-hero{--u:1.3px}}
+.tpl-kicker{font:600 calc(11 * var(--u))/1.4 var(--t-font-body);letter-spacing:.28em;text-transform:uppercase}
+/* Names are sized to the bucket (s/m/l, spec §5.1) but never wider than their frame:
+   --len is the longest word in characters, --cw the font's average character width. */
+.tpl-names{--fs-s:46;--fs-m:40;--fs-l:32;--fs:var(--fs-m);--cw:.55;--avail:calc(100cqi - 48 * var(--u));font-family:var(--t-font-heading);font-size:min(calc(var(--fs) * var(--u)),calc(var(--avail) / (var(--len,8) * var(--cw))))}
+.tpl-names[data-scale=s]{--fs:var(--fs-s)}
+.tpl-names[data-scale=l]{--fs:var(--fs-l)}
+.tpl-name,.tpl-line2,.tpl-joiner{display:block}
+
+/* ───────────── Blocks 2–7 (shared, token-driven) ───────────── */
+.tpl-body{width:min(100% - 32px,560px);margin:0 auto;padding:56px 0;display:flex;flex-direction:column;gap:28px}
+@container (min-width:768px){.tpl-body{width:min(100% - 64px,640px);padding:88px 0;gap:44px}}
+.tpl-block{text-align:center}
+.tpl-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px}
+.tpl-head h2{font-family:var(--t-font-heading);font-size:30px;line-height:1.15;color:var(--t-ink)}
+.tpl-mark{color:var(--t-accent)}
+.tpl-card{position:relative;background:var(--t-surface);border:var(--t-border);border-radius:var(--t-radius);box-shadow:var(--t-shadow);padding:28px 22px}
+@container (min-width:768px){.tpl-card{padding:40px 36px}}
+.tpl-message-text{font-size:18px;line-height:1.55;white-space:pre-line;overflow-wrap:break-word;max-width:30ch;margin:0 auto}
+.tpl-message-mark{display:block;margin:14px auto 0;color:var(--t-accent)}
+.tpl-date-card{display:flex;flex-direction:column;align-items:center;gap:14px}
+.tpl-date-label,.tpl-date-value,.tpl-date-compose{display:none}
+.tpl-date-full{font-family:var(--t-font-heading);font-size:28px;line-height:1.2}
+.tpl-date-weekday{margin-top:6px;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--t-muted)}
+.tpl-date-clock{font-family:var(--t-font-heading);font-size:26px;line-height:1.2;color:var(--t-accent)}
+.tpl-count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tpl-count-cell{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tpl-count-num{font-family:var(--t-font-heading);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.tpl-count-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t-muted);overflow-wrap:anywhere}
+.tpl-count-today{font-family:var(--t-font-heading);font-size:24px;line-height:1.3}
+.tpl-place-card{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tpl-place-venue{font-family:var(--t-font-heading);font-size:26px;line-height:1.2}
+.tpl-place-address{font-size:15px;line-height:1.55;color:var(--t-muted);max-width:36ch;overflow-wrap:break-word}
+.tpl-map{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:10px;padding:12px 22px;border-radius:var(--t-radius-control);background:var(--t-accent);color:var(--t-accent-ink);font:600 15px/1.2 var(--t-font-body);text-decoration:none;transition:transform .2s var(--ease-paper),box-shadow .2s,background .2s,color .2s}
+.tpl-map:hover{transform:translateY(-1px)}
+.tpl-map-arrow{display:none}
+.tpl-closing{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tpl-closing-line{font-family:var(--t-font-heading);font-size:22px;line-height:1.3}
+.tpl-signature{font-family:var(--t-font-heading);font-size:28px;line-height:1.15}
+.tpl-divider{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--t-accent)}
+.tpl-footer{border-top:1px solid var(--t-line);color:var(--t-muted)}
+.tpl-footer-inner{width:min(100% - 32px,640px);margin:0 auto;padding:32px 0 calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.tpl-footer-brand{font-size:12px;letter-spacing:.08em}
+.tpl-footer-sep::before{content:"\00a0·"}
+.tpl-footer-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;color:var(--t-accent);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* ───────────── Envelope (per-template seal) ───────────── */
+.tpl-page .envelope-seal{font-family:var(--t-font-heading);font-style:normal}
+
+/* 1 · botanical: see templates-botanical.css (v2 art direction). */
+
+/* 2 · editorial: see templates-editorial.css (v2 art direction). */
+
+/* 3 · minimal: see templates-minimal.css (v2 art direction). */
+
+/* 4 · night: see templates-night.css (v2 art direction). */
+
+/* 5 · heritage: see templates-heritage.css (v2 art direction). */
+
+/* 6 · confetti: see templates-confetti.css (v2 art direction). */
+
+/* 7 · summit: see templates-summit.css (v2 art direction). */
+
+/* 8 · campus: see templates-campus.css (v2 art direction). */
+
+/* ───────────── Envelope seals ───────────── */
+[data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
+
+/* ───────────── Surfaces: catalogue card, preview phone frame, builder ───────────── */
+.tpl-phone{position:relative;width:390px;max-width:100%;height:min(80vh,820px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #e4e2d8;border-radius:28px;background:#fff;box-shadow:0 30px 70px -30px rgba(33,39,31,.45);--tpl-hero-h:min(80vh,820px);scrollbar-width:thin}
+.tpl-phone .tpl-page{min-height:0}
+.tpl-phone .tpl-hero{--vh:calc(var(--tpl-hero-h) / 100)}
+@media(max-width:1023px){.tpl-phone{width:100%;height:70vh;--tpl-hero-h:70vh}}
+
+/* ───────────── Motion: one entrance after the envelope opens, ≤ 1 ambient loop ───────────── */
+@keyframes tpl-rise{from{opacity:0;transform:translateY(var(--rise,8px))}to{opacity:1;transform:none}}
+@keyframes tpl-fade{from{opacity:0}to{opacity:1}}
+@keyframes tpl-settle{from{transform:scale(1.04)}to{transform:none}}
+@keyframes tpl-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes tpl-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(125vh) rotate(540deg)}}
+
+@media(prefers-reduced-motion:no-preference){
+  /* Entrances start when the envelope opens (or on load where there is no envelope). */
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
+}
+@media(prefers-reduced-motion:reduce){
+  .tpl-map{transition:none}
+}

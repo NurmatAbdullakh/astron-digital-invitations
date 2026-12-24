@@ -1,0 +1,87 @@
+import { initialsOf } from "@/lib/invitations/initials";
+import type { InvitationTemplateId } from "@/lib/invitations/templates";
+import Constellation from "./heroes/constellation";
+
+// Original SVG and CSS ornaments of the template collection (spec §4). All decorative: aria-hidden.
+
+/** The mark above (or before) a block title. `index` is 1-based among the blocks shown. */
+export function SectionMark({ template, index }: { template: InvitationTemplateId; index: number }) {
+  const number = String(index).padStart(2, "0");
+  switch (template) {
+    case "botanical": return <span className="tpl-mark bo-mark" aria-hidden="true" />;
+    case "editorial": return <span className="tpl-mark ed-mark" aria-hidden="true"><i>{number}</i><span /></span>;
+    case "minimal": return <span className="tpl-mark mi-mark" aria-hidden="true" />;
+    case "night": return <span className="tpl-mark ni-mark" aria-hidden="true" />;
+    case "heritage": return <span className="tpl-mark he-mark" aria-hidden="true" />;
+    case "confetti": return <span className="tpl-mark co-mark" aria-hidden="true" />;
+    case "summit": return <span className="tpl-mark su-mark" aria-hidden="true">{number}</span>;
+    case "campus": return <span className="tpl-mark ca-mark" aria-hidden="true" />;
+  }
+}
+
+/** Between consecutive blocks. Editorial draws none and summit hides its own (their titles separate the blocks). */
+export function Divider({ template }: { template: InvitationTemplateId }) {
+  switch (template) {
+    case "botanical": return <div className="tpl-divider bo-divider" aria-hidden="true"><span /></div>;
+    case "minimal": return <div className="tpl-divider mi-divider" aria-hidden="true"><span /></div>;
+    case "night": return <div className="tpl-divider ni-divider" aria-hidden="true"><span /></div>;
+    case "heritage": return <div className="tpl-divider he-divider" aria-hidden="true"><span /></div>;
+    case "confetti": return <div className="tpl-divider co-divider" aria-hidden="true"><span /></div>;
+    case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><span /></div>;
+    default: return <div className="tpl-divider" aria-hidden="true" />;
+  }
+}
+
+/** Ornament around the message: heritage medallion above, botanical sprig below. */
+export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
+  if (template === "confetti" && position === "before") return <span className="co-trio" aria-hidden="true"><i /><i /><i /></span>;
+  if (template === "minimal" && position === "before") return <span className="mi-message-leaf" aria-hidden="true" />;
+  if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
+  if (template === "heritage" && position === "before") return <span className="he-medallion-mini" aria-hidden="true" />;
+  if (template === "night" && position === "before") return <span className="ni-message-moon" aria-hidden="true" />;
+  if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
+  return null;
+}
+
+/** Ornament after the closing signature (botanical and heritage: a monogram in a frame, shown first by CSS order). */
+export function ClosingMark({ template, hosts = "" }: { template: InvitationTemplateId; hosts?: string }) {
+  if (template === "botanical" || template === "heritage") {
+    const [first, second] = initialsOf(hosts);
+    return (
+      <span className={template === "heritage" ? "he-frame" : "bo-wreath"} aria-hidden="true">
+        <span className={template === "heritage" ? "he-monogram" : "bo-monogram"}>
+          {first ?? "✦"}{second && <><i>&amp;</i>{second}</>}
+        </span>
+      </span>
+    );
+  }
+  if (template === "minimal") {
+    const letters = initialsOf(hosts);
+    return letters.length ? <span className="mi-hanko" aria-hidden="true">{letters.join(" ")}</span> : null;
+  }
+  if (template === "night") return <span className="ni-medallion" aria-hidden="true"><Constellation name={hosts} /></span>;
+  if (template === "summit") {
+    const letters = initialsOf(hosts);
+    return letters.length ? <span className="su-emblem" aria-hidden="true">{letters.join("")}</span> : null;
+  }
+  if (template === "campus") {
+    const letters = initialsOf(hosts);
+    return <span className="ca-wreath" aria-hidden="true">{letters.length ? letters.join(" ") : "✦"}</span>;
+  }
+  if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
+  if (template === "confetti") return <span className="co-cupcake" aria-hidden="true" />;
+  return null;
+}
+
+/** Ornament at the top of the footer. */
+export function FooterMark({ template }: { template: InvitationTemplateId }) {
+  if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
+  if (template === "campus") return <span className="ca-books" aria-hidden="true" />;
+  if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;
+  if (template === "confetti") return <span className="co-footer-mark" aria-hidden="true" />;
+  if (template === "minimal") return <span className="mi-footer-mark" aria-hidden="true" />;
+  if (template === "night") return <span className="ni-footer-horizon" aria-hidden="true" />;
+  if (template === "heritage") return <span className="he-footer-band" aria-hidden="true" />;
+  if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON<i /></span>;
+  return null;
+}

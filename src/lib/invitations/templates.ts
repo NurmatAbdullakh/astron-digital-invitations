@@ -1,34 +1,254 @@
+import type { InvitationEventType, InvitationLocale } from "./draft";
+
+// The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
+// draft.ts (server validation) imports this file, so it must stay free of React and next/font.
+
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay";
+
+export type TemplateTokens = {
+  bg: string; surface: string; soft: string; ink: string; muted: string;
+  accent: string; accentInk: string; line: string;
+  heroBg: string; heroInk: string; heroAccent: string;
+  /** Decorative only, never text (except the pairs checked in spec §3.3). */
+  deco: readonly string[];
+};
+export type TemplateShape = { radius: string; controlRadius: string; border: string; shadow: string };
+export type EnvelopeTokens = {
+  paper: string; paperDeep: string; flap: string; seal: string; sealDeep: string; sealInk: string;
+  sealShape: "round" | "square" | "star" | "medallion";
+};
+
+type Localized = Readonly<Record<InvitationLocale, string>>;
+
+export type InvitationTemplate = {
+  id: string;
+  order: number;
+  name: Localized;
+  description: Localized;
+  recommendedFor: readonly InvitationEventType[];
+  fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey; script?: TemplateFontKey };
+  tokens: TemplateTokens;
+  shape: TemplateShape;
+  envelope: EnvelopeTokens;
+};
+
 export const invitationTemplates = [
   {
-    id: "botanical",
+    id: "botanical", order: 1,
     name: { uz: "Botanika", ru: "Ботаника", en: "Botanical" },
-    description: { uz: "Nafis va tabiiy", ru: "Нежный и природный", en: "Soft and natural" },
-    theme: "sage",
-    marker: "✳",
+    description: {
+      uz: "Akvarel gullar, evkalipt va oltin — romantik to‘y uchun",
+      ru: "Акварельные цветы, эвкалипт и золото — для романтичной свадьбы",
+      en: "Watercolour roses, eucalyptus and gold — for a romantic wedding",
+    },
+    recommendedFor: ["wedding", "family"],
+    fonts: { heading: "cormorant", body: "manrope", script: "greatVibes" },
+    // v2 "Garden letter" (spec: v2 art direction). deco-3 is the gold ink for small caps text (checked in the tests); deco-4 is foil only.
+    tokens: {
+      bg: "#F7F2EA", surface: "#FFFDF8", soft: "#F1E7DC", ink: "#2C3A2F", muted: "#5B675C",
+      accent: "#52704E", accentInk: "#FFFFFF", line: "#E4D8C6",
+      heroBg: "#F7F2EA", heroInk: "#2C3A2F", heroAccent: "#52704E",
+      deco: ["#9DB394", "#E3A79C", "#7F6036", "#C9A563"],
+    },
+    shape: { radius: "22px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -34px rgba(60,48,32,.45)" },
+    envelope: { paper: "#FBF6EE", paperDeep: "#F1E7DC", flap: "#EADFCF", seal: "#5F7B5A", sealDeep: "#3F5A3C", sealInk: "#FFFDF8", sealShape: "round" },
   },
   {
-    id: "editorial",
-    name: { uz: "Editorial", ru: "Редакционный", en: "Editorial" },
-    description: { uz: "Zamonaviy va dadil", ru: "Современный и выразительный", en: "Modern and bold" },
-    theme: "sand",
-    marker: "A",
+    id: "editorial", order: 2,
+    name: { uz: "Editorial", ru: "Журнал", en: "Editorial" },
+    description: {
+      uz: "Jurnal muqovasidek: katta harflar va aniq setka",
+      ru: "Как обложка журнала: крупный шрифт и строгая сетка",
+      en: "Like a magazine cover: big type and a strict grid",
+    },
+    recommendedFor: ["wedding", "birthday", "corporate"],
+    fonts: { heading: "playfair", body: "manrope", script: "playfairCut" },
+    // v2 «Журнал» (spec §10.8): ink, paper and one vermilion. deco: the brighter vermilion of the art, never small text.
+    tokens: {
+      bg: "#FAF7F1", surface: "#FFFFFF", soft: "#F1ECE2", ink: "#121110", muted: "#57514A",
+      accent: "#C0301A", accentInk: "#FFFFFF", line: "#D8D0C2",
+      heroBg: "#FAF7F1", heroInk: "#121110", heroAccent: "#C0301A",
+      deco: ["#E8462A"],
+    },
+    shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-ink)", shadow: "none" },
+    envelope: { paper: "#FAF7F1", paperDeep: "#F1ECE2", flap: "#E8E1D4", seal: "#C0301A", sealDeep: "#8E2110", sealInk: "#FFFFFF", sealShape: "star" },
   },
   {
-    id: "minimal",
+    id: "minimal", order: 3,
     name: { uz: "Minimal", ru: "Минимализм", en: "Minimal" },
-    description: { uz: "Sodda va ixcham", ru: "Просто и лаконично", en: "Simple and clean" },
-    theme: "rose",
-    marker: "✧",
+    description: {
+      uz: "Paxta qog‘oz, bosma monogramma, bitta nozik chiziq va zarhal",
+      ru: "Хлопковая бумага, тиснёная монограмма, тонкий рисунок и фольга",
+      en: "Cotton paper, a blind-embossed monogram, one fine drawing and foil",
+    },
+    recommendedFor: ["wedding", "family", "corporate", "graduation"],
+    fonts: { heading: "spectral", body: "manrope" },
+    // v2 "Letterpress" (spec §10.10): linen desk, cotton sheet, ink, cinnabar stamp. deco: foil gold (art only).
+    tokens: {
+      bg: "#E9E2D5", surface: "#F8F4EC", soft: "#EFE9DD", ink: "#23201C", muted: "#5C554B",
+      accent: "#8C3524", accentInk: "#FFFFFF", line: "#D5CBB8",
+      heroBg: "#E9E2D5", heroInk: "#23201C", heroAccent: "#8C3524",
+      deco: ["#B08D4F"],
+    },
+    shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-line)", shadow: "none" },
+    envelope: { paper: "#F8F4EC", paperDeep: "#EFE9DD", flap: "#F3EEE4", seal: "#8C3524", sealDeep: "#6A2517", sealInk: "#F8F4EC", sealShape: "square" },
   },
-] as const;
+  {
+    id: "night", order: 4,
+    name: { uz: "Yulduzli tun", ru: "Звёздная ночь", en: "Starry Night" },
+    description: {
+      uz: "Oltin hilol, fonuslar va yulduz turkumlari — kechki bayram uchun",
+      ru: "Золотой полумесяц, фонари и созвездия — для вечернего праздника",
+      en: "A gold crescent, lanterns and constellations — for an evening celebration",
+    },
+    // v2 "Lantern sky" (spec §10.9). deco: gold, cream, flame.
+    recommendedFor: ["wedding", "birthday", "corporate"],
+    fonts: { heading: "forum", script: "cormorant", body: "manrope" },
+    tokens: {
+      bg: "#0C1030", surface: "#141A42", soft: "#1A2150", ink: "#F6EDDA", muted: "#BDBAD4",
+      accent: "#E3BD70", accentInk: "#161030", line: "#303872",
+      heroBg: "#0B0F2A", heroInk: "#F6EDDA", heroAccent: "#E3BD70",
+      deco: ["#E3BD70", "#F6EDDA", "#FFC56B"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 50px -30px rgba(0,0,0,.6)" },
+    envelope: { paper: "#1A2150", paperDeep: "#141A42", flap: "#232C66", seal: "#E3BD70", sealDeep: "#9C7232", sealInk: "#161030", sealShape: "round" },
+  },
+  {
+    id: "heritage", order: 5,
+    name: { uz: "Naqsh", ru: "Узоры", en: "Heritage" },
+    description: {
+      uz: "Ko‘k koshin darvoza, so‘zana gullari va anor — to‘y va oilaviy bayramlar uchun",
+      ru: "Синие изразцовые врата, цветы сюзане и гранат — для свадьбы и семейного торжества",
+      en: "A blue tiled gate, suzani blooms and pomegranates — for weddings and family feasts",
+    },
+    recommendedFor: ["family", "wedding"],
+    fonts: { heading: "prata", body: "manrope", script: "elMessiri" },
+    // v2 "The blue gate" (spec §10.7). deco: saffron, turquoise, pomegranate, cobalt. Saffron is never text on ivory.
+    tokens: {
+      bg: "#F6EEDD", surface: "#FFFAF0", soft: "#EFE1C4", ink: "#17233F", muted: "#525767",
+      accent: "#1D4C96", accentInk: "#FFFFFF", line: "#E2CFA8",
+      heroBg: "#F6EEDD", heroInk: "#17233F", heroAccent: "#9E2A2B",
+      deco: ["#E4A11B", "#17938C", "#9E2A2B", "#1D4C96"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 46px -32px rgba(23,35,63,.5)" },
+    envelope: { paper: "#143A73", paperDeep: "#0F2C5C", flap: "#1D4C96", seal: "#E4A11B", sealDeep: "#B4780C", sealInk: "#17233F", sealShape: "medallion" },
+  },
+  {
+    id: "confetti", order: 6,
+    name: { uz: "Konfetti", ru: "Конфетти", en: "Confetti" },
+    description: {
+      uz: "Qirqma qog‘oz sharlar, tort va konfetti — quvnoq bayram uchun",
+      ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
+      en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
+    },
+    recommendedFor: ["birthday", "graduation"],
+    fonts: { heading: "nunito", script: "caveat", body: "manrope" },
+    // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
+    tokens: {
+      bg: "#FFF4E6", surface: "#FFFDF9", soft: "#FFE9DC", ink: "#23204A", muted: "#565275",
+      accent: "#BC322C", accentInk: "#FFFFFF", line: "#F1D9C3",
+      heroBg: "#FFF4E6", heroInk: "#23204A", heroAccent: "#BC322C",
+      deco: ["#FF6F61", "#35A98B", "#FFC233", "#857BE0"],
+    },
+    shape: { radius: "26px", controlRadius: "999px", border: "0", shadow: "0 14px 26px -12px rgba(58,30,40,.34)" },
+    envelope: { paper: "#23204A", paperDeep: "#17153A", flap: "#2F2B63", seal: "#FFC233", sealDeep: "#EDA10C", sealInk: "#23204A", sealShape: "star" },
+  },
+  {
+    id: "summit", order: 7,
+    name: { uz: "Sammit", ru: "Саммит", en: "Summit" },
+    description: {
+      uz: "Me’moriy chiziqlar, shampan rangli metall va dastur — kompaniya tadbiri uchun",
+      ru: "Архитектура, шампанский металл и программа вечера — для события компании",
+      en: "Architecture, champagne metal and a programme — for company events",
+    },
+    recommendedFor: ["corporate"],
+    fonts: { heading: "manrope", script: "notoDisplay", body: "manrope" },
+    // v2 "Summit" (spec §10.12): graphite and champagne. deco: champagne, light, deep (art).
+    tokens: {
+      bg: "#15171C", surface: "#1D2027", soft: "#111317", ink: "#F3EDE1", muted: "#B9B3A6",
+      accent: "#DCC390", accentInk: "#15171C", line: "#3B3A37",
+      heroBg: "#101216", heroInk: "#F6F1E6", heroAccent: "#DCC390",
+      deco: ["#DCC390", "#F6E9C6", "#8C7348"],
+    },
+    shape: { radius: "4px", controlRadius: "2px", border: "1px solid var(--t-line)", shadow: "0 24px 48px -24px rgba(0,0,0,.6)" },
+    envelope: { paper: "#1D2027", paperDeep: "#101216", flap: "#262A33", seal: "#DCC390", sealDeep: "#8C7348", sealInk: "#15171C", sealShape: "square" },
+  },
+  {
+    id: "campus", order: 8,
+    name: { uz: "Kampus", ru: "Кампус", en: "Campus" },
+    description: {
+      uz: "Gerb, osmonga otilgan shapkalar va diplom o‘rami — bitiruv uchun",
+      ru: "Герб, взлетающие шапочки и свиток диплома — для выпускного",
+      en: "A crest, caps in the air and a diploma scroll — for graduation",
+    },
+    recommendedFor: ["graduation"],
+    fonts: { heading: "ebGaramond", script: "alumni", body: "ebGaramond" },
+    // v2 "Campus" (spec §10.13): navy, old gold, parchment and oxblood. deco: gold, light gold, bronze, oxblood.
+    tokens: {
+      bg: "#EFE6CF", surface: "#FBF6E8", soft: "#E6DABB", ink: "#12294A", muted: "#4F5B6E",
+      accent: "#8A2A2B", accentInk: "#FFFFFF", line: "#CDBB89",
+      heroBg: "#102A43", heroInk: "#FBF6E8", heroAccent: "#E3BD62",
+      deco: ["#C9A24A", "#F6E3A6", "#8A6A24", "#8A2A2B"],
+    },
+    shape: { radius: "6px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 18px 36px -24px rgba(16,42,67,.6)" },
+    envelope: { paper: "#102A43", paperDeep: "#081A2E", flap: "#163556", seal: "#C9A24A", sealDeep: "#8A6A24", sealInk: "#102A43", sealShape: "round" },
+  },
+] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
-export type InvitationTheme = (typeof invitationTemplates)[number]["theme"];
+export type InvitationTemplateEntry = (typeof invitationTemplates)[number];
 
 export function isInvitationTemplateId(value: unknown): value is InvitationTemplateId {
   return invitationTemplates.some((template) => template.id === value);
 }
 
-export function getInvitationTemplate(id: InvitationTemplateId) {
+/** Unknown ids fall back to the first template (botanical), as before. */
+export function getInvitationTemplate(id: string | undefined): InvitationTemplateEntry {
   return invitationTemplates.find((template) => template.id === id) ?? invitationTemplates[0];
+}
+
+/** The registry in catalogue order, filtered by recommended event type. */
+export function templatesFor(eventType: InvitationEventType | "all"): InvitationTemplateEntry[] {
+  return [...invitationTemplates]
+    .filter((template) => eventType === "all" || (template.recommendedFor as readonly InvitationEventType[]).includes(eventType))
+    .sort((a, b) => a.order - b.order);
+}
+
+const fontStacks: Record<TemplateFontKey, string> = {
+  forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
+  manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
+  spectral: 'var(--font-spectral), "Spectral", Georgia, "Times New Roman", serif',
+  playfairCut: 'var(--font-playfair-cut), var(--font-serif), Georgia, serif',
+  playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
+  cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',
+  greatVibes: 'var(--font-great-vibes), "Great Vibes", var(--font-cormorant), Georgia, cursive',
+  elMessiri: 'var(--font-el-messiri), "El Messiri", Georgia, serif',
+  prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
+  ebGaramond: 'var(--font-eb-garamond), "EB Garamond", Georgia, serif',
+  alumni: 'var(--font-alumni), "Alumni Sans", "Arial Narrow", system-ui, sans-serif',
+  nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
+  notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
+  caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
+  plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
+};
+
+/** CSS custom properties of the token contract (spec §3.2), for a `style` attribute. */
+export function templateStyle(template: InvitationTemplate): Record<string, string> {
+  const { tokens: t, shape, envelope: e, fonts } = template;
+  const style: Record<string, string> = {
+    "--t-bg": t.bg, "--t-surface": t.surface, "--t-soft": t.soft,
+    "--t-ink": t.ink, "--t-muted": t.muted, "--t-accent": t.accent, "--t-accent-ink": t.accentInk,
+    "--t-line": t.line, "--t-hero-bg": t.heroBg, "--t-hero-ink": t.heroInk, "--t-hero-accent": t.heroAccent,
+    "--t-focus": t.accent,
+    "--t-font-heading": fontStacks[fonts.heading],
+    "--t-font-body": fontStacks[fonts.body],
+    "--t-font-mono": fontStacks[fonts.mono ?? "plexMono"],
+    "--t-font-script": fontStacks[fonts.script ?? fonts.heading],
+    "--t-radius": shape.radius, "--t-radius-control": shape.controlRadius,
+    "--t-border": shape.border, "--t-shadow": shape.shadow,
+    "--t-env-paper": e.paper, "--t-env-paper-deep": e.paperDeep, "--t-env-flap": e.flap,
+    "--t-env-seal": e.seal, "--t-env-seal-deep": e.sealDeep, "--t-env-seal-ink": e.sealInk,
+  };
+  t.deco.forEach((color, index) => { style[`--t-deco-${index + 1}`] = color; });
+  return style;
 }
