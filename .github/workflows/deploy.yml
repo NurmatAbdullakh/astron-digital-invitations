@@ -102,7 +102,9 @@ jobs:
           }
 
           docker compose -f compose.production.yml config --quiet
-          docker compose -f compose.production.yml up -d --build --remove-orphans
+          docker compose -f compose.production.yml up -d postgres
+          docker compose -f compose.production.yml --profile release run --rm --build migrate
+          docker compose -f compose.production.yml up -d --build --remove-orphans web
 
           container_id=$(docker compose -f compose.production.yml ps -q web)
           if [[ -z "$container_id" ]]; then
