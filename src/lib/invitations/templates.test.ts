@@ -1,0 +1,153 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { invitationEventTypes, invitationLocales } from "./draft";
+import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId, templatesFor, templateStyle } from "./templates";
+
+// WCAG 2.x relative luminance and contrast ratio.
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255)
+    .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("the registry holds the 8 templates in catalogue order", () => {
+  assert.deepEqual(invitationTemplates.map((template) => template.id),
+    "botanical editorial minimal night heritage confetti summit campus".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 8);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8]);
+});
+
+test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
+  for (const template of invitationTemplates) {
+    for (const locale of invitationLocales) {
+      assert.ok(template.name[locale].trim(), `${template.id} name.${locale}`);
+      assert.ok(template.description[locale].trim(), `${template.id} description.${locale}`);
+    }
+    assert.ok(template.recommendedFor.length > 0, `${template.id} recommendedFor`);
+  }
+});
+
+test("every event type is recommended by at least 2 templates (the catalogue filter shows ≥ 3 in practice)", () => {
+  for (const type of invitationEventTypes) {
+    assert.ok(templatesFor(type).length >= 2, type);
+  }
+  assert.equal(templatesFor("corporate").length, 4);
+  assert.equal(templatesFor("all").length, 8);
+  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
+});
+
+test("colour tokens are 6-digit hex values", () => {
+  const hex = /^#[0-9A-F]{6}$/i;
+  for (const template of invitationTemplates) {
+    const { deco, ...tokens } = template.tokens;
+    for (const [key, value] of Object.entries(tokens)) assert.match(value, hex, `${template.id}.tokens.${key}`);
+    for (const value of deco) assert.match(value, hex, `${template.id}.tokens.deco`);
+    for (const [key, value] of Object.entries(template.envelope)) {
+      if (key !== "sealShape") assert.match(value, hex, `${template.id}.envelope.${key}`);
+    }
+  }
+});
+
+test("text colours meet WCAG AA (spec §3.3)", () => {
+  for (const { id, tokens: t } of invitationTemplates) {
+    for (const text of ["ink", "muted", "accent"] as const) {
+      for (const background of ["bg", "surface", "soft"] as const) {
+        const ratio = contrast(t[text], t[background]);
+        assert.ok(ratio >= 4.5, `${id}: ${text} on ${background} is ${ratio.toFixed(2)}`);
+      }
+    }
+    assert.ok(contrast(t.accentInk, t.accent) >= 4.5, `${id}: accentInk on accent`);
+    assert.ok(contrast(t.heroInk, t.heroBg) >= 4.5, `${id}: heroInk on heroBg`);
+    assert.ok(contrast(t.heroAccent, t.heroBg) >= 3, `${id}: heroAccent on heroBg (large text, focus, decoration)`);
+  }
+});
+
+test("other text pairs used by the templates meet AA", () => {
+  const pairs: [string, string, string, number][] = [
+    // heritage v2: pomegranate kickers, turquoise ink labels, door hint and seal
+    ["heritage pomegranate on bg", "#9E2A2B", "#F6EEDD", 4.5],
+    ["heritage pomegranate on niche", "#9E2A2B", "#FFF8E8", 4.5],
+    ["heritage pomegranate on soft", "#9E2A2B", "#EFE1C4", 4.5],
+    ["heritage turquoise ink on niche", "#0E605D", "#FFF8E8", 4.5],
+    ["heritage turquoise ink on soft", "#0E605D", "#EFE1C4", 4.5],
+    ["heritage cream on door", "#FFF1CF", "#0F2C5C", 4.5],
+    ["heritage seal initials", "#17233F", "#E4A11B", 4.5],
+    // editorial v2: paper on ink (countdown, footer) and the vermilion on paper
+    ["editorial paper on ink", "#FAF7F1", "#121110", 4.5],
+    ["editorial vermilion on paper", "#C0301A", "#FAF7F1", 4.5],
+    ["editorial seal initials", "#FFFFFF", "#C0301A", 4.5],
+    ["editorial art vermilion on ink", "#E8462A", "#121110", 4.5],
+    ["editorial ink on the vermilion cover", "#121110", "#E8462A", 4.5],
+    // confetti v2: numerals on the four paper balloons, kicker chip, clock pill, footer
+    ["confetti ink on coral balloon", "#23204A", "#FF9488", 4.5],
+    ["confetti ink on mint balloon", "#23204A", "#8FD9C1", 4.5],
+    ["confetti ink on sunflower", "#23204A", "#FFC233", 4.5],
+    ["confetti ink on lilac balloon", "#23204A", "#C3BDF8", 4.5],
+    ["confetti cream on ink", "#FFF4E6", "#23204A", 4.5],
+    ["confetti sunflower link on ink", "#FFC233", "#23204A", 4.5],
+    ["summit graphite on champagne", "#15171C", "#DCC390", 4.5],
+    ["summit hero muted", "#B9B3A6", "#101216", 4.5],
+    ["summit muted on card", "#B9B3A6", "#1D2027", 4.5],
+    ["summit ink on the programme card", "#1B1D22", "#EDE4D0", 4.5],
+    ["summit labels on the programme card", "#6B5526", "#EDE4D0", 4.5],
+    // campus v2: diploma text, gold ink on parchment, gold on navy, oxblood button
+    ["campus ink on the diploma", "#12294A", "#F7EFDA", 4.5],
+    ["campus muted on the diploma", "#4F5B6E", "#F7EFDA", 4.5],
+    ["campus gold ink on the diploma", "#735516", "#F7EFDA", 4.5],
+    ["campus gold ink on bg", "#735516", "#EFE6CF", 4.5],
+    ["campus muted on soft", "#4F5B6E", "#E6DABB", 4.5],
+    ["campus gold on navy", "#E3BD62", "#102A43", 4.5],
+    ["campus year on the ribbon", "#102A43", "#B08A34", 4.5],
+    ["campus white on oxblood", "#FFFFFF", "#8A2A2B", 4.5],
+    // night v2: date title and closing line, names on the lightest sky, card text
+    ["night pale gold on bg", "#F3DDAA", "#0C1030", 4.5],
+    ["night ink on low sky", "#F6EDDA", "#2C2C66", 4.5],
+    ["night gold on low sky", "#E3BD70", "#2C2C66", 4.5],
+    ["night muted on low sky", "#BDBAD4", "#2C2C66", 4.5],
+    ["night muted on card", "#BDBAD4", "#232C66", 4.5],
+    ["night seal initials", "#FFF1CB", "#1D2458", 4.5],
+    // minimal v2: desk (bg) is darker than the sheet; labels, stamp initials
+    ["minimal muted on desk", "#5C554B", "#E9E2D5", 4.5],
+    ["minimal cinnabar on desk", "#8C3524", "#E9E2D5", 4.5],
+    ["minimal stamp initials", "#F8F4EC", "#8C3524", 4.5],
+    // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
+    ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
+    ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
+    ["botanical gold ink on soft", "#7F6036", "#F1E7DC", 4.5],
+    ["botanical seal initials", "#FFFDF8", "#5F7B5A", 4.5],
+  ];
+  for (const [label, text, background, minimum] of pairs) {
+    assert.ok(contrast(text, background) >= minimum, `${label}: ${contrast(text, background).toFixed(2)}`);
+  }
+  // Footer links on their footer backgrounds.
+  const footers: [string, string, string][] = [
+    ["botanical", invitationTemplates[0].tokens.accent, invitationTemplates[0].tokens.soft],
+    ["night", invitationTemplates[3].tokens.accent, invitationTemplates[3].tokens.bg],
+    ["summit", invitationTemplates[6].tokens.accent, invitationTemplates[6].tokens.soft],
+  ];
+  for (const [label, text, background] of footers) assert.ok(contrast(text, background) >= 4.5, `${label} footer link`);
+});
+
+test("existing ids keep resolving and unknown ids fall back to botanical", () => {
+  // The three ids already stored in drafts and paid invitations.
+  for (const id of "botanical editorial minimal".split(" ")) {
+    assert.ok(isInvitationTemplateId(id));
+    assert.equal(getInvitationTemplate(id).id, id);
+  }
+  assert.equal(isInvitationTemplateId("sage"), false);
+  assert.equal(getInvitationTemplate("unknown").id, "botanical");
+  assert.equal(getInvitationTemplate(undefined).id, "botanical");
+});
+
+test("templateStyle exposes the token contract as CSS custom properties", () => {
+  const style = templateStyle(getInvitationTemplate("heritage"));
+  assert.equal(style["--t-hero-bg"], "#F6EEDD");
+  assert.equal(style["--t-deco-4"], "#1D4C96");
+  assert.match(style["--t-font-heading"]!, /--font-prata/);
+  assert.match(style["--t-font-mono"]!, /--font-plex-mono/);
+  assert.equal(style["--t-env-seal-ink"], "#17233F");
+});

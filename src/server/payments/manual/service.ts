@@ -1,0 +1,50 @@
+import "server-only";
+
+import { withDatabaseTransaction, getDatabasePool } from "@/server/db/pool";
+import { findByAccess } from "@/server/invitations/repository";
+import { hashAccessToken } from "@/server/invitations/secrets";
+import { getManualConfig } from "./config";
+import { getReceiptExtractor } from "./extractor";
+import { readReceiptFile } from "./files";
+import { decide, decisionLog, guestManualView, receiptFile, reviewQueue, submitReceipt, type Decision } from "./payments";
+
+const owns = async (invitationId: string, token: string) =>
+  Boolean(await findByAccess(getDatabasePool(), invitationId, hashAccessToken(token)));
+
+export async function guestManualStatus(invitationId: string, token: string) {
+  if (!(await owns(invitationId, token))) return null;
+  return withDatabaseTransaction((db) => guestManualView(db, invitationId));
+}
+
+export async function guestSubmitReceipt(invitationId: string, token: string, bytes: Buffer) {
+  const config = getManualConfig();
+  if (!config) return { kind: "unavailable" as const };
+  if (!(await owns(invitationId, token))) return { kind: "not_found" as const };
+  return submitReceipt(
+    { run: withDatabaseTransaction, extractor: getReceiptExtractor(), uploadDir: config.uploadDir, cardNumber: config.cardNumber },
+    invitationId,
+    bytes,
+  );
+}
+
+/** Card details for the order page; only while this invitation has an open manual payment. */
+export async function manualInstructions(invitationId: string) {
+  const config = getManualConfig();
+  if (!config) return null;
+  const view = await withDatabaseTransaction((db) => guestManualView(db, invitationId));
+  if (!view || view.status === "approved" || view.status === "expired" || view.status === "cancelled") return null;
+  const { uploadDir: _unused, ...card } = config;
+  void _unused;
+  return { ...card, orderNumber: view.orderNumber, amountMinor: view.amountMinor };
+}
+
+export const adminReviewQueue = () => reviewQueue(getDatabasePool());
+export const adminDecisionLog = () => decisionLog(getDatabasePool());
+export const adminDecide = (decision: Decision) => withDatabaseTransaction((db) => decide(db, decision));
+
+export async function adminReceiptImage(receiptId: string) {
+  // Readable even after manual payment is switched off.
+  const dir = process.env.MANUAL_PAYMENT_UPLOAD_DIR?.trim() || (process.env.NODE_ENV === "production" ? "" : ".data/receipts");
+  const file = dir ? await receiptFile(getDatabasePool(), receiptId) : null;
+  return file ? { bytes: await readReceiptFile(dir, file.file_name), mime: file.mime } : null;
+}
