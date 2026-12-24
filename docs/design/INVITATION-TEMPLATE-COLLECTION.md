@@ -770,7 +770,7 @@ That is 5 designed blocks, enough to look complete. Each hero's composition is c
 
 ## 10. v2 art direction (flagship: `botanical`)
 
-**Why v2.** After the first pass, the PO said: «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments, a token system and 8 templates at once, and the result was clean but flat. The PO then narrowed v2 to **one flagship template** («один хватит»): `botanical`, made truly premium. Night and heritage stay as in commit 96c57bf. The other 6 templates are redone only after the PO approves this level.
+**Why v2.** After the first pass, the PO said: «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments, a token system and 8 templates at once, and the result was clean but flat. The PO then narrowed v2 to **one flagship template** («один хватит»): `botanical`, made truly premium. Night stays as in commit 96c57bf. The other templates are redone one at a time at this level; `heritage` is the second (§10.7, which supersedes §4.5).
 
 This section **supersedes §4.1 for `botanical`**. The data rules (§1, §5), the page order and the other templates are unchanged.
 
@@ -890,3 +890,32 @@ Implementation: `TemplateMotion.tsx` (client) and the motion section of `src/app
 - `botanical-preview-ru-1280.png` and `botanical-preview-uz-390.png`: the template preview page.
 - `botanical-catalogue-1280.png`, `botanical-builder-1280.png`: the catalogue card and the builder preview.
 - `botanical-intro-sealed-390.png`: the intro.
+
+### 10.6 Long names (botanical and heritage)
+
+At 390 px the botanical preview clipped «Мирджалол» on the right: Cyrillic in the script font is wider than the estimate. `Names` now marks Cyrillic hosts (`data-script="cyrl"`), and each v2 template sets its own average character width per script inside a narrower text column. Checked at 390 px: «Азиза и Мирджалол», «Александр и Екатерина», «Abdulazizbek va Mohinabonu». Sizes are proportional to the frame width, so 360 px scales the same way.
+
+### 10.7 `heritage`: "The blue gate" (Ko‘k darvoza / Синие врата) — TASK-ASTRON-TEMPLATES-002
+
+| | |
+|---|---|
+| Mood | A festive Uzbek courtyard: a glazed tile gate in morning light, suzani blooms and ripe pomegranates. Celebratory, warm, dignified. |
+| References in words (nothing copied or traced) | Girih star-and-cross tiling; suzani embroidery medallions; Rishtan cobalt and turquoise glaze; the pointed arch of a peshtaq. |
+| Signature moment | A carved blue gate covers the screen; a suzani medallion with the initials is its knocker. Its two leaves swing inwards, warm light comes through, blossoms fall, and the arched invitation rises. |
+| Composition, 390 px | A suzani medallion peeks over a tiled portal (336 design px) with a pointed arch. In the niche: rosette crest, kicker, names, title, composed date, time and venue. Pomegranate sprays at both feet. |
+| Composition, 1280 px | The same portal (440 px) centred, a large medallion top left, a smaller one right, sprays outside the portal. |
+| Ambient | The medallion turns very slowly (140 s); 6 almond blossoms drift along the edges; parallax on the medallion and sprays; scroll reveal of each block. |
+
+**Palette** (contrast is checked in `templates.test.ts`): ivory `#F6EEDD` (bg), niche `#FFF8E8`, soft `#EFE1C4`, indigo ink `#17233F`, muted `#525767`, cobalt `#1D4C96` (names, headings, buttons), pomegranate `#9E2A2B` (kickers, date numeral), turquoise ink `#0E605D` (titles); saffron `#E4A11B`, turquoise `#17938C` and gold `#B98A34` are decoration only.
+
+**Type:** El Messiri 500/600 (names, headings, message), Prata (numerals, time), Manrope (labels). El Messiri and Prata have no U+02BB glyph, so heritage shows it as the identical-looking U+2018; stored text is unchanged.
+
+**Art:** `docs/design/templates-v2/generate-heritage-art.mjs` → `public/templates/heritage/` (tile, crown, spray, rosette, frame, door, star, divider, blossom, paper): ≈ 111 KB raw, ≈ 11 KB gzip.
+
+**Sections:** tile divider; message on a tile-framed plate under a medallion; arch-topped date card; countdown on eight-point plates; place card with a tile band; monogram in a medallion frame; tile band over the footer.
+
+**Motion** is off with `prefers-reduced-motion` (the gate is skipped).
+
+**Self-critique** (3 rounds; 390 and 1280): 1 — the animated niche hid the names behind the crown; 2 — weak crest, botanical and Latin long names checked; 3 — the mirrored right spray sat inside the portal, desktop art covered the venue, desktop hero too tall. Final scores: richness 9, originality 9, emotion 9, typography 8, composition 8, craft 8, mobile 9.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/heritage-{390,1280,intro-390}.jpg`.

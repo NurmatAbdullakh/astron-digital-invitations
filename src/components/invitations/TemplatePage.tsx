@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { dateParts, startsAt } from "@/lib/invitations/content";
+import { dateParts, startsAt, withTurnedCommaFallback } from "@/lib/invitations/content";
 import type { InvitationDetails, InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
 import { sealText } from "@/lib/invitations/initials";
 import { invitationCopy } from "@/lib/invitations/invitation-copy";
@@ -24,9 +24,10 @@ type Props = {
 };
 
 /** The complete one-page invitation site: envelope, hero, blocks 2–6 and the footer (spec §1.1, §3.5). */
-export default function TemplatePage({ template, locale, eventType, details, envelope = false, embedded = false }: Props) {
+export default function TemplatePage({ template, locale, eventType, details: entered, envelope = false, embedded = false }: Props) {
   const copy = invitationCopy[locale];
   const id = template.id;
+  const details = id === "heritage" ? withTurnedCommaFallback(entered) : entered;
   const date = dateParts(details.date, locale);
   const message = details.message.trim();
   const venue = details.venue.trim();
@@ -51,8 +52,8 @@ export default function TemplatePage({ template, locale, eventType, details, env
 
   const content = (
     <div className="tpl-root">
-      {/* Botanical v2: scroll reveal, hero parallax and pausing the petals off screen. */}
-      {id === "botanical" && <TemplateMotion />}
+      {/* v2 templates: scroll reveal, hero parallax and pausing the ambient motion off screen. */}
+      {(id === "botanical" || id === "heritage") && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
@@ -69,7 +70,7 @@ export default function TemplatePage({ template, locale, eventType, details, env
   return (
     <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
       {envelope ? (
-        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : id === "botanical" ? 22 : 14} variant={id === "botanical" ? "leaves" : "envelope"}>
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : "envelope"}>
           {content}
         </EnvelopeIntro>
       ) : content}

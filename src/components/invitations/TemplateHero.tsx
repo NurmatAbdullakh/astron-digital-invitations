@@ -1,4 +1,5 @@
 import type { CSSProperties, ComponentType } from "react";
+import { withTurnedCommaFallback } from "@/lib/invitations/content";
 import { templateStyle, type InvitationTemplateId } from "@/lib/invitations/templates";
 import BotanicalHero from "./heroes/BotanicalHero";
 import CampusHero from "./heroes/CampusHero";
@@ -20,7 +21,8 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
  * fills its frame (catalogue card, builder preview) with no motion and no 100svh.
  */
 export default function TemplateHero(props: HeroProps) {
-  const view = heroView(props);
+  // Heritage fonts have no U+02BB glyph.
+  const view = heroView(props.template.id === "heritage" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
   const Hero = heroes[props.template.id];
   return (
     <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>

@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "prata" | "unbounded" | "plexMono";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -114,20 +114,21 @@ export const invitationTemplates = [
     id: "heritage", order: 5,
     name: { uz: "Naqsh", ru: "Узоры", en: "Heritage" },
     description: {
-      uz: "Milliy naqshlar, anor rangi va zarhal — oilaviy bayram uchun",
-      ru: "Национальные узоры, гранатовый цвет и золото — для семейного торжества",
-      en: "Uzbek-inspired patterns, pomegranate and gold — for family celebrations",
+      uz: "Ko‘k koshin darvoza, so‘zana gullari va anor — to‘y va oilaviy bayramlar uchun",
+      ru: "Синие изразцовые врата, цветы сюзане и гранат — для свадьбы и семейного торжества",
+      en: "A blue tiled gate, suzani blooms and pomegranates — for weddings and family feasts",
     },
     recommendedFor: ["family", "wedding"],
-    fonts: { heading: "prata", body: "manrope" },
+    fonts: { heading: "prata", body: "manrope", script: "elMessiri" },
+    // v2 "The blue gate" (spec §10.7). deco: saffron, turquoise, pomegranate, cobalt. Saffron is never text on ivory.
     tokens: {
-      bg: "#F8F1E6", surface: "#FFFBF4", soft: "#F1E3CF", ink: "#2B1F1A", muted: "#65554B",
-      accent: "#1F4E79", accentInk: "#FFFFFF", line: "#E6D6BF",
-      heroBg: "#8E2F25", heroInk: "#FFF6E8", heroAccent: "#E9C46A",
-      deco: ["#C9A227", "#2F7D7A", "#8E2F25", "#E9C46A"],
+      bg: "#F6EEDD", surface: "#FFFAF0", soft: "#EFE1C4", ink: "#17233F", muted: "#525767",
+      accent: "#1D4C96", accentInk: "#FFFFFF", line: "#E2CFA8",
+      heroBg: "#F6EEDD", heroInk: "#17233F", heroAccent: "#9E2A2B",
+      deco: ["#E4A11B", "#17938C", "#9E2A2B", "#1D4C96"],
     },
-    shape: { radius: "4px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 14px 34px -24px rgba(43,31,26,.4)" },
-    envelope: { paper: "#8E2F25", paperDeep: "#7A271F", flap: "#9A3A2E", seal: "#E9C46A", sealDeep: "#C9A227", sealInk: "#2B1F1A", sealShape: "medallion" },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 46px -32px rgba(23,35,63,.5)" },
+    envelope: { paper: "#143A73", paperDeep: "#0F2C5C", flap: "#1D4C96", seal: "#E4A11B", sealDeep: "#B4780C", sealInk: "#17233F", sealShape: "medallion" },
   },
   {
     id: "confetti", order: 6,
@@ -212,6 +213,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
   cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',
   greatVibes: 'var(--font-great-vibes), "Great Vibes", var(--font-cormorant), Georgia, cursive',
+  elMessiri: 'var(--font-el-messiri), "El Messiri", Georgia, serif',
   prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
   unbounded: 'var(--font-unbounded), "Unbounded", "Arial Black", system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',

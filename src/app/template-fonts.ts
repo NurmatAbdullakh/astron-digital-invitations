@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Great_Vibes, IBM_Plex_Mono, Prata, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Great_Vibes, IBM_Plex_Mono, Prata, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -14,6 +14,11 @@ export const greatVibes = Great_Vibes({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-great-vibes", display: "swap", preload: false,
 });
 
+// Heritage v2 names: El Messiri (Latin and Cyrillic).
+export const elMessiri = El_Messiri({
+  subsets: ["latin", "cyrillic"], weight: ["500", "600"], variable: "--font-el-messiri", display: "swap", preload: false,
+});
+
 export const prata = Prata({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-prata", display: "swap", preload: false,
 });
@@ -26,4 +31,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, prata.variable, unbounded.variable, plexMono.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable].join(" ");

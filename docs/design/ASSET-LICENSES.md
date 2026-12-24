@@ -10,3 +10,5 @@ Rules:
 - **Before use:** read the licence. Do not use an asset if its licence forbids commercial use or reselling it as the main value of a product. Most ThemeForest HTML templates fall into this case.
 - **Attribution:** when required, add it to the template's footer or credits.
 - **Our own art:** art drawn in this repo (e.g. `docs/design/templates-v2/generate-*-art.mjs`) is ours and is not listed.
+
+Recorded own art: `public/templates/heritage/*.svg` (TASK-ASTRON-TEMPLATES-002) is drawn from scratch by `generate-heritage-art.mjs`; no copied, traced, stock or AI-generated images.

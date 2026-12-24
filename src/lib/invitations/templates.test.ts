@@ -70,8 +70,14 @@ test("text colours meet WCAG AA (spec §3.3)", () => {
 
 test("other text pairs used by the templates meet AA", () => {
   const pairs: [string, string, string, number][] = [
-    ["heritage white on pomegranate", "#FFFFFF", "#8E2F25", 4.5],
-    ["heritage hero ink on envelope flap", "#FFF6E8", "#7A271F", 4.5],
+    // heritage v2: pomegranate kickers, turquoise ink labels, door hint and seal
+    ["heritage pomegranate on bg", "#9E2A2B", "#F6EEDD", 4.5],
+    ["heritage pomegranate on niche", "#9E2A2B", "#FFF8E8", 4.5],
+    ["heritage pomegranate on soft", "#9E2A2B", "#EFE1C4", 4.5],
+    ["heritage turquoise ink on niche", "#0E605D", "#FFF8E8", 4.5],
+    ["heritage turquoise ink on soft", "#0E605D", "#EFE1C4", 4.5],
+    ["heritage cream on door", "#FFF1CF", "#0F2C5C", 4.5],
+    ["heritage seal initials", "#17233F", "#E4A11B", 4.5],
     ["confetti ink on yellow chip", "#1D1A38", "#FFB020", 4.5],
     ["confetti ink on blue chip", "#1D1A38", "#5BA3FF", 4.5],
     ["confetti ink on green chip", "#1D1A38", "#14A38B", 4.5],
@@ -111,9 +117,9 @@ test("existing ids keep resolving and unknown ids fall back to botanical", () =>
 
 test("templateStyle exposes the token contract as CSS custom properties", () => {
   const style = templateStyle(getInvitationTemplate("heritage"));
-  assert.equal(style["--t-hero-bg"], "#8E2F25");
-  assert.equal(style["--t-deco-4"], "#E9C46A");
+  assert.equal(style["--t-hero-bg"], "#F6EEDD");
+  assert.equal(style["--t-deco-4"], "#1D4C96");
   assert.match(style["--t-font-heading"]!, /--font-prata/);
   assert.match(style["--t-font-mono"]!, /--font-plex-mono/);
-  assert.equal(style["--t-env-seal-ink"], "#2B1F1A");
+  assert.equal(style["--t-env-seal-ink"], "#17233F");
 });

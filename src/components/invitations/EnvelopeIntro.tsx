@@ -14,14 +14,16 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * tokens (--t-env-*, see templates.css); `pieces` is 30 for the confetti template.
  * `variant="leaves"` (botanical v2): two watercolour bouquets cover the screen around a wax
  * seal and part to the sides when it opens; the pieces become falling petals.
+ * `variant="door"` (heritage v2): a carved blue gate; its two leaves swing inwards from the
+ * medallion knocker and warm light comes through.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope" }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope" }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -56,6 +58,12 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
               <div className="leaves-veil" />
               <div className="leaves-panel leaves-panel--l" />
               <div className="leaves-panel leaves-panel--r" />
+            </>
+          ) : variant === "door" ? (
+            <>
+              <div className="door-light" />
+              <div className="door-leaf door-leaf--l" />
+              <div className="door-leaf door-leaf--r" />
             </>
           ) : (
             <>
