@@ -117,3 +117,9 @@ The review step shows the server price, asks for a phone number and offers the c
 - Editing stays possible while `pending_payment`; from `paid` on the invitation is locked (`409`).
 
 Provider cabinet URLs to register (production domain): Payme endpoint `https://<domain>/api/payments/payme`; Click Prepare `https://<domain>/api/payments/click/prepare`, Complete `https://<domain>/api/payments/click/complete`.
+
+## Admin and security (Issue #6, Phases 5–6)
+
+- `/admin` — orders, search by order number, slug, phone or email, and per-order payments, provider callbacks and audit history. HTTP Basic via `src/proxy.ts`; the admin does not exist (404) unless `ADMIN_USERNAME` and `ADMIN_PASSWORD` (16+ characters) are set. 20 failed logins per IP lock that IP for 15 minutes. Read-only: payment state changes only through provider callbacks.
+- Security headers on every route (`next.config.ts`): CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP.
+- Threats and controls: `docs/security/ISSUE-6-SECURITY-REVIEW.md`. Going live: `docs/operations/LAUNCH-CHECKLIST.md`.

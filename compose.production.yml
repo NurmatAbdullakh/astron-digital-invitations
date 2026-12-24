@@ -44,6 +44,23 @@ services:
       CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
       CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
       CLICK_PAY_URL: ${CLICK_PAY_URL:-https://my.click.uz/services/pay}
+      # Manual card transfer (admin approves every receipt). Off unless enabled, card set and admin configured.
+      MANUAL_PAYMENT_ENABLED: ${MANUAL_PAYMENT_ENABLED:-false}
+      MANUAL_PAYMENT_CARD_NUMBER: ${MANUAL_PAYMENT_CARD_NUMBER:-}
+      MANUAL_PAYMENT_CARD_HOLDER: ${MANUAL_PAYMENT_CARD_HOLDER:-}
+      MANUAL_PAYMENT_BANK: ${MANUAL_PAYMENT_BANK:-}
+      MANUAL_PAYMENT_UPLOAD_DIR: /app/data/receipts
+      RECEIPT_AI_API_KEY: ${RECEIPT_AI_API_KEY:-}
+      RECEIPT_AI_MODEL: ${RECEIPT_AI_MODEL:-claude-haiku-5-5}
+      # Internal admin at /admin (HTTP Basic). Off (404) unless both are set; password ≥ 16 chars.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Telegram bot / Mini App. Off unless token and secret are both set.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+    volumes:
+      - astron_invitations_receipts:/app/data/receipts
     ports:
       - "127.0.0.1:3100:3000"
     depends_on:
@@ -90,3 +107,5 @@ networks:
 volumes:
   astron_invitations_pgdata:
     name: astron_invitations_pgdata
+  astron_invitations_receipts:
+    name: astron_invitations_receipts

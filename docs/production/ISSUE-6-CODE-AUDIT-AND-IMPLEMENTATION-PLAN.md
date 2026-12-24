@@ -189,20 +189,22 @@ Implemented in TASK-ASTRON-CHECKOUT-001 (`feat/phase-3-4-checkout-publishing`).
 
 ### Phase 5 — Admin and operations
 
-- Add protected minimal order/invitation/payment overview.
-- Add search by order ID, customer contact, or slug with access controls.
-- Add append-only payment/publishing event history and structured operational logs.
-- Add retry/reconciliation paths for provider and publication failures.
+Implemented in TASK-ASTRON-ADMIN-001 (`feat/phase-5-6-admin-hardening`).
+
+- [x] Add protected minimal order/invitation/payment overview (`/admin`, HTTP Basic, off unless configured, lockout after 20 failed logins per IP).
+- [x] Add search by order ID, customer contact, or slug with access controls.
+- [x] Add append-only payment/publishing event history (`payment_events`, `audit_events`, shown per order) and operational logs without secrets or payloads.
+- [ ] Add retry/reconciliation paths for provider and publication failures — providers drive reconciliation (Payme `CheckTransaction`/`GetStatement`, Click retries); manual tools wait for real incidents and a support process (see launch checklist).
 
 ### Phase 6 — Production hardening and release readiness
 
-- Complete responsive and accessibility QA.
-- Add unit, integration, callback replay, authorization, and end-to-end tests.
-- Add rate limiting and abuse protection for public endpoints.
-- Review XSS, IDOR, token leakage, open redirects, webhook forgery/replay, and secret handling.
-- Verify backups/restore, migrations, health checks, monitoring, and deployment rollback.
-- Update README, environment example, operations/runbook, privacy and payment terms.
-- Product Owner performs final demo/acceptance and explicitly approves production credentials and deployment.
+- [x] Complete responsive and accessibility QA (390 px and desktop for builder, checkout, order page; keyboard focus styles; live regions for status).
+- [x] Add unit, integration, callback replay, authorization, and end-to-end tests (simulated provider callbacks; sandbox run pending credentials).
+- [x] Add rate limiting and abuse protection for public endpoints.
+- [x] Review XSS, IDOR, token leakage, open redirects, webhook forgery/replay, and secret handling (`docs/security/ISSUE-6-SECURITY-REVIEW.md`).
+- [ ] Verify backups/restore, migrations, health checks, monitoring, and deployment rollback — on the VPS, see `docs/operations/LAUNCH-CHECKLIST.md`.
+- [x] Update README, environment example, operations/runbook. Privacy and payment terms text needs the Product Owner / legal.
+- [ ] Product Owner performs final demo/acceptance and explicitly approves production credentials and deployment.
 
 ## 6. Proposed initial technical decisions
 

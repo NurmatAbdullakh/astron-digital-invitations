@@ -1,0 +1,44 @@
+import type { CSSProperties, ComponentType } from "react";
+import { withTurnedCommaFallback } from "@/lib/invitations/content";
+import { templateStyle, type InvitationTemplateId } from "@/lib/invitations/templates";
+import BotanicalHero from "./heroes/BotanicalHero";
+import CampusHero from "./heroes/CampusHero";
+import ConfettiHero from "./heroes/ConfettiHero";
+import EditorialHero from "./heroes/EditorialHero";
+import HeritageHero from "./heroes/HeritageHero";
+import MinimalHero from "./heroes/MinimalHero";
+import NightHero from "./heroes/NightHero";
+import SummitHero from "./heroes/SummitHero";
+import { heroView, type HeroProps, type HeroView } from "./heroes/shared";
+
+const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = {
+  botanical: BotanicalHero, editorial: EditorialHero, minimal: MinimalHero, night: NightHero,
+  heritage: HeritageHero, confetti: ConfettiHero, summit: SummitHero, campus: CampusHero,
+};
+
+/**
+ * The template's hero. The only per-template React component (spec §3.5). `compact`
+ * fills its frame (catalogue card, builder preview) with no motion and no 100svh.
+ */
+export default function TemplateHero(props: HeroProps) {
+  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) and summit (Manrope) have no U+02BB glyph.
+  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
+  const Hero = heroes[props.template.id];
+  return (
+    <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>
+      <Hero view={view} />
+    </header>
+  );
+}
+
+/**
+ * A framed compact hero carrying the template tokens: catalogue thumbnail (`tpl-thumb`,
+ * decorative) or the builder's live preview (`tpl-frame`).
+ */
+export function TemplateThumb({ className, decorative = false, ...props }: Omit<HeroProps, "mode"> & { className: string; decorative?: boolean }) {
+  return (
+    <div className={className} data-template={props.template.id} style={templateStyle(props.template) as CSSProperties} aria-hidden={decorative || undefined}>
+      <TemplateHero {...props} mode="compact" headingLevel="p" />
+    </div>
+  );
+}
