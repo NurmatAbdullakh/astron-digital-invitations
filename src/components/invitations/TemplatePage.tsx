@@ -5,8 +5,10 @@ import { sealText } from "@/lib/invitations/initials";
 import { invitationCopy } from "@/lib/invitations/invitation-copy";
 import { templateStyle, type InvitationTemplateEntry } from "@/lib/invitations/templates";
 import Countdown from "./Countdown";
+import EditorialCover from "./EditorialCover";
 import EnvelopeIntro from "./EnvelopeIntro";
 import { ClosingBlock, DateBlock, MessageBlock, PlaceBlock, TemplateFooter } from "./InvitationBlocks";
+import SummitBadge from "./SummitBadge";
 import TemplateHero from "./TemplateHero";
 import TemplateMotion from "./TemplateMotion";
 import { Divider, SectionMark } from "./TemplateOrnaments";
@@ -27,7 +29,7 @@ type Props = {
 export default function TemplatePage({ template, locale, eventType, details: entered, envelope = false, embedded = false }: Props) {
   const copy = invitationCopy[locale];
   const id = template.id;
-  const details = id === "heritage" ? withTurnedCommaFallback(entered) : entered;
+  const details = id === "heritage" || id === "night" || id === "confetti" || id === "summit" ? withTurnedCommaFallback(entered) : entered;
   const date = dateParts(details.date, locale);
   const message = details.message.trim();
   const venue = details.venue.trim();
@@ -53,7 +55,7 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   const content = (
     <div className="tpl-root">
       {/* v2 templates: scroll reveal, hero parallax and pausing the ambient motion off screen. */}
-      {(id === "botanical" || id === "heritage") && <TemplateMotion />}
+      {(id === "botanical" || id === "heritage" || id === "editorial" || id === "night" || id === "minimal" || id === "confetti" || id === "summit" || id === "campus") && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
@@ -70,7 +72,9 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   return (
     <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
       {envelope ? (
-        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : "envelope"}>
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "editorial" || id === "night" || id === "minimal" || id === "confetti" || id === "summit" || id === "campus" ? 0 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : id === "editorial" ? "cover" : id === "night" ? "lanterns" : id === "minimal" ? "vellum" : id === "confetti" ? "popper" : id === "summit" ? "badge" : id === "campus" ? "scroll" : "envelope"}
+          cover={id === "editorial" ? <EditorialCover locale={locale} eventType={eventType} details={details} />
+            : id === "summit" ? <SummitBadge locale={locale} eventType={eventType} details={details} /> : undefined}>
           {content}
         </EnvelopeIntro>
       ) : content}

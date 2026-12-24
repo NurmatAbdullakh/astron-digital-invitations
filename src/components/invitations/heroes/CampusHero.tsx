@@ -1,38 +1,38 @@
-import { Kicker, Names, joinParts, type HeroView } from "./shared";
+import { FourPointStar, joinParts, Kicker, Names, type HeroView } from "./shared";
 
-function Mortarboard() {
-  return (
-    <svg className="ca-cap" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
-      <rect x="25" y="30" width="70" height="22" rx="3" fill="currentColor" opacity=".85" />
-      <polygon points="0,22 60,0 120,22 60,44" fill="currentColor" />
-      <path d="M60 22L100 30V60" fill="none" stroke="var(--t-hero-accent)" strokeWidth="2" strokeLinecap="round" />
-      <rect x="97" y="58" width="6" height="14" rx="3" fill="var(--t-hero-accent)" />
-      <circle cx="60" cy="22" r="3" fill="var(--t-hero-accent)" />
-    </svg>
-  );
-}
-
-/** Campus: a giant outlined class year, a mortarboard and a diagonal yellow ribbon with the facts (spec §4.8). */
+/**
+ * Campus v2 (spec §10.13): a chalk board, caps in the air, an invented crest with the year on a
+ * ribbon, and the facts written into a diploma. Art: public/templates/campus (CSS backgrounds).
+ */
 export default function CampusHero({ view }: { view: HeroView }) {
-  const { date } = view;
-  const facts = [date?.full ?? "", view.time, view.venue].filter(Boolean);
+  const { date, time, venue, address } = view;
+  const when = joinParts([date?.weekday ?? "", time]);
   return (
     <div className="ca-layout">
-      <div className="ca-top" aria-hidden="true">
-        <span className="ca-year">{date?.year ?? "★"}</span>
-        <Mortarboard />
+      <div className="ca-sky" aria-hidden="true">
+        <i className="ca-cap ca-cap--a" data-depth="0.16" />
+        <i className="ca-cap ca-cap--b" data-depth="0.28" />
+        <i className="ca-cap ca-cap--c" data-depth="0.1" />
+        <div className="ca-crest">
+          <div className="ca-shield" />
+          <p className="ca-year">{date?.year ?? <FourPointStar size={20} />}</p>
+        </div>
       </div>
-      <div className="ca-text">
-        <Kicker view={view} />
-        <Names view={view} />
-        {view.title && <p className="ca-title">{view.title}</p>}
+      <div className="ca-sheet">
+        <div className="ca-text">
+          <Kicker view={view} className="ca-kicker" />
+          <Names view={view} />
+          {view.title && <p className="ca-title">{view.title}</p>}
+          {(date || time || venue || address) && (
+            <div className="ca-facts">
+              {date && <p className="ca-date">{date.full}</p>}
+              {when && <p className="ca-when">{when}</p>}
+              {(venue || address) && <p className="ca-venue">{venue || address}</p>}
+            </div>
+          )}
+        </div>
+        <i className="ca-medal" aria-hidden="true" />
       </div>
-      {facts.length > 0 && (
-        <>
-          <div className="ca-ribbon" aria-hidden="true"><span>{facts.join("  ✦  ")}</span></div>
-          <p className="sr-only">{joinParts(facts)}</p>
-        </>
-      )}
     </div>
   );
 }
