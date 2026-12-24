@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import { getWebApp, onTelegramReady, telegramShareUrl } from "@/lib/telegram/webapp";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
@@ -15,9 +16,9 @@ const copy = {
     slowHelp: "To‘lov hali tasdiqlanmadi. Agar to‘lovni yakunlamagan bo‘lsangiz, qayta urinib ko‘ring.",
     publishedTitle: "Taklifnomangiz e’lon qilindi!", publishedHelp: "Bu doimiy havola. Uni mehmonlarga yuboring yoki QR-kodni chop eting.",
     failedTitle: "To‘lov amalga oshmadi", failedHelp: "Pul yechilmagan bo‘lsa, taklifnoma qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.",
-    noAccessTitle: "Buyurtma topilmadi", noAccessHelp: "Buyurtma holatini faqat taklifnoma yaratilgan qurilma va brauzerda ko‘rish mumkin.",
+    returnTitle: "To‘lov qayta ishlanmoqda", returnTelegram: "Taklifnomani ko‘rish uchun Telegram’ga qayting.", returnApp: "Taklifnoma yaratgan ilovangizga qayting.", returnWeb: "Saytda buyurtma bergan bo‘lsangiz, bu sahifani o‘sha brauzerda oching.", openTelegram: "Telegram’ni ochish",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
-    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
+    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", telegram: "Telegram’ga yuborish", shareText: "Sizni taklif qilamiz!", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
     retry: "Qayta to‘lash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
@@ -26,9 +27,9 @@ const copy = {
     slowHelp: "Оплата пока не подтверждена. Если вы не завершили оплату, попробуйте ещё раз.",
     publishedTitle: "Приглашение опубликовано!", publishedHelp: "Это постоянная ссылка. Отправьте её гостям или распечатайте QR-код.",
     failedTitle: "Оплата не прошла", failedHelp: "Если деньги не списаны, приглашение сохранено как черновик. Можно оплатить ещё раз.",
-    noAccessTitle: "Заказ не найден", noAccessHelp: "Статус заказа можно посмотреть только на том устройстве и в том браузере, где создавали приглашение.",
+    returnTitle: "Оплата обрабатывается", returnTelegram: "Вернитесь в Telegram, чтобы увидеть приглашение.", returnApp: "Вернитесь в приложение, где создавали приглашение.", returnWeb: "Если заказывали на сайте, откройте эту страницу в том же браузере.", openTelegram: "Открыть Telegram",
     offline: "Нет связи с сервером. Пробуем снова…",
-    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
+    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", telegram: "Отправить в Telegram", shareText: "Приглашаем вас!", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
     retry: "Оплатить снова", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
@@ -37,18 +38,22 @@ const copy = {
     slowHelp: "The payment is not confirmed yet. If you did not finish paying, try again.",
     publishedTitle: "Your invitation is live!", publishedHelp: "This is a permanent link. Send it to your guests or print the QR code.",
     failedTitle: "Payment did not go through", failedHelp: "If you were not charged, your invitation is kept as a draft. You can pay again.",
-    noAccessTitle: "Order not found", noAccessHelp: "The order status is available only on the device and browser where the invitation was created.",
+    returnTitle: "Your payment is processing", returnTelegram: "Return to Telegram to see your invitation.", returnApp: "Return to the app where you created the invitation.", returnWeb: "Ordered on the website? Open this page in the same browser.", openTelegram: "Open Telegram",
     offline: "Server unavailable. Trying again…",
-    copy: "Copy link", copied: "Link copied", share: "Share", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
+    copy: "Copy link", copied: "Link copied", share: "Share", telegram: "Send in Telegram", shareText: "You are invited!", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
     retry: "Pay again", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
   },
 } as const;
 
 const POLL_MS = 3000;
 const SLOW_AFTER_MS = 90_000;
+// A manual transfer waits for a human: poll rarely, within the API rate limit.
+const MANUAL_POLL_MS = 30_000;
 
-export default function OrderStatus({ locale, invitationId }: { locale: Locale; invitationId: string }) {
+export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: ReactNode }) {
+  const isManual = Boolean(manual);
   const t = copy[locale];
+  const inTelegram = useSyncExternalStore(onTelegramReady, () => Boolean(getWebApp()), () => false);
   const [state, setState] = useState<GuestStatus | "not_found" | "loading">("loading");
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -72,11 +77,11 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
       const settled = result === "not_found" || result.status === "published" || result.status === "draft" || result.status === "cancelled";
       if (settled) return;
       if (Date.now() - started > SLOW_AFTER_MS) setSlow(true);
-      timer = window.setTimeout(poll, Date.now() - started > SLOW_AFTER_MS ? POLL_MS * 4 : POLL_MS);
+      timer = window.setTimeout(poll, isManual ? MANUAL_POLL_MS : Date.now() - started > SLOW_AFTER_MS ? POLL_MS * 4 : POLL_MS);
     }
     void poll();
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [invitationId]);
+  }, [invitationId, isManual]);
 
   const publicUrl = state !== "loading" && state !== "not_found" && state.status === "published" && state.publicSlug && origin
     ? `${origin}/${state.locale}/i/${state.publicSlug}` : "";
@@ -111,8 +116,14 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
       <section className="order-card" aria-live="polite">
         <span className="order-eyebrow">{t.eyebrow}</span>
         {state === "loading" && <h1>{t.waitingTitle}</h1>}
-        {state === "not_found" && <><h1>{t.noAccessTitle}</h1><p>{t.noAccessHelp}</p><Link className="order-primary" href={`/${locale}/templates`}>{t.create} →</Link></>}
-        {status && status.status === "pending_payment" && <>
+        {state === "not_found" && <>
+          {/* No access token in this browser (e.g. payment started in Telegram): nothing about the order is shown. */}
+          <h1>{t.returnTitle}</h1>
+          <p>{botName ? t.returnTelegram : t.returnApp}</p>
+          {botName && <><a className="order-primary" href={`https://t.me/${botName}`}>{t.openTelegram} →</a><p className="order-support">{t.returnWeb}</p></>}
+        </>}
+        {status && status.status === "pending_payment" && manual}
+        {status && status.status === "pending_payment" && !manual && <>
           <h1>{t.waitingTitle}</h1>
           <div className="order-spinner" aria-hidden="true" />
           <p>{slow ? t.slowHelp : t.waitingHelp}</p>
@@ -127,6 +138,7 @@ export default function OrderStatus({ locale, invitationId }: { locale: Locale; 
           <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
           {notice && <p className="order-notice" role="status">{notice}</p>}
           <div className="order-actions">
+            {inTelegram && <button type="button" className="order-primary btn-sheen" onClick={() => getWebApp()?.openTelegramLink(telegramShareUrl(publicUrl, t.shareText))}>{t.telegram}</button>}
             <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
             <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
           </div>

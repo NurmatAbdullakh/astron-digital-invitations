@@ -19,7 +19,7 @@ export async function POST(request: Request, context: Context) {
 
   const body = (await readJsonBody(request)) as { provider?: unknown; contact?: unknown } | undefined;
   if (!body || typeof body !== "object") return errorResponse(400, "invalid_body");
-  if (body.provider !== "click" && body.provider !== "payme") return json({ error: "invalid_checkout", field: "provider" }, 422);
+  if (body.provider !== "click" && body.provider !== "payme" && body.provider !== "manual") return json({ error: "invalid_checkout", field: "provider" }, 422);
   const contact = normalizeContact(body.contact);
   if (!contact) return json({ error: "invalid_checkout", field: "phone" }, 422);
 
@@ -27,7 +27,7 @@ export async function POST(request: Request, context: Context) {
     const result = await beginGuestCheckout(id, token, body.provider, contact);
     switch (result.kind) {
       case "ok":
-        return json({ orderNumber: result.orderNumber, amountMinor: result.amountMinor, currency: "UZS", payUrl: result.payUrl }, 201);
+        return json({ orderNumber: result.orderNumber, amountMinor: result.amountMinor, currency: "UZS", payUrl: result.payUrl, manual: result.manual }, 201);
       case "unavailable":
         return errorResponse(503, "checkout_unavailable");
       case "incomplete":
