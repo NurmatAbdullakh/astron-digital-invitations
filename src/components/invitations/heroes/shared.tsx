@@ -44,7 +44,7 @@ export function Names({ view, className = "" }: { view: HeroView; className?: st
   const Tag = view.nameTag;
   const { split } = view;
   return (
-    <Tag className={`tpl-names ${className}`} data-scale={view.scale} style={{ "--len": view.nameLength } as CSSProperties}>
+    <Tag className={`tpl-names ${className}`} data-scale={view.scale} data-script={/\p{Script=Cyrillic}/u.test(view.hosts) ? "cyrl" : "latn"} style={{ "--len": view.nameLength } as CSSProperties}>
       {"single" in split ? <span className="tpl-name">{split.single}</span> : (
         <>
           <span className="tpl-name">{split.first}</span>{" "}

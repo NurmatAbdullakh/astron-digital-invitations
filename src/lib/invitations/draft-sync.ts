@@ -68,7 +68,7 @@ export async function syncDraft(key: string, draft: InvitationDraftInput): Promi
 
 // --- Checkout ---------------------------------------------------------------
 
-export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme"> };
+export type CheckoutOffer = { available: boolean; priceMinor: number | null; currency: string; providers: Array<"click" | "payme" | "manual"> };
 
 export async function loadCheckoutOffer(): Promise<CheckoutOffer | null> {
   try {
@@ -93,11 +93,11 @@ export function readAccessToken(invitationId: string) {
 }
 
 export type CheckoutStart =
-  | { ok: true; invitationId: string; payUrl: string }
+  | { ok: true; invitationId: string; payUrl: string; manual: boolean }
   | { ok: false; reason: "phone" | "incomplete" | "paid" | "unavailable" | "offline" };
 
 /** Saves the latest draft, opens an order at the server price and returns the payment link. */
-export async function startCheckout(key: string, draft: InvitationDraftInput, provider: "click" | "payme", phone: string): Promise<CheckoutStart> {
+export async function startCheckout(key: string, draft: InvitationDraftInput, provider: "click" | "payme" | "manual", phone: string): Promise<CheckoutStart> {
   const saved = await syncDraft(key, draft);
   if (saved !== "saved" && saved !== "locked") return { ok: false, reason: "offline" };
   const ref = readServerRef(key);
@@ -115,8 +115,8 @@ export async function startCheckout(key: string, draft: InvitationDraftInput, pr
       cache: "no-store",
     });
     if (response.status === 201) {
-      const body = (await response.json()) as { payUrl?: unknown };
-      return typeof body.payUrl === "string" ? { ok: true, invitationId: ref.id, payUrl: body.payUrl } : { ok: false, reason: "offline" };
+      const body = (await response.json()) as { payUrl?: unknown; manual?: unknown };
+      return typeof body.payUrl === "string" ? { ok: true, invitationId: ref.id, payUrl: body.payUrl, manual: body.manual === true } : { ok: false, reason: "offline" };
     }
     if (response.status === 409) return { ok: false, reason: "paid" };
     if (response.status === 422) {
