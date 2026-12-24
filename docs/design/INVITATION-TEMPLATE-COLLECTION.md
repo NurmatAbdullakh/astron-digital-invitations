@@ -62,7 +62,7 @@ Customers cannot change colours, fonts or layouts. There are no AI-generated des
 | 1 | `botanical` | Botanika / Ботаника / Botanical | wedding, family | Cormorant Garamond / Manrope | Centred arched window with line-drawn branches climbing its sides |
 | 2 | `editorial` | Editorial / Журнал / Editorial | wedding, birthday, corporate | Playfair Display / Manrope | Magazine cover: masthead, huge stacked names, accent cover block, ruled info strip |
 | 3 | `minimal` | Minimal / Минимализм / Minimal | wedding, family, corporate, graduation | Manrope only | Date-led: giant thin "12.06" numerals, names small beneath, left-aligned |
-| 4 | `night` | Yulduzli tun / Звёздная ночь / Starry Night | wedding, birthday, corporate | Prata / Manrope | Full-bleed midnight sky, CSS star field, gold crescent, centred gold names |
+| 4 | `night` | Yulduzli tun / Звёздная ночь / Starry Night | wedding, birthday, corporate | Forum / Manrope (Cormorant italic) | v2 «Lantern sky» (§10.9): gold-leaf crescent, hanging lanterns, initials as constellations |
 | 5 | `heritage` | Naqsh / Узоры / Heritage | family, wedding | Prata / Manrope | Pomegranate band with geometric star border and a rosette medallion; cream lower half |
 | 6 | `confetti` | Konfetti / Конфетти / Confetti | birthday, graduation | Unbounded / Manrope | Tilted "sticker" card with a bold outline and hard shadow on butter yellow, confetti shapes, age badge |
 | 7 | `summit` | Sammit / Саммит / Summit | corporate | Manrope 800 / Manrope + IBM Plex Mono | Dark hero with visible grid lines; event title first; 2×2 facts grid |
@@ -409,6 +409,8 @@ Each template's block table uses the same rows:
 
 ### 4.4 `night`: Yulduzli tun / Звёздная ночь / Starry Night
 
+> Superseded by §10.9 (v2 art direction).
+
 | | |
 |---|---|
 | Description | uz «To‘q osmon, yulduzlar va oltin — kechki bayram uchun» · ru «Тёмное небо, звёзды и золото — для вечернего праздника» · en «Midnight sky, stars and gold — for an evening celebration» |
@@ -592,6 +594,8 @@ Each template's block table uses the same rows:
 
 ### 4.8 `campus`: Kampus / Кампус / Campus
 
+> Superseded by §10.13 (v2 art direction).
+
 | | |
 |---|---|
 | Description | uz «Bitiruvchilar uchun: katta yil raqami, shapka va lenta» · ru «Для выпускников: крупный год выпуска, шапочка и лента» · en «For graduates: a big class year, a cap and a ribbon» |
@@ -770,7 +774,7 @@ That is 5 designed blocks, enough to look complete. Each hero's composition is c
 
 ## 10. v2 art direction (flagship: `botanical`)
 
-**Why v2.** After the first pass, the PO said: «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments, a token system and 8 templates at once, and the result was clean but flat. The PO then narrowed v2 to **one flagship template** («один хватит»): `botanical`, made truly premium. Night and heritage stay as in commit 96c57bf. The other 6 templates are redone only after the PO approves this level.
+**Why v2.** After the first pass, the PO said: «мне не понравился дизайн, слишком простой». The first brief asked for simple line ornaments, a token system and 8 templates at once, and the result was clean but flat. The PO then narrowed v2 to **one flagship template** («один хватит»): `botanical`, made truly premium. Night stays as in commit 96c57bf. The other templates are redone one at a time at this level; `heritage` is the second (§10.7, which supersedes §4.5).
 
 This section **supersedes §4.1 for `botanical`**. The data rules (§1, §5), the page order and the other templates are unchanged.
 
@@ -890,3 +894,259 @@ Implementation: `TemplateMotion.tsx` (client) and the motion section of `src/app
 - `botanical-preview-ru-1280.png` and `botanical-preview-uz-390.png`: the template preview page.
 - `botanical-catalogue-1280.png`, `botanical-builder-1280.png`: the catalogue card and the builder preview.
 - `botanical-intro-sealed-390.png`: the intro.
+
+### 10.6 Long names (botanical and heritage)
+
+At 390 px the botanical preview clipped «Мирджалол» on the right: Cyrillic in the script font is wider than the estimate. `Names` now marks Cyrillic hosts (`data-script="cyrl"`), and each v2 template sets its own average character width per script inside a narrower text column. Checked at 390 px: «Азиза и Мирджалол», «Александр и Екатерина», «Abdulazizbek va Mohinabonu». Sizes are proportional to the frame width, so 360 px scales the same way.
+
+### 10.7 `heritage`: "The blue gate" (Ko‘k darvoza / Синие врата) — TASK-ASTRON-TEMPLATES-002
+
+| | |
+|---|---|
+| Mood | A festive Uzbek courtyard: a glazed tile gate in morning light, suzani blooms and ripe pomegranates. Celebratory, warm, dignified. |
+| References in words (nothing copied or traced) | Girih star-and-cross tiling; suzani embroidery medallions; Rishtan cobalt and turquoise glaze; the pointed arch of a peshtaq. |
+| Signature moment | A carved blue gate covers the screen; a suzani medallion with the initials is its knocker. Its two leaves swing inwards, warm light comes through, blossoms fall, and the arched invitation rises. |
+| Composition, 390 px | A suzani medallion peeks over a tiled portal (336 design px) with a pointed arch. In the niche: rosette crest, kicker, names, title, composed date, time and venue. Pomegranate sprays at both feet. |
+| Composition, 1280 px | The same portal (440 px) centred, a large medallion top left, a smaller one right, sprays outside the portal. |
+| Ambient | The medallion turns very slowly (140 s); 6 almond blossoms drift along the edges; parallax on the medallion and sprays; scroll reveal of each block. |
+
+**Palette** (contrast is checked in `templates.test.ts`): ivory `#F6EEDD` (bg), niche `#FFF8E8`, soft `#EFE1C4`, indigo ink `#17233F`, muted `#525767`, cobalt `#1D4C96` (names, headings, buttons), pomegranate `#9E2A2B` (kickers, date numeral), turquoise ink `#0E605D` (titles); saffron `#E4A11B`, turquoise `#17938C` and gold `#B98A34` are decoration only.
+
+**Type:** El Messiri 500/600 (names, headings, message), Prata (numerals, time), Manrope (labels). El Messiri and Prata have no U+02BB glyph, so heritage shows it as the identical-looking U+2018; stored text is unchanged.
+
+**Art:** `docs/design/templates-v2/generate-heritage-art.mjs` → `public/templates/heritage/` (tile, crown, spray, rosette, frame, door, star, divider, blossom, paper): ≈ 111 KB raw, ≈ 11 KB gzip.
+
+**Sections:** tile divider; message on a tile-framed plate under a medallion; arch-topped date card; countdown on eight-point plates; place card with a tile band; monogram in a medallion frame; tile band over the footer.
+
+**Motion** is off with `prefers-reduced-motion` (the gate is skipped).
+
+**Self-critique** (3 rounds; 390 and 1280): 1 — the animated niche hid the names behind the crown; 2 — weak crest, botanical and Latin long names checked; 3 — the mirrored right spray sat inside the portal, desktop art covered the venue, desktop hero too tall. Final scores: richness 9, originality 9, emotion 9, typography 8, composition 8, craft 8, mobile 9.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/heritage-{390,1280,intro-390}.jpg`.
+
+### 10.8 `editorial`: "The cover" (Журнал / Editorial) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.2.
+
+| | |
+|---|---|
+| Mood | A fashion-magazine special issue about one evening: confident, witty, modern. |
+| References in words (nothing copied) | Two-colour risograph printing, mid-century editorial illustration, didone mastheads, cover lines, folios, pull quotes. No real magazine is imitated. |
+| Signature moment | The closed magazine, printed on vermilion stock, lies over the screen; it flips open on its spine (1.6 s) and the paper page is underneath. A real button (a disc with the initials) opens it, or it opens after 2.6 s. |
+| Composition, 390 px | Issue line (№ = event month, month and year, event) → full-measure masthead → cover lines → the still life with a round sticker → stacked names → ruled date, time, venue and bar code. |
+| Composition, 1280 px | Issue line and masthead across; names and facts on the left, the still life on the right. |
+| Ambient | The sticker burst turns slowly (30 s), paused off screen; parallax on the still life. |
+
+**Masthead** (one short word per event type, uz / ru / en): wedding NIKOH / СОЮЗ / VOWS; birthday BAYRAM / ПОВОД / CHEERS; family OILA / СЕМЬЯ / HOME; corporate KECHA / ВЕЧЕР / GALA; graduation FINAL / ФИНАЛ / FINALE. It is SVG text stretched to the measure, so it never overflows. **Sticker:** Kutamiz! / Ждём вас! / Join us!.
+
+**Palette** (contrast checked in `templates.test.ts`): paper `#FAF7F1`, ink `#121110`, muted `#57514A`, soft `#F1ECE2`, vermilion ink `#C0301A` (text and buttons), bright vermilion `#E8462A` (art, cover stock, large numerals on ink only).
+
+**Type:** Playfair (variable optical size; Latin and Cyrillic) for the masthead, names, numerals and pull quotes; Manrope for labels. U+02BB was checked in the browser.
+
+**Art:** `docs/design/templates-v2/generate-editorial-art.mjs` → `public/templates/editorial/` (still life of calla lilies, anemones, a ribbed vase, coupes and cherries; spots `coupes`, `bloom`, `stem`; burst, bar code, paper): ≈ 160 KB raw, ≈ 33 KB gzip. The bar code is random and encodes nothing.
+
+**Sections:** pull quote with a bloom; numbered folios; a date spread with a huge numeral; countdown on a full-bleed ink spread; place with two coupes; a back page with a calla stem; ink footer.
+
+**Motion** is off with `prefers-reduced-motion` (the cover is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — small art under an empty column, the Uzbek sticker overflowed, Cyrillic "и" hairlines vanished at the largest optical size; 2 — cover lines moved above the art, one facts bar under the names; 3 — the intro looked like the page itself (now vermilion stock), desktop left column centred, the two glasses separated.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/editorial-{390,1280,intro-390}.jpg`.
+
+### 10.9 `night`: "Lantern sky" (Yulduzli tun / Звёздная ночь) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.4.
+
+| | |
+|---|---|
+| Mood | An evening celebration in a garden under the open sky: calm, warm, quietly luxurious. |
+| References in words (nothing copied) | Engraved celestial charts, gold leaf, pierced metal lanterns, poplars against a summer dusk. |
+| Signature moment | Five unlit lanterns hang in the dark and light up one by one; they rise away, the sky fades in, and the hosts' initials draw themselves star by star as constellations. A real button (a ringed disc with the initials) opens it, or it opens after 3 s. |
+| Composition, 390 px | Lanterns at the sides → gold crescent on an engraved chart → constellation initials → kicker → names → title → ruled date → time and venue → garden horizon. |
+| Composition, 1280 px | The same centred column; the sky fills the width, six larger lanterns frame it, the horizon runs across. |
+| Ambient | Lanterns sway, the moon's glow breathes; paused off screen. Parallax on sky and lanterns. |
+
+**Constellations:** original single-stroke letter skeletons for Latin and Cyrillic (including Ў Қ Ғ Ҳ) in `heroes/constellation.tsx`; up to two initials from the hosts line (the title if there are no hosts); a star figure as fallback.
+
+**Palette** (contrast in `templates.test.ts`): sky `#080A20`→`#2C2C66`, page `#0C1030`, surface `#141A42`, ink `#F6EDDA`, muted `#BDBAD4`, gold `#E3BD70`, pale gold `#F3DDAA`.
+
+**Type:** Forum (names, headings, numerals), Cormorant Garamond italic (joiner, title, message), Manrope (labels). Forum has no U+02BB, so U+2018 is shown (as in heritage).
+
+**Art:** `docs/design/templates-v2/generate-night-art.mjs` → `public/templates/night/` (sky, star tile, gold-leaf moon, three lanterns, horizon, astrolabe ring, divider): ≈ 64 KB raw, ≈ 26 KB gzip.
+
+**Sections:** message in an arched window; date in an astrolabe ring; countdown in four lantern panes; place card ending in the horizon; initials again in the ring; dark footer with the horizon. Blocks come out of the dark on scroll.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — the gold leaf read as square pixels, the intro hint was faint, the lanterns sat high; 2 — on 1280 the sky art was a narrow column with visible seams (redrawn 1200 px wide).
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 9 |
+| Typography | 8 |
+| Composition | 9 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/night-{390,1280,intro-390}.jpg`.
+
+### 10.10 `minimal`: "Letterpress" (Минимал / Minimal) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.3.
+
+| | |
+|---|---|
+| Mood | Japanese and Swiss letterpress: quiet, generous, expensive by material rather than by quantity. |
+| References in words (nothing copied) | Cotton stationery with a deckled edge, blind embossing, botanical line engraving, a printer's stamp, the Swiss grid. |
+| Signature moment | The invitation lies under a sheet of vellum, seen softly through it, held by a paper band with a square cinnabar stamp. The stamp (a real button; or 2.4 s) lets the band slip off and the vellum slide up and away; the branch settles, the monogram is pressed and the foil hairlines are drawn. |
+| Composition, 390 px | Deckled sheet on linen: kicker and day·month → foil hairline → one ginkgo branch with a blind-embossed monogram under it → names left-aligned on their own lines → title → foil hairline → large day, month and year | weekday, time, venue. |
+| Composition, 1280 px | One wide sheet: the branch and monogram on the left, the type on the right. |
+| Ambient | None (deliberately); a light parallax on the branch. |
+
+**Palette** (contrast in `templates.test.ts`): linen `#E9E2D5`, sheet `#F8F4EC`, ink `#23201C`, muted `#5C554B`, cinnabar `#8C3524`, foil gold `#B08D4F` (art and hairlines only).
+
+**Type:** Spectral 200/300 and italic (names, numerals, headings, message; Latin, Cyrillic including Ў Қ Ғ Ҳ, and U+02BB), Manrope (labels).
+
+**Art:** `docs/design/templates-v2/generate-minimal-art.mjs` → `public/templates/minimal/` (ginkgo branch with one gilded leaf, two single leaves, emboss medallion, three deckled sheets, linen, vellum, stamp): ≈ 128 KB raw, ≈ 50 KB gzip.
+
+**Sections:** message on its own sheet under a gilded leaf; date as a letterpress plate; countdown ruled like a ledger; place on a sheet; names with the stamp; leaf dividers. Blocks are "pressed" onto the page on scroll.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — the branch crossed the monogram, a leaf was cut off, the grain was noisy, the joiner had a double gap; 2 — the vellum was opaque (nothing seen through it) and the catalogue card was crowded; 3 — the invitation now shows through the vellum, the hero no longer starts invisible under it, the card's art takes only the free height.
+
+| Criterion | Score |
+|---|---|
+| Richness | 8 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/minimal-{390,1280,intro-390}.jpg`.
+
+### 10.11 `confetti`: "Paper party" (Конфетти / Konfetti) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.6.
+
+| | |
+|---|---|
+| Mood | A joyful birthday table made of cut paper: bright, tactile, bouncy, for children and adults alike. |
+| References in words (nothing copied) | Paper-cut collage with drop shadows, pennant garlands, pop-up cards, fan rosettes, bakery-window cakes. No characters or brands. |
+| Signature moment | A party popper on an ink sheet. It bursts 80 pieces of paper confetti and a round hole grows from its mouth through three sheets (ink, coral, mint) onto the invitation. A real button (the popper, with the initials) opens it, or it opens after 2.8 s. |
+| Composition, 390 px | Bunting → balloon bunches at the sides → age rosette (a star without an age) → kicker → names → handwritten title → ticket (day stub, weekday, time, venue) → three-tier cake with candles on four paper hills. |
+| Composition, 1280 px | Bunting across, balloons in the corners; rosette, names and ticket on the left, a large cake on the right, hills full width. |
+| Motion | Balloons rise then float, the cake drops tier by tier, candles flicker, names pop; blocks bounce in on scroll; parallax on balloons. Ambient loops pause off screen. |
+
+**Palette** (contrast in `templates.test.ts`): cream `#FFF4E6`, paper `#FFFDF9`, ink `#23204A`, muted `#565275`, coral ink `#BC322C` (text, buttons); coral `#FF6F61`, mint `#35A98B`/`#8FD9C1`, sunflower `#FFC233`, lilac `#857BE0` (art).
+
+**Type:** Nunito 700–900 (names, headings, numerals; all Uzbek letters, Latin and Cyrillic), Caveat 700 (title, joiner, closing), Manrope (labels). Caveat has no U+02BB, so U+2018 is shown (as in heritage).
+
+**Art:** `docs/design/templates-v2/generate-confetti-art.mjs` → `public/templates/confetti/` (bunting, flags, two balloon bunches, four countdown balloons, cake in three tiers and flames, hills, rosette, streamer, gifts, cupcake, popper, scallop, scatter, paper): ≈ 47 KB raw, ≈ 16 KB gzip.
+
+**Sections:** message on a taped letter under three balloons; date as a calendar page; countdown in four balloons; place card with presents; cupcake and signature; ink footer with a scalloped edge and bunting.
+
+**Motion** is off with `prefers-reduced-motion` (the popper is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — a gap between the ticket and the cake, a weak popper and footer; 2 — section flags did not render, the cake floated on desktop and was cut off in the preview frame; 3 — desktop hills covered the ticket.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 8 |
+| Emotional impact | 9 |
+| Typography | 8 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/confetti-{390,1280,intro-390}.jpg`.
+
+### 10.12 `summit`: "The atrium" (Sammit / Саммит) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.7.
+
+| | |
+|---|---|
+| Mood | A company summit and its evening: composed, architectural, premium. |
+| References in words (nothing copied) | Architects' drafting sheets, champagne anodised metal, engraved passes, conference programmes, the view up an atrium. The buildings are invented. |
+| Signature moment | An access badge (event type, skyline, headline, date, a decorative bar strip) stands in a graphite sleeve over an atrium seen from below. A real button (a champagne diamond with the initials) slides the badge out, the sleeve drops and the invitation appears; it also opens after 2.8 s. |
+| Composition, 390 px | Double champagne frame → kicker and day.month — year → skyline inside drafting orbits → serif line → uppercase sans headline → programme (date, time, venue) on a rail. |
+| Composition, 1280 px | Headline and programme on the left, the skyline on the right, one frame around both. |
+| Headline | Company events and graduations lead with the title; weddings, birthdays and family days lead with the names (`summitLines`). |
+| Motion | The skyline builds from the ground, the headline rises, programme rows slide in; blocks slide up on scroll; parallax on the skyline. No ambient loop. |
+
+**Palette** (contrast in `templates.test.ts`): graphite `#101216` / `#15171C`, surface `#1D2027`, ink `#F3EDE1`, muted `#B9B3A6`, champagne `#DCC390`; ivory ticket `#EDE4D0` with ink `#1B1D22` and labels `#6B5526`.
+
+**Type:** Manrope 800 (headline) with Noto Serif Display 300 and italic (serif line, numerals, section titles). Manrope has no U+02BB, so U+2018 is shown (as in heritage). Manrope also has no Uzbek Ҳ Қ Ғ glyphs (in any subset), so these letters use the system sans.
+
+**Art:** `docs/design/templates-v2/generate-summit-art.mjs` → `public/templates/summit/` (skyline, atrium, emblem, facade, grain): ≈ 48 KB raw, ≈ 15 KB gzip.
+
+**Sections:** message as an opening remark; date as a champagne ticket with a time stub; countdown on split-flap plates; place under the atrium; initials in a drafting rosette; footer with a facade of fins.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — the ticket stub showed the phrase form of the time, the badge was blank below the headline once pulled out; 2 — the catalogue card carried time and venue rows, Manrope lacked U+02BB and Uzbek Cyrillic letters.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 8 |
+| Composition | 9 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/summit-{390,1280,intro-390}.jpg`.
+
+### 10.13 `campus`: "The diploma" (Kampus / Кампус) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.8.
+
+| | |
+|---|---|
+| Mood | Graduation day: proud and joyful. Navy, old gold, parchment, oxblood ribbon. |
+| References in words (nothing copied) | Chalk boards, diploma scrolls with wax-red ribbon, engraved collegiate stationery, caps thrown in the air. The crest and the college hall are invented. |
+| Signature moment | A rolled diploma, tied with a bow and a gold knot with the initials, hangs under the crest. The knot is a real button; it also opens after 2.6 s. The bow comes undone, the two rolls part and the sheet unrolls over the screen, then fades into the invitation. |
+| Composition, 390 px | Three mortarboards around the crest → the year on a gold ribbon → a diploma between two rolls (kicker, names, title, flourish, date, weekday and time, venue) with a medal. |
+| Composition, 1280 px | Crest, year and caps on the left, the diploma on the right. |
+| Motion | Caps are thrown up from below and then sway; crest and sheet rise; blocks settle in on scroll; parallax on the caps. Paused off screen. |
+
+**Palette** (contrast in `templates.test.ts`): navy `#102A43`, parchment `#F7EFDA`, bg `#EFE6CF`, ink `#12294A`, muted `#4F5B6E`, gold `#E3BD62` on navy, gold ink `#735516` on parchment, oxblood `#8A2A2B`.
+
+**Type:** EB Garamond (all user text; Latin, Cyrillic with Ў Қ Ғ Ҳ, and U+02BB) with Alumni Sans 800 for numerals only (year, day, time, countdown).
+
+**Art:** `docs/design/templates-v2/generate-campus-art.mjs` → `public/templates/campus/` (crest, three caps, year ribbon, diploma roll, bow and tail, medal, chalk doodles, paper, flourish, corner, hall, wreath, books): ≈ 143 KB raw, ≈ 31 KB gzip.
+
+**Sections:** message as a citation with engraved corners; date on a chalk board with a large day numeral; countdown on four pennants; place under the invented hall; initials in a laurel; footer with books.
+
+**Motion** is off with `prefers-reduced-motion` (the intro is skipped).
+
+**Self-critique** (2 rounds; 390, 360 and 1280): 1 — a gap between the ribbon and the diploma, chalk drawings behind the countdown and date numerals, a blank unrolling sheet; 2 — chalk tile repeated too densely on desktop.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 9 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/campus-{390,1280,intro-390}.jpg`.

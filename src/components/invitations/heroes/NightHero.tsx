@@ -1,48 +1,42 @@
-import { useId } from "react";
-import { FourPointStar, joinParts, Kicker, Names, type HeroView } from "./shared";
 import { timePhrase } from "@/lib/invitations/content";
+import Constellation from "./constellation";
+import { Kicker, Names, type HeroView } from "./shared";
 
-function Crescent() {
-  const mask = `ni-moon-${useId().replace(/:/g, "")}`;
-  return (
-    <svg className="ni-moon" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-      <defs>
-        <mask id={mask}>
-          <rect width="44" height="44" fill="#fff" />
-          <circle cx="34" cy="16" r="17" fill="#000" />
-        </mask>
-      </defs>
-      <circle cx="22" cy="22" r="20" fill="currentColor" mask={`url(#${mask})`} />
-    </svg>
-  );
-}
-
-/** Five stars joined by fine lines (desktop only). */
-function Constellation({ className, points }: { className: string; points: readonly [number, number][] }) {
-  return (
-    <svg className={`ni-constellation ${className}`} viewBox="0 0 160 120" aria-hidden="true" focusable="false">
-      <polyline points={points.map((point) => point.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth=".5" opacity=".4" />
-      {points.map(([x, y], index) => <circle key={index} cx={x} cy={y} r={index === 2 ? 2.2 : 1.5} fill="currentColor" />)}
-    </svg>
-  );
-}
-
-/** Starry Night: full-bleed midnight sky, CSS star field, gold crescent, centred gold names (spec §4.4). */
+/**
+ * Night v2 "Lantern sky" (spec §10.9): a gold-leaf crescent in an engraved sky, hanging lanterns,
+ * the hosts' initials drawn as constellations and a garden horizon. The art is original SVG in
+ * public/templates/night, painted as CSS backgrounds (decorative, loaded only here).
+ */
 export default function NightHero({ view }: { view: HeroView }) {
   const { date } = view;
-  const meta = joinParts([date?.weekday ?? "", timePhrase(view.time, view.locale)]);
+  const time = timePhrase(view.time, view.locale);
   return (
-    <div className="ni-layout">
-      <Constellation className="ni-constellation--a" points={[[8, 30], [44, 12], [78, 40], [118, 22], [150, 64]]} />
-      <Constellation className="ni-constellation--b" points={[[10, 96], [40, 70], [84, 84], [112, 50], [152, 70]]} />
-      <Crescent />
-      <Kicker view={view} />
-      <Names view={view} />
-      <p className="ni-rule" aria-hidden="true"><i /><FourPointStar size={12} /><i /></p>
-      {view.title && <p className="ni-title">{view.title}</p>}
-      {date && <p className="ni-date">{date.full}</p>}
-      {meta && <p className="ni-meta">{meta}</p>}
-      {view.venue && <p className="ni-venue">{view.venue}</p>}
+    <div className="ni-stage">
+      <div className="ni-sky" data-depth="0.2" aria-hidden="true" />
+      <div className="ni-lanterns" data-depth="0.08" aria-hidden="true">
+        {[1, 2, 3, 4, 5, 6].map((n) => <i key={n} className={`ni-lantern ni-lantern--${n}`}><b /></i>)}
+      </div>
+      <div className="ni-content">
+        <div className="ni-moon" aria-hidden="true" />
+        <Constellation name={view.hosts || view.title} />
+        <Kicker view={view} />
+        <Names view={view} />
+        {view.title && <p className="ni-title">{view.title}</p>}
+        {date && (
+          <p className="ni-date">
+            <span className="ni-date-side">{date.weekday}</span>
+            <span className="ni-date-main"><b>{date.day}</b><small>{date.monthName}</small></span>
+            <span className="ni-date-side">{date.year}</span>
+          </p>
+        )}
+        {(time || view.venue) && (
+          <p className="ni-meta">
+            {time && <span className="ni-time">{time}</span>}
+            {view.venue && <span className="ni-venue">{view.venue}</span>}
+          </p>
+        )}
+      </div>
+      <div className="ni-horizon" aria-hidden="true" />
     </div>
   );
 }
