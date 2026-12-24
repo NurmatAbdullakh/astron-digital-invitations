@@ -4,6 +4,7 @@ import type { InvitationLocale } from "@/lib/invitations/draft";
 import { getDatabasePool, withDatabaseTransaction } from "@/server/db/pool";
 import { findByAccess } from "@/server/invitations/repository";
 import { hashAccessToken } from "@/server/invitations/secrets";
+import { dropIdleManualPayment, ensureManualPayment } from "@/server/payments/manual/payments";
 import { buildClickPayUrl } from "./click";
 import { availableProviders, getCommerceConfig, type ProviderId } from "./config";
 import { latestOrderForInvitation, startCheckout, type CustomerContact } from "./orders";
@@ -16,7 +17,7 @@ export function checkoutOffer() {
 }
 
 export type GuestCheckout =
-  | { kind: "ok"; orderNumber: string; amountMinor: number; payUrl: string }
+  | { kind: "ok"; orderNumber: string; amountMinor: number; payUrl: string; manual?: true }
   | { kind: "unavailable" | "not_found" | "incomplete" | "already_paid" };
 
 export async function beginGuestCheckout(invitationId: string, accessToken: string, provider: ProviderId, contact: CustomerContact): Promise<GuestCheckout> {
@@ -24,13 +25,24 @@ export async function beginGuestCheckout(invitationId: string, accessToken: stri
   if (config.priceMinor === null || config.siteUrl === null || !availableProviders(config).includes(provider)) return { kind: "unavailable" };
   const siteUrl = config.siteUrl;
   const priceMinor = config.priceMinor;
-  const result = await withDatabaseTransaction((db) =>
-    startCheckout(db, { invitationId, tokenHash: hashAccessToken(accessToken), contact, priceMinor, currency: config.currency }),
-  );
+  let onOrderPage = false;
+  const result = await withDatabaseTransaction(async (db) => {
+    const opened = await startCheckout(db, { invitationId, tokenHash: hashAccessToken(accessToken), contact, priceMinor, currency: config.currency });
+    if (opened.kind !== "ok") return opened;
+    if (provider === "manual") {
+      await ensureManualPayment(db, opened.order.id);
+      onOrderPage = true;
+    } else {
+      // A receipt under review must not be followed by a second charge.
+      onOrderPage = (await dropIdleManualPayment(db, opened.order.id)) === "in_review";
+    }
+    return opened;
+  });
   if (result.kind !== "ok") return result;
 
   const { order, locale } = result;
   const returnUrl = `${siteUrl}/${locale}/order/${invitationId}`;
+  if (onOrderPage) return { kind: "ok", orderNumber: order.orderNumber, amountMinor: order.amountMinor, payUrl: `/${locale}/order/${invitationId}`, manual: true };
   const payUrl = provider === "payme"
     ? buildPaymeCheckoutUrl(config.payme!, order.orderNumber, order.amountMinor, returnUrl, locale as InvitationLocale)
     : buildClickPayUrl(config.click!, order.orderNumber, order.amountMinor, returnUrl);
