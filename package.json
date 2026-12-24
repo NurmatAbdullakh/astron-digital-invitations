@@ -9,23 +9,30 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node-pg-migrate up --migrations-dir migrations",
-    "test:unit": "tsx --test src/server/db/config.test.ts"
+    "test:unit": "tsx --test \"src/**/*.test.ts\"",
+    "test:integration": "tsx --test \"src/**/*.itest.ts\"",
+    "validate": "node scripts/validate-tasks.mjs",
+    "shots": "node scripts/template-shots.mjs",
+    "dashboard:build": "node scripts/generate-dashboard.mjs",
+    "dashboard:serve": "node scripts/serve-dashboard.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "node-pg-migrate": "^7.9.1",
     "pg": "^8.16.3",
-    "node-pg-migrate": "^7.9.1"
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.5",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
-    "typescript": "^5.9.0",
-    "@types/pg": "^8.15.5",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.0"
   }
 }

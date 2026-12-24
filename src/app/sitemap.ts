@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { invitationTemplates } from "@/lib/invitations/templates";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const locales = ["uz", "ru", "en"] as const;
-const templates = ["botanical", "editorial", "minimal"] as const;
 const routes = ["/templates", "/wedding", "/birthday", "/family", "/corporate", "/graduation"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       }
     }))
   );
-  const templateRoutes = templates.flatMap((template) =>
+  const templateRoutes = invitationTemplates.map((template) => template.id).flatMap((template) =>
     locales.map((locale) => ({
       url: `${siteUrl}/${locale}/templates/${template}`,
       changeFrequency: "monthly" as const,

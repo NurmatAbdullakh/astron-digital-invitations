@@ -1,0 +1,97 @@
+import { isInvitationTemplateId, type InvitationTemplateId } from "./templates";
+
+// Shared draft contract: the builder uses it before sending, the API uses it
+// as the authoritative validation before anything reaches PostgreSQL.
+
+export const invitationLocales = ["uz", "ru", "en"] as const;
+export type InvitationLocale = (typeof invitationLocales)[number];
+
+export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
+export type InvitationEventType = (typeof invitationEventTypes)[number];
+
+export const invitationDetailLimits = { title: 90, hosts: 70, venue: 80, address: 140, message: 220 } as const;
+
+export type InvitationDetails = {
+  title: string;
+  hosts: string;
+  date: string;
+  time: string;
+  venue: string;
+  address: string;
+  message: string;
+};
+
+export type InvitationDraftInput = {
+  locale: InvitationLocale;
+  eventType: InvitationEventType;
+  templateId: InvitationTemplateId;
+  details: InvitationDetails;
+};
+
+export type DraftValidationResult = { ok: true; value: InvitationDraftInput } | { ok: false; field: string };
+
+export function isValidIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+export function isValidTime(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+// Control characters other than line breaks have no place in invitation text.
+const controlCharacters = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+
+/**
+ * Validates a draft. Drafts may be incomplete (no names or date yet); the
+ * stricter completeness check belongs to checkout/publishing.
+ */
+export function validateInvitationDraft(raw: unknown): DraftValidationResult {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, field: "body" };
+  const input = raw as Record<string, unknown>;
+
+  if (!invitationLocales.includes(input.locale as InvitationLocale)) return { ok: false, field: "locale" };
+  if (!invitationEventTypes.includes(input.eventType as InvitationEventType)) return { ok: false, field: "eventType" };
+  if (!isInvitationTemplateId(input.templateId)) return { ok: false, field: "templateId" };
+
+  const details = input.details;
+  if (!details || typeof details !== "object" || Array.isArray(details)) return { ok: false, field: "details" };
+  const source = details as Record<string, unknown>;
+  const allowed = new Set(["title", "hosts", "date", "time", "venue", "address", "message"]);
+  for (const key of Object.keys(source)) if (!allowed.has(key)) return { ok: false, field: `details.${key}` };
+
+  const text = (key: keyof InvitationDetails) => {
+    const value = source[key] ?? "";
+    return typeof value === "string" ? value : null;
+  };
+  const result = {} as InvitationDetails;
+  for (const key of ["title", "hosts", "venue", "address", "message"] as const) {
+    const value = text(key);
+    if (value === null || value.length > invitationDetailLimits[key] || controlCharacters.test(value)) {
+      return { ok: false, field: `details.${key}` };
+    }
+    result[key] = value;
+  }
+  const date = text("date");
+  if (date === null || (date !== "" && !isValidIsoDate(date))) return { ok: false, field: "details.date" };
+  const time = text("time");
+  if (time === null || (time !== "" && !isValidTime(time))) return { ok: false, field: "details.time" };
+  result.date = date;
+  result.time = time;
+
+  return {
+    ok: true,
+    value: {
+      locale: input.locale as InvitationLocale,
+      eventType: input.eventType as InvitationEventType,
+      templateId: input.templateId,
+      details: result,
+    },
+  };
+}
+
+/** A draft is ready to be ordered/published once the required fields are present. */
+export function isInvitationComplete(details: InvitationDetails) {
+  return details.hosts.trim().length > 0 && isValidIsoDate(details.date);
+}

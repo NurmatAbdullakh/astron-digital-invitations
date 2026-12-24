@@ -158,47 +158,53 @@ Deliver small, reviewable vertical slices. Every slice gets its own PR, migratio
 
 ### Phase 2 — Guest draft and durable invitation
 
-- Create server-side draft/order without requiring registration.
-- Issue secure guest access/edit token; store only its hash.
-- Autosave/sync wizard draft to the server without losing the current local draft.
-- Add recovery and validation behavior.
-- Add unique opaque slug allocation and stable public record lookup.
-- Keep drafts private and non-indexable.
+Implemented in TASK-ASTRON-DRAFT-001 (`feat/phase-2-guest-drafts`); order creation moves to Phase 3 with pricing.
+
+- [x] Create server-side draft without requiring registration.
+- [x] Issue secure guest access/edit token; store only its hash.
+- [x] Autosave/sync wizard draft to the server without losing the current local draft.
+- [x] Add recovery and validation behavior (same-browser recovery; cross-device recovery is open).
+- [x] Add unique opaque slug allocation and stable public record lookup (published-only).
+- [x] Keep drafts private and non-indexable.
 
 ### Phase 3 — Checkout and provider adapters
 
-- Add server-side product/package pricing and immutable order amount/currency snapshot.
-- Define provider-neutral payment interface.
-- Implement Click and Payme adapters from their current official merchant documentation.
-- Implement provider callback authentication, transaction verification, idempotency, amount/currency checks, and replay protection.
-- Test sandbox callbacks and all failure/retry states.
-- Production mode must fail closed if merchant configuration is absent; no mock-success fallback.
+Implemented in TASK-ASTRON-CHECKOUT-001 (`feat/phase-3-4-checkout-publishing`).
+
+- [x] Add server-side product/package pricing and immutable order amount/currency snapshot (`INVITATION_PRICE_UZS`, one package for now).
+- [x] Define provider-neutral payment interface (orders/payments/payment_events; adapters only translate protocol to `markPaidAndPublish` / `releaseOrder`).
+- [x] Implement Click and Payme adapters from their merchant protocols (Click SHOP API Prepare/Complete, Payme Merchant API JSON-RPC). Re-verify against current official docs at onboarding.
+- [x] Implement provider callback authentication, transaction verification, idempotency, amount/currency checks, and replay protection.
+- [x] Test callbacks and failure/retry states (simulated signed callbacks on PostgreSQL; provider sandbox runs need merchant test credentials).
+- [x] Production mode fails closed if price, merchant configuration or an HTTPS site URL is absent; no mock-success fallback.
 
 ### Phase 4 — Publication and customer delivery
 
-- Publish only after verified successful payment.
-- Serve the invitation by stable opaque slug from PostgreSQL.
-- Generate QR codes pointing only to canonical public URLs.
-- Add copy/share/download actions and a payment-confirmed result page.
-- Define edit-after-payment rules and safe token handling.
-- Keep private states out of sitemap and search indexing.
+- [x] Publish only after verified successful payment (single transaction: payment → order paid → slug → published).
+- [x] Serve the invitation by stable opaque slug from PostgreSQL.
+- [x] Generate QR codes pointing only to canonical public URLs.
+- [x] Add copy/share/download actions and a payment-confirmed result page (`/[locale]/order/[id]`).
+- [x] Define edit-after-payment rules and safe token handling (editable while `pending_payment`, locked from `paid`; token stays in localStorage and the Authorization header).
+- [x] Keep private states out of sitemap and search indexing (`noindex` on order and public pages; neither is in the sitemap).
 
 ### Phase 5 — Admin and operations
 
-- Add protected minimal order/invitation/payment overview.
-- Add search by order ID, customer contact, or slug with access controls.
-- Add append-only payment/publishing event history and structured operational logs.
-- Add retry/reconciliation paths for provider and publication failures.
+Implemented in TASK-ASTRON-ADMIN-001 (`feat/phase-5-6-admin-hardening`).
+
+- [x] Add protected minimal order/invitation/payment overview (`/admin`, HTTP Basic, off unless configured, lockout after 20 failed logins per IP).
+- [x] Add search by order ID, customer contact, or slug with access controls.
+- [x] Add append-only payment/publishing event history (`payment_events`, `audit_events`, shown per order) and operational logs without secrets or payloads.
+- [ ] Add retry/reconciliation paths for provider and publication failures — providers drive reconciliation (Payme `CheckTransaction`/`GetStatement`, Click retries); manual tools wait for real incidents and a support process (see launch checklist).
 
 ### Phase 6 — Production hardening and release readiness
 
-- Complete responsive and accessibility QA.
-- Add unit, integration, callback replay, authorization, and end-to-end tests.
-- Add rate limiting and abuse protection for public endpoints.
-- Review XSS, IDOR, token leakage, open redirects, webhook forgery/replay, and secret handling.
-- Verify backups/restore, migrations, health checks, monitoring, and deployment rollback.
-- Update README, environment example, operations/runbook, privacy and payment terms.
-- Product Owner performs final demo/acceptance and explicitly approves production credentials and deployment.
+- [x] Complete responsive and accessibility QA (390 px and desktop for builder, checkout, order page; keyboard focus styles; live regions for status).
+- [x] Add unit, integration, callback replay, authorization, and end-to-end tests (simulated provider callbacks; sandbox run pending credentials).
+- [x] Add rate limiting and abuse protection for public endpoints.
+- [x] Review XSS, IDOR, token leakage, open redirects, webhook forgery/replay, and secret handling (`docs/security/ISSUE-6-SECURITY-REVIEW.md`).
+- [ ] Verify backups/restore, migrations, health checks, monitoring, and deployment rollback — on the VPS, see `docs/operations/LAUNCH-CHECKLIST.md`.
+- [x] Update README, environment example, operations/runbook. Privacy and payment terms text needs the Product Owner / legal.
+- [ ] Product Owner performs final demo/acceptance and explicitly approves production credentials and deployment.
 
 ## 6. Proposed initial technical decisions
 

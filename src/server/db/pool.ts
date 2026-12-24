@@ -5,7 +5,6 @@ import { getDatabaseConfig } from "./config";
 
 declare global {
   // Reuse the pool across Next.js development reloads.
-  // eslint-disable-next-line no-var
   var astronDatabasePool: Pool | undefined;
 }
 
