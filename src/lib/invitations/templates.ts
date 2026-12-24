@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum" | "spectral";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -137,20 +137,21 @@ export const invitationTemplates = [
     id: "confetti", order: 6,
     name: { uz: "Konfetti", ru: "Конфетти", en: "Confetti" },
     description: {
-      uz: "Yorqin ranglar, katta harflar va konfetti — quvnoq bayram uchun",
-      ru: "Яркие цвета, крупные буквы и конфетти — для весёлого праздника",
-      en: "Bright colours, big letters and confetti — for a joyful party",
+      uz: "Qirqma qog‘oz sharlar, tort va konfetti — quvnoq bayram uchun",
+      ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
+      en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
     },
     recommendedFor: ["birthday", "graduation"],
-    fonts: { heading: "unbounded", body: "manrope" },
+    fonts: { heading: "nunito", script: "caveat", body: "manrope" },
+    // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
     tokens: {
-      bg: "#FFF3D1", surface: "#FFFFFF", soft: "#FFE7A8", ink: "#1D1A38", muted: "#4A4668",
-      accent: "#C8285A", accentInk: "#FFFFFF", line: "#1D1A38",
-      heroBg: "#FFF3D1", heroInk: "#1D1A38", heroAccent: "#C8285A",
-      deco: ["#FFB020", "#5BA3FF", "#14A38B", "#E8487A"],
+      bg: "#FFF4E6", surface: "#FFFDF9", soft: "#FFE9DC", ink: "#23204A", muted: "#565275",
+      accent: "#BC322C", accentInk: "#FFFFFF", line: "#F1D9C3",
+      heroBg: "#FFF4E6", heroInk: "#23204A", heroAccent: "#BC322C",
+      deco: ["#FF6F61", "#35A98B", "#FFC233", "#857BE0"],
     },
-    shape: { radius: "20px", controlRadius: "999px", border: "2px solid var(--t-ink)", shadow: "6px 6px 0 var(--t-ink)" },
-    envelope: { paper: "#FFD6E2", paperDeep: "#FFC2D3", flap: "#FFB3C8", seal: "#FFB020", sealDeep: "#E89A0C", sealInk: "#1D1A38", sealShape: "star" },
+    shape: { radius: "26px", controlRadius: "999px", border: "0", shadow: "0 14px 26px -12px rgba(58,30,40,.34)" },
+    envelope: { paper: "#23204A", paperDeep: "#17153A", flap: "#2F2B63", seal: "#FFC233", sealDeep: "#EDA10C", sealInk: "#23204A", sealShape: "star" },
   },
   {
     id: "summit", order: 7,
@@ -222,6 +223,8 @@ const fontStacks: Record<TemplateFontKey, string> = {
   elMessiri: 'var(--font-el-messiri), "El Messiri", Georgia, serif',
   prata: 'var(--font-prata), "Prata", Georgia, "Times New Roman", serif',
   unbounded: 'var(--font-unbounded), "Unbounded", "Arial Black", system-ui, sans-serif',
+  nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
+  caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
 

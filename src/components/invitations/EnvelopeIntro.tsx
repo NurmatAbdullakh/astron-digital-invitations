@@ -5,6 +5,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 type Stage = "sealed" | "opening" | "open";
 
 // Fixed (not random) start delays, so the falling pieces look scattered yet render the same everywhere.
+// The popper burst: a fixed fan from the mouth, mostly up and to the sides.
+const burst = Array.from({ length: 80 }, (_, index) => {
+  const angle = ((-200 + ((index * 67) % 240)) * Math.PI) / 180;
+  const reach = 22 + ((index * 37) % 61);
+  return {
+    "--x": `${(Math.cos(angle) * reach).toFixed(1)}vmin`, "--y": `${(Math.sin(angle) * reach * 0.62).toFixed(1)}vmax`,
+    "--rot": `${((index * 97) % 540) - 270}deg`, "--delay": `${(index % 7) * 30}ms`, "--c": ["#FF6F61", "#8FD9C1", "#FFC233", "#B7B0F5", "#FFF4E6"][index % 5],
+  };
+});
+
 const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90, 450, 240, 10, 360, 180, 510, 70, 280, 130, 400, 220, 40, 330, 170, 460, 110, 250];
 
 /**
@@ -20,15 +30,17 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * they rise away and the night sky fades in.
  * `variant="vellum"` (minimal v2): a translucent vellum wrapper with a paper band and a stamp lies
  * over the invitation; the band slips off and the vellum slides up and away.
+ * `variant="popper"` (confetti v2): a party popper on three paper sheets; it bursts confetti and a
+ * round hole grows from its mouth through the sheets.
  * `variant="cover"` (editorial v2): the closed magazine; its front cover (`cover`) flips open on the spine.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum"; cover?: ReactNode }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper"; cover?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -74,6 +86,13 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
             <>
               <div className="intro-dusk" />
               {[0, 1, 2, 3, 4].map((n) => <i key={n} className="intro-lantern" style={{ "--n": n } as React.CSSProperties}><b /></i>)}
+            </>
+          ) : variant === "popper" ? (
+            <>
+              <div className="pop-sheet pop-sheet--mint" />
+              <div className="pop-sheet pop-sheet--coral" />
+              <div className="pop-sheet pop-sheet--ink" />
+              <div className="pop-burst">{stage === "opening" && burst.map((piece, index) => <i key={index} style={piece as React.CSSProperties} />)}</div>
             </>
           ) : variant === "vellum" ? (
             <div className="vellum-sheet"><div className="vellum-band" /></div>

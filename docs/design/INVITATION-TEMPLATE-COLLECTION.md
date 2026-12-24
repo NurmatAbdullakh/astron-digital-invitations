@@ -1036,3 +1036,40 @@ Supersedes §4.3.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/minimal-{390,1280,intro-390}.jpg`.
+
+### 10.11 `confetti`: "Paper party" (Конфетти / Konfetti) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.6.
+
+| | |
+|---|---|
+| Mood | A joyful birthday table made of cut paper: bright, tactile, bouncy, for children and adults alike. |
+| References in words (nothing copied) | Paper-cut collage with drop shadows, pennant garlands, pop-up cards, fan rosettes, bakery-window cakes. No characters or brands. |
+| Signature moment | A party popper on an ink sheet. It bursts 80 pieces of paper confetti and a round hole grows from its mouth through three sheets (ink, coral, mint) onto the invitation. A real button (the popper, with the initials) opens it, or it opens after 2.8 s. |
+| Composition, 390 px | Bunting → balloon bunches at the sides → age rosette (a star without an age) → kicker → names → handwritten title → ticket (day stub, weekday, time, venue) → three-tier cake with candles on four paper hills. |
+| Composition, 1280 px | Bunting across, balloons in the corners; rosette, names and ticket on the left, a large cake on the right, hills full width. |
+| Motion | Balloons rise then float, the cake drops tier by tier, candles flicker, names pop; blocks bounce in on scroll; parallax on balloons. Ambient loops pause off screen. |
+
+**Palette** (contrast in `templates.test.ts`): cream `#FFF4E6`, paper `#FFFDF9`, ink `#23204A`, muted `#565275`, coral ink `#BC322C` (text, buttons); coral `#FF6F61`, mint `#35A98B`/`#8FD9C1`, sunflower `#FFC233`, lilac `#857BE0` (art).
+
+**Type:** Nunito 700–900 (names, headings, numerals; all Uzbek letters, Latin and Cyrillic), Caveat 700 (title, joiner, closing), Manrope (labels). Caveat has no U+02BB, so U+2018 is shown (as in heritage).
+
+**Art:** `docs/design/templates-v2/generate-confetti-art.mjs` → `public/templates/confetti/` (bunting, flags, two balloon bunches, four countdown balloons, cake in three tiers and flames, hills, rosette, streamer, gifts, cupcake, popper, scallop, scatter, paper): ≈ 47 KB raw, ≈ 16 KB gzip.
+
+**Sections:** message on a taped letter under three balloons; date as a calendar page; countdown in four balloons; place card with presents; cupcake and signature; ink footer with a scalloped edge and bunting.
+
+**Motion** is off with `prefers-reduced-motion` (the popper is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — a gap between the ticket and the cake, a weak popper and footer; 2 — section flags did not render, the cake floated on desktop and was cut off in the preview frame; 3 — desktop hills covered the ticket.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 8 |
+| Emotional impact | 9 |
+| Typography | 8 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/confetti-{390,1280,intro-390}.jpg`.

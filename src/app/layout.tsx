@@ -10,6 +10,7 @@ import "./templates-botanical.css";
 import "./templates-heritage.css";
 import "./templates-night.css";
 import "./templates-minimal.css";
+import "./templates-confetti.css";
 import "./templates-editorial.css";
 import "./telegram.css";
 import { templateFontVariables } from "./template-fonts";

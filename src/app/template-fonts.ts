@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Great_Vibes, IBM_Plex_Mono, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Nunito, Playfair, Prata, Spectral, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -30,6 +30,14 @@ export const spectral = Spectral({
   variable: "--font-spectral", display: "swap", preload: false,
 });
 
+// Confetti v2: round, heavy Nunito for names and numerals, Caveat for the handwritten lines.
+export const nunito = Nunito({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["700", "800", "900"], variable: "--font-nunito", display: "swap", preload: false,
+});
+export const caveat = Caveat({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "700", variable: "--font-caveat", display: "swap", preload: false,
+});
+
 export const prata = Prata({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-prata", display: "swap", preload: false,
 });
@@ -48,4 +56,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable].join(" ");

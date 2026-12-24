@@ -56,8 +56,6 @@ test("text colours meet WCAG AA (spec §3.3)", () => {
   for (const { id, tokens: t } of invitationTemplates) {
     for (const text of ["ink", "muted", "accent"] as const) {
       for (const background of ["bg", "surface", "soft"] as const) {
-        // Confetti's accent never sits on soft (spec §3.3: labels on tiles use ink).
-        if (id === "confetti" && text === "accent" && background === "soft") continue;
         const ratio = contrast(t[text], t[background]);
         assert.ok(ratio >= 4.5, `${id}: ${text} on ${background} is ${ratio.toFixed(2)}`);
       }
@@ -84,9 +82,13 @@ test("other text pairs used by the templates meet AA", () => {
     ["editorial seal initials", "#FFFFFF", "#C0301A", 4.5],
     ["editorial art vermilion on ink", "#E8462A", "#121110", 4.5],
     ["editorial ink on the vermilion cover", "#121110", "#E8462A", 4.5],
-    ["confetti ink on yellow chip", "#1D1A38", "#FFB020", 4.5],
-    ["confetti ink on blue chip", "#1D1A38", "#5BA3FF", 4.5],
-    ["confetti ink on green chip", "#1D1A38", "#14A38B", 4.5],
+    // confetti v2: numerals on the four paper balloons, kicker chip, clock pill, footer
+    ["confetti ink on coral balloon", "#23204A", "#FF9488", 4.5],
+    ["confetti ink on mint balloon", "#23204A", "#8FD9C1", 4.5],
+    ["confetti ink on sunflower", "#23204A", "#FFC233", 4.5],
+    ["confetti ink on lilac balloon", "#23204A", "#C3BDF8", 4.5],
+    ["confetti cream on ink", "#FFF4E6", "#23204A", 4.5],
+    ["confetti sunflower link on ink", "#FFC233", "#23204A", 4.5],
     ["summit ink on hero accent", "#0F1720", "#7D97FF", 4.5],
     ["summit hero muted", "#C9CED6", "#0F1720", 4.5],
     ["campus navy on yellow ribbon", "#102A43", "#F2B705", 4.5],

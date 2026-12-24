@@ -64,3 +64,19 @@ Redo the remaining templates at the v2 level, one section and one commit per tem
 - Not verified: a real phone, Telegram's in-app browser (`backdrop-filter` of the vellum), the builder preview. No QA run.
 - Open PO decisions: the new catalogue description (uz/ru/en); the cinnabar accent instead of the old plum; the monogram of a family line takes its first and last word (e.g. «Karimovlar oilasi» → K, O).
 
+## confetti («Конфетти», paper party) — IN_REVIEW
+- Spec: `docs/design/INVITATION-TEMPLATE-COLLECTION.md` §10.11.
+- Original art from `generate-confetti-art.mjs`; hero, `templates-confetti.css`, party-popper intro (`EnvelopeIntro variant="popper"`), registry tokens and description, Nunito and Caveat fonts.
+- No new data fields, API, migrations or dependencies. The template id and its event types are unchanged.
+
+### Acceptance criteria
+- [x] Original art, ≤ 60 KB gzip (≈ 16 KB).
+- [x] Distinct intro, reveal motion, `prefers-reduced-motion` respected.
+- [x] uz/ru/en and the template's event types use the existing fields; long names fit at 390 and 360 px.
+- [ ] Product Owner approves the design on the stand.
+
+### Handoff notes
+- Same branch `feat/templates-v2-rest`, committed locally, not pushed.
+- Verified: tsc, eslint, `npm run validate`, unit tests, build; screenshots at 390, 360 and 1280, intro, opening and reduced motion at 390, catalogue card, preview page.
+- Not verified: a real phone, Telegram's in-app browser and older Safari (the hole animation needs CSS `@property`), the builder preview. No QA run.
+- Open PO decisions: the new catalogue description (uz/ru/en); confetti stays for birthday and graduation only; Caveat shows ‘ in place of ʻ.
