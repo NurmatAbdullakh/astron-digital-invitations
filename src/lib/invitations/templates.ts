@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "unbounded" | "plexMono" | "playfairCut";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -62,15 +62,16 @@ export const invitationTemplates = [
       en: "Like a magazine cover: big type and a strict grid",
     },
     recommendedFor: ["wedding", "birthday", "corporate"],
-    fonts: { heading: "playfair", body: "manrope" },
+    fonts: { heading: "playfair", body: "manrope", script: "playfairCut" },
+    // v2 «Журнал» (spec §10.8): ink, paper and one vermilion. deco: the brighter vermilion of the art, never small text.
     tokens: {
-      bg: "#F5F0E8", surface: "#FFFFFF", soft: "#EDE4D8", ink: "#1B1916", muted: "#5C554D",
-      accent: "#A3442A", accentInk: "#FFFFFF", line: "#D9CFC2",
-      heroBg: "#F5F0E8", heroInk: "#1B1916", heroAccent: "#A3442A",
-      deco: ["#A3442A"],
+      bg: "#FAF7F1", surface: "#FFFFFF", soft: "#F1ECE2", ink: "#121110", muted: "#57514A",
+      accent: "#C0301A", accentInk: "#FFFFFF", line: "#D8D0C2",
+      heroBg: "#FAF7F1", heroInk: "#121110", heroAccent: "#C0301A",
+      deco: ["#E8462A"],
     },
     shape: { radius: "0px", controlRadius: "0px", border: "1px solid var(--t-ink)", shadow: "none" },
-    envelope: { paper: "#EFE7DA", paperDeep: "#E3D8C8", flap: "#E8DECF", seal: "#1B1916", sealDeep: "#1B1916", sealInk: "#F5F0E8", sealShape: "square" },
+    envelope: { paper: "#FAF7F1", paperDeep: "#F1ECE2", flap: "#E8E1D4", seal: "#C0301A", sealDeep: "#8E2110", sealInk: "#FFFFFF", sealShape: "star" },
   },
   {
     id: "minimal", order: 3,
@@ -210,6 +211,7 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
 
 const fontStacks: Record<TemplateFontKey, string> = {
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
+  playfairCut: 'var(--font-playfair-cut), var(--font-serif), Georgia, serif',
   playfair: 'var(--font-serif), "Playfair Display", Georgia, "Times New Roman", serif',
   cormorant: 'var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif',
   greatVibes: 'var(--font-great-vibes), "Great Vibes", var(--font-cormorant), Georgia, cursive',

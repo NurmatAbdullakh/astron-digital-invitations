@@ -8,6 +8,7 @@ import "./motion.css";
 import "./templates.css";
 import "./templates-botanical.css";
 import "./templates-heritage.css";
+import "./templates-editorial.css";
 import "./telegram.css";
 import { templateFontVariables } from "./template-fonts";
 import TelegramBridge from "@/components/telegram/TelegramBridge";

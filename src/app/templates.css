@@ -77,60 +77,7 @@
 
 /* 1 · botanical: see templates-botanical.css (v2 art direction). */
 
-/* ═════════════ 2 · editorial ═════════════ */
-.ed-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:calc(20 * var(--u));padding:calc(20 * var(--u))}
-.ed-mast-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:calc(10 * var(--u));border-bottom:1px solid var(--t-ink);font:700 calc(11 * var(--u))/1.4 var(--t-font-body);letter-spacing:.18em}
-.ed-mast-sub{padding-top:calc(8 * var(--u));font:700 calc(11 * var(--u))/1.5 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted)}
-.tpl-hero--editorial .tpl-names{--fs-s:76;--fs-m:60;--fs-l:44;--cw:.72;--avail:calc(100cqi - 40 * var(--u));margin-top:calc(14 * var(--u));font-weight:600;line-height:.92;letter-spacing:-.02em;color:var(--t-ink)}
-.tpl-hero--editorial .tpl-joiner{display:inline;margin-right:.2em;font-size:.45em;font-style:italic;font-weight:400;letter-spacing:0;color:var(--t-accent)}
-.tpl-hero--editorial .tpl-line2 .tpl-name{display:inline}
-.ed-cover{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:5/4;background:var(--t-accent)}
-.ed-cover::after{content:"";position:absolute;inset:calc(12 * var(--u));border:1px solid color-mix(in srgb,var(--t-accent-ink) 35%,transparent)}
-.ed-cover span{font:italic 400 60cqi/1 var(--t-font-heading);color:color-mix(in srgb,var(--t-accent-ink) 35%,transparent);transform:translateY(4%)}
-.ed-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-self:end;border-top:1px solid var(--t-ink);border-bottom:1px solid var(--t-ink)}
-.ed-strip>div{min-width:0;padding:calc(12 * var(--u)) calc(10 * var(--u))}
-.ed-strip>div+div{border-left:1px solid var(--t-ink)}
-.ed-strip dt{font:700 calc(11 * var(--u))/1.3 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted)}
-.ed-strip dd{margin-top:4px;font:500 calc(18 * var(--u))/1.25 var(--t-font-heading);overflow-wrap:break-word}
-@container (min-width:1024px){
-  .ed-layout{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr auto;column-gap:28px;padding:32px 48px 40px}
-  .ed-mast,.ed-strip{grid-column:1/-1}
-  .tpl-hero--editorial .tpl-names{--u:1px;--fs-s:150;--fs-m:120;--fs-l:88;--avail:calc(56cqi - 48px);grid-column:1/8;align-self:center;margin:0}
-  .ed-cover{grid-column:8/13;grid-row:2;aspect-ratio:auto;min-height:360px;max-height:78vh}
-  .ed-cover span{font-size:26cqi}
-}
-[data-template=editorial] .tpl-block,[data-template=editorial] .tpl-place-card,[data-template=editorial] .tpl-closing{text-align:left;align-items:flex-start}
-[data-template=editorial] .tpl-head{align-items:stretch;gap:6px}
-.ed-mark{display:flex;align-items:center;gap:14px}
-.ed-mark i{font:italic 400 22px/1 var(--t-font-heading);color:var(--t-accent)}
-.ed-mark span{flex:1;height:1px;background:var(--t-ink)}
-[data-template=editorial] .tpl-head h2{font-weight:700;font-size:34px}
-[data-template=editorial] .tpl-card{background:none;border:0;box-shadow:none;padding:0}
-[data-template=editorial] .tpl-message-text{max-width:none;margin:0;font:italic 400 24px/1.4 var(--t-font-heading);text-align:left}
-[data-template=editorial] .tpl-message-text[data-long]::first-letter{float:left;margin:6px 10px 0 0;font:normal 700 88px/.8 var(--t-font-heading);color:var(--t-accent)}
-[data-template=editorial] .tpl-date-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0}
-[data-template=editorial] .tpl-date-day{padding-right:16px}
-[data-template=editorial] .tpl-date-time{padding-left:16px;border-left:1px solid var(--t-ink);text-align:left}
-[data-template=editorial] .tpl-date-full,[data-template=editorial] .tpl-date-value{display:block;font-weight:600;font-size:30px;line-height:1.15;color:var(--t-ink)}
-[data-template=editorial] .tpl-date-time .tpl-date-label{display:block;margin-bottom:6px}
-[data-template=editorial] :is(.tpl-date-weekday,.tpl-date-label){font:700 12px/1.3 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted)}
-[data-template=editorial] .tpl-date-phrase{display:none}
-[data-template=editorial] .tpl-count{gap:0}
-[data-template=editorial] .tpl-count-cell{align-items:flex-start;padding:4px 10px}
-[data-template=editorial] .tpl-count-cell+.tpl-count-cell{border-left:1px solid var(--t-ink)}
-[data-template=editorial] .tpl-count-cell:first-child{padding-left:0}
-[data-template=editorial] .tpl-count-num{font-weight:600;font-size:34px}
-[data-template=editorial] .tpl-count-label{font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--t-muted)}
-@container (min-width:768px){[data-template=editorial] .tpl-count-num{font-size:46px}}
-[data-template=editorial] .tpl-place-venue{font-weight:600}
-[data-template=editorial] .tpl-map{background:var(--t-ink);color:var(--t-bg);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-[data-template=editorial] .tpl-map-arrow{display:inline}
-[data-template=editorial] .tpl-closing{padding-top:24px;border-top:1px solid var(--t-ink)}
-[data-template=editorial] .tpl-closing-line{font-style:italic}
-[data-template=editorial] .tpl-signature{font-weight:700;font-size:26px}
-[data-template=editorial] .tpl-footer{background:var(--t-ink);color:var(--t-bg);border:0;--t-focus:var(--t-bg)}
-.ed-footer-mast{font:700 40px/1 var(--t-font-heading);letter-spacing:.12em;margin-bottom:10px}
-[data-template=editorial] .tpl-footer-link{color:var(--t-bg)}
+/* 2 · editorial: see templates-editorial.css (v2 art direction). */
 
 /* ═════════════ 3 · minimal ═════════════ */
 .mi-layout{display:flex;flex-direction:column;justify-content:space-between;gap:calc(32 * var(--u));padding:calc(24 * var(--u))}
@@ -363,8 +310,6 @@
 
 /* ───────────── Envelope seals ───────────── */
 [data-template=botanical] .envelope-seal{font-style:italic;font-size:22px}
-[data-template=editorial] .envelope-seal{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:2px;background:var(--t-env-seal);font-style:italic;font-size:20px}
-[data-template=editorial] .envelope-seal::after{content:"";position:absolute;inset:5px;border:1px solid #A3442A;pointer-events:none}
 [data-template=minimal] .envelope-seal{width:60px;height:60px;margin:-30px 0 0 -30px;background:var(--t-env-seal);font-weight:500;font-size:16px}
 [data-template=night] .envelope-seal{font-size:20px}
 [data-template=confetti] .envelope-seal{width:72px;height:72px;margin:-36px 0 0 -36px;background:var(--t-env-seal);font-weight:700;font-size:16px;clip-path:polygon(50.0% 0.0%,60.4% 11.4%,75.0% 6.7%,78.3% 21.7%,93.3% 25.0%,88.6% 39.6%,100.0% 50.0%,88.6% 60.4%,93.3% 75.0%,78.3% 78.3%,75.0% 93.3%,60.4% 88.6%,50.0% 100.0%,39.6% 88.6%,25.0% 93.3%,21.7% 78.3%,6.7% 75.0%,11.4% 60.4%,0.0% 50.0%,11.4% 39.6%,6.7% 25.0%,21.7% 21.7%,25.0% 6.7%,39.6% 11.4%)}
@@ -398,9 +343,6 @@
 @media(prefers-reduced-motion:no-preference){
   /* Entrances start when the envelope opens (or on load where there is no envelope). */
   .tpl-page:not(:has(.is-sealed)) .tpl-hero[data-mode=page]{--d0:.55s}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-names>*{--rise:40%;display:block;animation:tpl-rise .7s var(--ease-paper) both;animation-delay:var(--d0)}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-names>.tpl-line2{animation-delay:calc(var(--d0) + 90ms)}
-  .tpl-page:not(:has(.is-sealed)) .tpl-hero--editorial .ed-cover{animation:tpl-settle 1.2s var(--ease-paper) var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-date{animation:tpl-rise .8s var(--ease-paper) var(--d0) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--minimal .mi-side{animation:tpl-rise .8s var(--ease-paper) calc(var(--d0) + 150ms) both}
   .tpl-page:not(:has(.is-sealed)) .tpl-hero--night .ni-moon{animation:tpl-fade 1.2s ease var(--d0) both}

@@ -919,3 +919,42 @@ At 390 px the botanical preview clipped «Мирджалол» on the right: Cyr
 **Self-critique** (3 rounds; 390 and 1280): 1 — the animated niche hid the names behind the crown; 2 — weak crest, botanical and Latin long names checked; 3 — the mirrored right spray sat inside the portal, desktop art covered the venue, desktop hero too tall. Final scores: richness 9, originality 9, emotion 9, typography 8, composition 8, craft 8, mobile 9.
 
 **Screenshots:** `docs/design/screenshots/templates-v2/heritage-{390,1280,intro-390}.jpg`.
+
+### 10.8 `editorial`: "The cover" (Журнал / Editorial) — TASK-ASTRON-TEMPLATES-003
+
+Supersedes §4.2.
+
+| | |
+|---|---|
+| Mood | A fashion-magazine special issue about one evening: confident, witty, modern. |
+| References in words (nothing copied) | Two-colour risograph printing, mid-century editorial illustration, didone mastheads, cover lines, folios, pull quotes. No real magazine is imitated. |
+| Signature moment | The closed magazine, printed on vermilion stock, lies over the screen; it flips open on its spine (1.6 s) and the paper page is underneath. A real button (a disc with the initials) opens it, or it opens after 2.6 s. |
+| Composition, 390 px | Issue line (№ = event month, month and year, event) → full-measure masthead → cover lines → the still life with a round sticker → stacked names → ruled date, time, venue and bar code. |
+| Composition, 1280 px | Issue line and masthead across; names and facts on the left, the still life on the right. |
+| Ambient | The sticker burst turns slowly (30 s), paused off screen; parallax on the still life. |
+
+**Masthead** (one short word per event type, uz / ru / en): wedding NIKOH / СОЮЗ / VOWS; birthday BAYRAM / ПОВОД / CHEERS; family OILA / СЕМЬЯ / HOME; corporate KECHA / ВЕЧЕР / GALA; graduation FINAL / ФИНАЛ / FINALE. It is SVG text stretched to the measure, so it never overflows. **Sticker:** Kutamiz! / Ждём вас! / Join us!.
+
+**Palette** (contrast checked in `templates.test.ts`): paper `#FAF7F1`, ink `#121110`, muted `#57514A`, soft `#F1ECE2`, vermilion ink `#C0301A` (text and buttons), bright vermilion `#E8462A` (art, cover stock, large numerals on ink only).
+
+**Type:** Playfair (variable optical size; Latin and Cyrillic) for the masthead, names, numerals and pull quotes; Manrope for labels. U+02BB was checked in the browser.
+
+**Art:** `docs/design/templates-v2/generate-editorial-art.mjs` → `public/templates/editorial/` (still life of calla lilies, anemones, a ribbed vase, coupes and cherries; spots `coupes`, `bloom`, `stem`; burst, bar code, paper): ≈ 160 KB raw, ≈ 33 KB gzip. The bar code is random and encodes nothing.
+
+**Sections:** pull quote with a bloom; numbered folios; a date spread with a huge numeral; countdown on a full-bleed ink spread; place with two coupes; a back page with a calla stem; ink footer.
+
+**Motion** is off with `prefers-reduced-motion` (the cover is skipped).
+
+**Self-critique** (3 rounds; 390, 360 and 1280): 1 — small art under an empty column, the Uzbek sticker overflowed, Cyrillic "и" hairlines vanished at the largest optical size; 2 — cover lines moved above the art, one facts bar under the names; 3 — the intro looked like the page itself (now vermilion stock), desktop left column centred, the two glasses separated.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotional impact | 8 |
+| Typography | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/editorial-{390,1280,intro-390}.jpg`.

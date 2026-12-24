@@ -12,3 +12,5 @@ Rules:
 - **Our own art:** art drawn in this repo (e.g. `docs/design/templates-v2/generate-*-art.mjs`) is ours and is not listed.
 
 Recorded own art: `public/templates/heritage/*.svg` (TASK-ASTRON-TEMPLATES-002) is drawn from scratch by `generate-heritage-art.mjs`; no copied, traced, stock or AI-generated images.
+
+Recorded own art: `public/templates/editorial/*.svg` (TASK-ASTRON-TEMPLATES-003) is drawn from scratch by `generate-editorial-art.mjs`; no copied, traced, stock or AI-generated images.

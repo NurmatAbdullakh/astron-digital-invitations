@@ -78,6 +78,12 @@ test("other text pairs used by the templates meet AA", () => {
     ["heritage turquoise ink on soft", "#0E605D", "#EFE1C4", 4.5],
     ["heritage cream on door", "#FFF1CF", "#0F2C5C", 4.5],
     ["heritage seal initials", "#17233F", "#E4A11B", 4.5],
+    // editorial v2: paper on ink (countdown, footer) and the vermilion on paper
+    ["editorial paper on ink", "#FAF7F1", "#121110", 4.5],
+    ["editorial vermilion on paper", "#C0301A", "#FAF7F1", 4.5],
+    ["editorial seal initials", "#FFFFFF", "#C0301A", 4.5],
+    ["editorial art vermilion on ink", "#E8462A", "#121110", 4.5],
+    ["editorial ink on the vermilion cover", "#121110", "#E8462A", 4.5],
     ["confetti ink on yellow chip", "#1D1A38", "#FFB020", 4.5],
     ["confetti ink on blue chip", "#1D1A38", "#5BA3FF", 4.5],
     ["confetti ink on green chip", "#1D1A38", "#14A38B", 4.5],

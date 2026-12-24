@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Great_Vibes, IBM_Plex_Mono, Prata, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Great_Vibes, IBM_Plex_Mono, Playfair, Prata, Unbounded } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -23,6 +23,12 @@ export const prata = Prata({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-prata", display: "swap", preload: false,
 });
 
+// Editorial v2 masthead and names: Playfair at its largest optical size (Latin and Cyrillic).
+export const playfairDisplayCut = Playfair({
+  subsets: ["latin", "cyrillic"], style: ["normal", "italic"], axes: ["opsz"],
+  variable: "--font-playfair-cut", display: "swap", preload: false,
+});
+
 export const unbounded = Unbounded({
   subsets: ["latin", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-unbounded", display: "swap", preload: false,
 });
@@ -31,4 +37,4 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable].join(" ");
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, unbounded.variable, plexMono.variable, playfairDisplayCut.variable].join(" ");

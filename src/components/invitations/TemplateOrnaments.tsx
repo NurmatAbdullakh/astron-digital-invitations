@@ -49,6 +49,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
 
 /** Ornament around the message: heritage medallion above, botanical sprig below. */
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
+  if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
   if (template === "heritage" && position === "before") return <span className="he-medallion-mini" aria-hidden="true" />;
   if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
@@ -66,6 +67,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
       </span>
     );
   }
+  if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-dots" aria-hidden="true"><i /><i /><i /></span>;
   return null;
 }
@@ -74,6 +76,6 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "heritage") return <span className="he-footer-band" aria-hidden="true" />;
-  if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON</span>;
+  if (template === "editorial") return <span className="ed-footer-mast" aria-hidden="true">ASTRON<i /></span>;
   return null;
 }

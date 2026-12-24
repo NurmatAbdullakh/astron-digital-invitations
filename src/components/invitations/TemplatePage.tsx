@@ -5,6 +5,7 @@ import { sealText } from "@/lib/invitations/initials";
 import { invitationCopy } from "@/lib/invitations/invitation-copy";
 import { templateStyle, type InvitationTemplateEntry } from "@/lib/invitations/templates";
 import Countdown from "./Countdown";
+import EditorialCover from "./EditorialCover";
 import EnvelopeIntro from "./EnvelopeIntro";
 import { ClosingBlock, DateBlock, MessageBlock, PlaceBlock, TemplateFooter } from "./InvitationBlocks";
 import TemplateHero from "./TemplateHero";
@@ -53,7 +54,7 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   const content = (
     <div className="tpl-root">
       {/* v2 templates: scroll reveal, hero parallax and pausing the ambient motion off screen. */}
-      {(id === "botanical" || id === "heritage") && <TemplateMotion />}
+      {(id === "botanical" || id === "heritage" || id === "editorial") && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
@@ -70,7 +71,8 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   return (
     <Root className="tpl-page" data-template={id} lang={locale} style={templateStyle(template) as CSSProperties}>
       {envelope ? (
-        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : "envelope"}>
+        <EnvelopeIntro openLabel={copy.open} initials={sealText(details.hosts || details.title)} pieces={id === "editorial" ? 0 : id === "confetti" ? 30 : id === "botanical" ? 22 : id === "heritage" ? 18 : 14} variant={id === "botanical" ? "leaves" : id === "heritage" ? "door" : id === "editorial" ? "cover" : "envelope"}
+          cover={id === "editorial" ? <EditorialCover locale={locale} eventType={eventType} details={details} /> : undefined}>
           {content}
         </EnvelopeIntro>
       ) : content}
