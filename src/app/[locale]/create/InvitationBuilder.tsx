@@ -1,18 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { dateParts } from "@/lib/invitations/content";
-import { openExternal } from "@/lib/telegram/webapp";
+import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
+import { confirmClosing, getWebApp, onTelegramReady, openExternal, pushBackHandler } from "@/lib/telegram/webapp";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
 import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
 type Invitation = { type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string };
+const chipCopy = { uz: { show: "Ko‘rish", hide: "Tahrirlash" }, ru: { show: "Обзор", hide: "Изменить" }, en: { show: "Preview", hide: "Edit" } } as const;
+// Tapping a footer button must not blur the field first: the layout would move under the finger.
+const keepFocus = (event: PointerEvent) => event.preventDefault();
 const steps: StepKey[] = ["hosts", "title", "date", "time", "venue", "message", "review"];
 const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
 
@@ -113,6 +118,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [paidHref, setPaidHref] = useState("");
   const [askPending, setAskPending] = useState(false);
   const dirty = useRef(false);
+  const [unsent, setUnsent] = useState(false);
+  const keyboardOpen = useKeyboardViewport();
+  const stepArea = useRef<HTMLDivElement>(null);
   const storageKey = `astron:invitation-draft:v2:${locale}:${type}:${templateId}`;
 
   useEffect(() => {
@@ -186,10 +194,33 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     return () => window.clearTimeout(timer);
   }, [draftLoaded, form, persist]);
 
+  // Telegram BackButton: close the preview, then walk back through the steps; on step 1 the bridge leaves.
+  useEffect(() => {
+    if (!previewOpen && stepIndex === 0) return;
+    return pushBackHandler(() => {
+      if (previewOpen) { setPreviewOpen(false); return; }
+      setError(""); setNotice("");
+      setStepIndex((current) => Math.max(current - 1, 0));
+    });
+  }, [previewOpen, stepIndex]);
+
+  // Clients older than 7.7 cannot block the closing swipe: ask while there are edits.
+  useEffect(() => {
+    if (!unsent) return;
+    let undo = confirmClosing(getWebApp());
+    const off = onTelegramReady(() => { undo = confirmClosing(getWebApp()); });
+    return () => { off(); undo?.(); };
+  }, [unsent]);
+
+  useEffect(() => {
+    if (error) document.getElementById("guided-error")?.scrollIntoView({ block: "nearest" });
+  }, [error]);
+
   const dateLabel = useMemo(() => dateParts(form.date, locale)?.full ?? "", [form.date, locale]);
 
   function update<K extends keyof Invitation>(key: K, value: Invitation[K]) {
     dirty.current = true;
+    setUnsent(true);
     setForm((current) => ({ ...current, [key]: value }));
     setNotice(""); setError(""); setShareUrl("");
   }
@@ -204,16 +235,28 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     setError("");
     return true;
   }
+  // Within the same tap: render the new step, then focus its field so the keyboard stays up.
+  function showStep(index: number) {
+    flushSync(() => { setStepIndex(index); setPreviewOpen(false); });
+    if (stepArea.current) stepArea.current.scrollTop = 0;
+    stepArea.current?.querySelector<HTMLElement>(".guided-fields input, .guided-fields textarea")?.focus({ preventScroll: true });
+  }
   function next() {
     if (!validateStep()) return;
     setNotice("");
-    setStepIndex((current) => Math.min(current + 1, steps.length - 1));
-    setPreviewOpen(false);
+    showStep(Math.min(stepIndex + 1, steps.length - 1));
   }
   function previous() {
     setError(""); setNotice("");
-    setStepIndex((current) => Math.max(current - 1, 0));
-    setPreviewOpen(false);
+    showStep(Math.max(stepIndex - 1, 0));
+  }
+  function submitStep(event: FormEvent) {
+    event.preventDefault();
+    if (step !== "review") next();
+  }
+  function togglePreview() {
+    (document.activeElement as HTMLElement | null)?.blur();
+    setPreviewOpen((open) => !open);
   }
   function makeShareUrl() {
     if (!form.hosts.trim() || !validDate(form.date)) {
@@ -241,6 +284,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
     const result = await startCheckout(serverRefKey(storageKey), toDraft(form), provider, phone.trim());
     if (result.ok) {
+      // Handed over to payment: closing loses nothing now.
+      flushSync(() => setUnsent(false));
       // A manual transfer is paid on our own order page, in this same window.
       if (result.manual) { router.push(result.payUrl); return; }
       // In Telegram the payment opens in the system browser; the Mini App waits on the order page.
@@ -267,13 +312,13 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   }
   async function copyLink() {
     if (!shareUrl) return;
-    try { await navigator.clipboard.writeText(shareUrl); setNotice(t.copied); }
+    try { await navigator.clipboard.writeText(shareUrl); setUnsent(false); setNotice(t.copied); }
     catch { setNotice(shareUrl); }
   }
   async function nativeShare() {
     if (!shareUrl) return;
     if (!navigator.share) { await copyLink(); return; }
-    try { await navigator.share({ title: form.title, text: form.message || t.note, url: shareUrl }); }
+    try { await navigator.share({ title: form.title, text: form.message || t.note, url: shareUrl }); setUnsent(false); }
     catch { /* Keep the copy action available if sharing is cancelled. */ }
   }
 
@@ -287,7 +332,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const stepHelp = { hosts: t.hostsHelp, title: t.titleHelp, date: t.dateHelp, time: t.timeHelp, venue: t.venueHelp, message: t.messageHelp, review: t.reviewHelp }[step];
 
   return (
-    <main className="guided-builder">
+    <main className="guided-builder" data-kbd={keyboardOpen && !previewOpen ? "" : undefined}>
       <header className="guided-header">
         <Link className="brand" href={`/${locale}/templates`}><span className="brand-mark">a.</span><span>astron</span></Link>
         <div className="guided-progress" aria-label={`${t.progress} ${stepIndex + 1} ${t.of} ${steps.length}`}>
@@ -295,9 +340,15 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           <div className="guided-progress-track"><span style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} /></div>
         </div>
         <Link className="guided-exit" href={`/${locale}/templates`}>← {t.back}</Link>
+        <button type="button" className="guided-preview-chip" aria-label={previewOpen ? t.hidePreview : t.showPreview} aria-pressed={previewOpen} onClick={togglePreview}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+          {previewOpen ? chipCopy[locale].hide : chipCopy[locale].show}
+        </button>
       </header>
       <div className={`guided-layout ${previewOpen ? "is-preview-open" : ""}`}>
         <section className="guided-form-panel" aria-labelledby="guided-step-title">
+          <form className="guided-step-form" noValidate onSubmit={submitStep}>
+          <div className="guided-step-area" ref={stepArea}>
           <div className="guided-step-meta"><span>{t.eyebrow}</span><span>0{stepIndex + 1} / 0{steps.length}</span></div>
           {paidHref && <p className="guided-notice" role="status"><Link className="guided-order-link" href={paidHref}>{t.openPaid} →</Link></p>}
           {askPending && <div className="guided-pending" role="status">
@@ -305,11 +356,11 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             <div className="guided-footer-actions"><button type="button" className="guided-next btn-sheen" onClick={resumePayment}>{t.resumePayment}</button><button type="button" className="guided-back" onClick={startNew}>{t.startNew}</button></div>
           </div>}
           <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
-          {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
-          {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
-          {step === "date" && <div className="guided-fields"><label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label><input id="invitation-date" autoFocus type="date" value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
-          {step === "time" && <div className="guided-fields"><label htmlFor="invitation-time">{t.timeLabel}</label><input id="invitation-time" autoFocus type="time" value={form.time} onChange={(e) => update("time", e.target.value)} /></div>}
-          {step === "venue" && <div className="guided-fields guided-related-fields"><label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} /></div>}
+          {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" enterKeyHint="next" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
+          {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" enterKeyHint="next" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
+          {step === "date" && <div className="guided-fields"><label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label><input id="invitation-date" enterKeyHint="next" autoFocus type="date" value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
+          {step === "time" && <div className="guided-fields"><label htmlFor="invitation-time">{t.timeLabel}</label><input id="invitation-time" enterKeyHint="next" autoFocus type="time" value={form.time} onChange={(e) => update("time", e.target.value)} /></div>}
+          {step === "venue" && <div className="guided-fields guided-related-fields"><label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" enterKeyHint="next" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" enterKeyHint="next" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} /></div>}
           {step === "message" && <div className="guided-fields"><label htmlFor="invitation-message">{t.messageLabel} <span className="guided-optional">· {t.optional}</span></label><textarea id="invitation-message" autoFocus value={form.message} onChange={(e) => update("message", e.target.value)} placeholder={t.messagePlaceholder} maxLength={220} rows={3} /></div>}
           {step === "review" && <div className="guided-review-card">
             <div><span>{selectedTemplate.name[locale]}</span><strong>{form.hosts}</strong></div>
@@ -329,18 +380,20 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
           {notice && !shareUrl && <p className="guided-notice" role="status">{notice}</p>}
           {(syncState === "offline" || syncState === "lost" || syncState === "locked") && <p className="guided-notice" role="status">{syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : t.syncLocked}</p>}
+          </div>
           <div className="guided-step-footer">
             <div className="guided-footer-left"><button type="button" className="guided-save" onClick={() => void saveDraft()}>{t.save}</button>{draftLoaded && <span className="guided-local-note">{syncState === "saving" ? t.syncSaving : syncState === "saved" ? t.syncSaved : syncState === "offline" ? t.syncOffline : syncState === "lost" ? t.syncFailed : syncState === "locked" ? t.syncLocked : t.local}</span>}</div>
             <div className="guided-footer-actions">
-              {stepIndex > 0 && <button type="button" className="guided-back" onClick={previous}>← {t.previous}</button>}
-              {isOptional && <button type="button" className="guided-skip" onClick={next}>{t.skip}</button>}
-              {step !== "review" ? <button type="button" className="guided-next btn-sheen" onClick={next}>{t.next} <span>→</span></button>
+              {stepIndex > 0 && <button type="button" className="guided-back" onPointerDown={keepFocus} onClick={previous}>← {t.previous}</button>}
+              {isOptional && <button type="button" className="guided-skip" onPointerDown={keepFocus} onClick={next}>{t.skip}</button>}
+              {step !== "review" ? <button key="next" type="submit" className="guided-next btn-sheen" onPointerDown={keepFocus}>{t.next} <span>→</span></button>
                 : offer !== null ? null
                 : !shareUrl ? <button type="button" className="guided-next btn-sheen" onClick={makeShareUrl}>{t.share} <span>↗</span></button>
                 : <button type="button" className="guided-next btn-sheen" onClick={() => void nativeShare()}>{locale === "ru" ? "Поделиться" : locale === "uz" ? "Ulashish" : "Share"} <span>↗</span></button>}
             </div>
           </div>
           {step === "review" && shareUrl && <button type="button" className="guided-copy-secondary" onClick={() => void copyLink()}>{t.copy}</button>}
+          </form>
         </section>
         <aside className="guided-preview-panel" aria-label={t.preview}>
           <div className="guided-preview-heading"><span>{t.preview}</span><span>✦ ASTRON</span></div>
@@ -351,7 +404,6 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
           <p className="guided-preview-caption">{t.previewTitle}</p>
         </aside>
       </div>
-      <button type="button" className="guided-mobile-preview-toggle" onClick={() => setPreviewOpen((open) => !open)}>{previewOpen ? t.hidePreview : t.showPreview}</button>
     </main>
   );
 }

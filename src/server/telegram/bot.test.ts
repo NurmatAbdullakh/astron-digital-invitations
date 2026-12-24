@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { POST } from "@/app/api/telegram/webhook/route";
-import { buildReply, pickLocale, secretMatches } from "./bot";
+import { buildReply, readPrivateText, secretMatches } from "./bot";
 
-test("locale comes from language_code, default uz", () => {
-  assert.equal(pickLocale("ru"), "ru");
-  assert.equal(pickLocale("en-GB"), "en");
-  assert.equal(pickLocale("uz"), "uz");
-  assert.equal(pickLocale("de"), "uz");
-  assert.equal(pickLocale(undefined), "uz");
+test("an unsupported language opens the site root", () => {
+  const message = { text: "/start", chat: { id: 1, type: "private" } };
+  assert.equal(readPrivateText({ message: { ...message, from: { language_code: "en-GB" } } })?.locale, "en");
+  assert.equal(readPrivateText({ message: { ...message, from: { language_code: "de" } } })?.locale, undefined);
+  const rows = buildReply(1, undefined, "https://invite.example.uz").reply_markup.inline_keyboard;
+  assert.deepEqual(rows.map((row) => "web_app" in row[0] && row[0].web_app?.url), ["https://invite.example.uz/", "https://invite.example.uz/?next=my"]);
 });
 
 test("web_app buttons need https, otherwise plain URL buttons", () => {

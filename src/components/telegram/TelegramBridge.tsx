@@ -3,12 +3,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { usePathname, useRouter } from "next/navigation";
-import { getWebApp, isTelegramLaunch, TELEGRAM_READY_EVENT } from "@/lib/telegram/webapp";
+import { disableSwipes, getWebApp, isTelegramLaunch, subscribeBackHandlers, TELEGRAM_READY_EVENT, topBackHandler } from "@/lib/telegram/webapp";
 
 // The dark catalogue background (catalog-first.css).
 const BACKGROUND = "#0d0b0a";
 const noSubscription = () => () => undefined;
-const ROOT = /^\/(?:(?:uz|ru|en)(?:\/templates)?)?\/?$/;
+const ROOT = /^\/(?:(?:uz|ru|en)(?:\/(?:templates|my))?)?\/?$/;
 
 /** Mini App behaviour; does nothing outside Telegram. */
 export default function TelegramBridge() {
@@ -18,11 +18,14 @@ export default function TelegramBridge() {
   // Ordinary visitors never request telegram.org.
   const launched = useSyncExternalStore(noSubscription, () => isTelegramLaunch(window.location.hash, () => window.sessionStorage), () => false);
 
+  const overridden = useSyncExternalStore(subscribeBackHandlers, () => Boolean(topBackHandler()), () => false);
+
   function init() {
     const app = getWebApp();
     if (!app) return;
     app.ready();
     app.expand();
+    disableSwipes(app);
     if (app.isVersionAtLeast("6.9")) app.setHeaderColor(BACKGROUND);
     if (app.isVersionAtLeast("6.1")) app.setBackgroundColor(BACKGROUND);
     document.documentElement.dataset.tg = "";
@@ -33,16 +36,18 @@ export default function TelegramBridge() {
   useEffect(() => {
     const app = getWebApp();
     if (!active || !app?.isVersionAtLeast("6.1")) return;
-    if (ROOT.test(pathname)) { app.BackButton.hide(); return; }
+    if (ROOT.test(pathname) && !overridden) { app.BackButton.hide(); return; }
     const back = () => {
-      // Opened straight on an inner page (e.g. the "My invitations" button): go to the catalogue.
+      const override = topBackHandler();
+      if (override) { override(); return; }
+      // Opened straight on an inner page (e.g. a shared template link): go to the catalogue.
       if (window.history.length > 1) window.history.back();
       else router.push(`/${pathname.split("/")[1]}/templates`);
     };
     app.BackButton.onClick(back);
     app.BackButton.show();
     return () => app.BackButton.offClick(back);
-  }, [active, pathname, router]);
+  }, [active, overridden, pathname, router]);
 
   useEffect(() => {
     const app = getWebApp();

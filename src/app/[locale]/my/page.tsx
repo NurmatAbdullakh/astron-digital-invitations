@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { CatalogHeader, catalogCopy } from "@/components/catalog/parts";
 import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
+import TabBar from "@/components/mobile/TabBar";
 import MyInvitations from "./MyInvitations";
 
 const notes = {
@@ -10,7 +11,7 @@ const notes = {
   en: "This list is kept only on this device, in this browser.",
 } as const;
 
-export const viewport: Viewport = { themeColor: "#0d0b0a" };
+export const viewport: Viewport = { themeColor: "#0d0b0a", viewportFit: "cover" };
 
 export function generateStaticParams() {
   return invitationLocales.map((locale) => ({ locale }));
@@ -33,6 +34,7 @@ export default async function MyInvitationsPage({ params }: { params: Promise<{ 
         <p className="cine-note">{notes[lang]}</p>
         <MyInvitations locale={lang} />
       </div>
+      <TabBar locale={lang} active="mine" />
     </main>
   );
 }

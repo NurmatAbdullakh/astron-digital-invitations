@@ -1,9 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { localeFromLanguageCode, type EntryTarget, type Locale } from "../../lib/i18n/locale";
 
 // Telegram bot that opens the site as a Mini App. There is no Telegram login and
 // nothing is authorised by Telegram identity, so initData is deliberately not used.
 
-export type BotLocale = "uz" | "ru" | "en";
+export type BotLocale = Locale;
 
 export type BotConfig = { token: string; secret: string; siteUrl: string; apiBase: string };
 
@@ -23,11 +24,6 @@ export function getBotConfig(env: Env = process.env): BotConfig | undefined {
   };
 }
 
-export function pickLocale(languageCode: unknown): BotLocale {
-  const language = typeof languageCode === "string" ? languageCode.slice(0, 2).toLowerCase() : "";
-  return language === "ru" || language === "en" ? language : "uz";
-}
-
 /** Constant-time comparison; hashing first makes the lengths equal. */
 export function secretMatches(header: string | null, secret: string) {
   if (header === null) return false;
@@ -43,22 +39,23 @@ const replies: Record<BotLocale, { text: string; templates: string; mine: string
 
 let warnedInsecure = false;
 
-export function buildReply(chatId: number, locale: BotLocale, siteUrl: string) {
+/** Without a supported language the buttons open `/`, where the visitor's choice (or the picker) decides. */
+export function buildReply(chatId: number, locale: BotLocale | undefined, siteUrl: string) {
   // Telegram accepts web_app buttons only with HTTPS URLs.
   const secure = siteUrl.startsWith("https://");
   if (!secure && !warnedInsecure) {
     warnedInsecure = true;
     console.warn("telegram: NEXT_PUBLIC_SITE_URL is not https, sending URL buttons instead of web_app buttons");
   }
-  const button = (text: string, path: string) => {
-    const url = `${siteUrl}/${locale}${path}`;
+  const button = (text: string, target: EntryTarget) => {
+    const url = locale ? `${siteUrl}/${locale}/${target}` : `${siteUrl}/${target === "my" ? "?next=my" : ""}`;
     return secure ? { text, web_app: { url } } : { text, url };
   };
-  const t = replies[locale];
+  const t = replies[locale ?? "uz"];
   return {
     chat_id: chatId,
     text: t.text,
-    reply_markup: { inline_keyboard: [[button(t.templates, "/templates")], [button(t.mine, "/my")]] },
+    reply_markup: { inline_keyboard: [[button(t.templates, "templates")], [button(t.mine, "my")]] },
   };
 }
 
@@ -76,7 +73,7 @@ export function readPrivateText(update: unknown) {
   if (!message || typeof message.text !== "string" || message.from?.is_bot) return undefined;
   const chatId = message.chat?.id;
   if (message.chat?.type !== "private" || typeof chatId !== "number") return undefined;
-  return { chatId, locale: pickLocale(message.from?.language_code) };
+  return { chatId, locale: localeFromLanguageCode(message.from?.language_code) };
 }
 
 /** Never throws and never logs the URL (it contains the token). */

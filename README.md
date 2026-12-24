@@ -32,7 +32,7 @@ Useful scripts:
 
 ## Routes
 
-- `/` — redirects to the default Uzbek catalogue
+- `/` — first entry: saved language → Telegram start param → Telegram language → language picker, then the localized catalogue
 - `/[locale]` — redirects to the localized catalogue
 - `/[locale]/templates` — primary template catalogue
 - `/[locale]/templates/[template]` — dedicated template preview and selection

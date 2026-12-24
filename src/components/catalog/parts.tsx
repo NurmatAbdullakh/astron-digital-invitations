@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import LocaleLinks from "@/components/catalog/LocaleLinks";
 import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import type { InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
 import { eventTypeNames, sampleDetails } from "@/lib/invitations/invitation-copy";
@@ -78,9 +79,7 @@ export function CatalogHeader({ locale, path }: { locale: InvitationLocale; path
         <Link href={`/${locale}/my`} aria-current={path === "my" ? "page" : undefined}>{t.mine}</Link>
         <Link className="cine-nav-how" href={`/${locale}/templates#how`}>{t.how}</Link>
       </nav>
-      <div className="cine-locales" aria-label="Language">
-        {(["uz", "ru", "en"] as const).map((code) => <Link key={code} href={`/${code}/${path}`} aria-current={locale === code ? "page" : undefined}>{code.toUpperCase()}</Link>)}
-      </div>
+      <LocaleLinks locale={locale} path={path} />
     </header>
   );
 }

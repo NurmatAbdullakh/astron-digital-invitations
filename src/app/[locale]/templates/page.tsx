@@ -6,6 +6,7 @@ import HeroCarousel from "@/components/catalog/HeroCarousel";
 import { CatalogHeader, catalogCopy, Poster, Slide } from "@/components/catalog/parts";
 import Rail from "@/components/catalog/Rail";
 import SearchView from "@/components/catalog/SearchView";
+import TabBar from "@/components/mobile/TabBar";
 import { invitationEventTypes, type InvitationEventType } from "@/lib/invitations/draft";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
 import { getInvitationTemplate, templatesFor } from "@/lib/invitations/templates";
@@ -34,7 +35,7 @@ const copy = {
 const locales = ["uz", "ru", "en"] as const;
 type Locale = keyof typeof copy;
 
-export const viewport: Viewport = { themeColor: "#0d0b0a" };
+export const viewport: Viewport = { themeColor: "#0d0b0a", viewportFit: "cover" };
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -78,6 +79,7 @@ export default async function TemplatesPage({
         <CatalogHeader locale={lang} path="templates?q=" />
         <h1 className="cine-title">{ui.search}</h1>
         <SearchView locale={lang} initial={String(query.q).slice(0, 80)} />
+        <TabBar locale={lang} active="search" />
       </main>
     );
   }
@@ -118,6 +120,7 @@ export default async function TemplatesPage({
       </section>
 
       <footer className="cine-footer"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><span>© {new Date().getFullYear()} Astron · Digital Invitations</span></footer>
+      <TabBar locale={lang} active="catalog" />
     </main>
   );
 }
