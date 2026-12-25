@@ -14,6 +14,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <header className="admin-head">
         <h1>Заказы</h1>
         <Link href="/admin/payments">Переводы на карту →</Link>
+        <Link href="/admin/analytics">Аналитика →</Link>
         <ul className="admin-summary">
           {summary.map((row) => <li key={row.status}><span>{row.status}</span><strong>{row.n}</strong>{row.status === "paid" && <em>{sum(row.total_minor)}</em>}</li>)}
         </ul>
