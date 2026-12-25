@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { invitationLocales, type InvitationLocale } from "@/lib/invitations/draft";
 import { botUsername } from "@/lib/telegram/webapp";
 import { manualInstructions } from "@/server/payments/manual/service";
-import ManualInstructions from "./ManualInstructions";
-import ManualPayment from "./ManualPayment";
 import OrderStatus from "./OrderStatus";
 
 export const metadata: Metadata = { title: "Astron", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -16,11 +14,6 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const { locale, id } = await params;
   if (!invitationLocales.includes(locale as InvitationLocale) || !uuid.test(id)) notFound();
   const invitationId = id.toLowerCase();
-  const card = await manualInstructions(invitationId).catch(() => null);
-  const manual = card && (
-    <ManualPayment locale={locale as InvitationLocale} invitationId={invitationId} testMode={card.testMode}>
-      <ManualInstructions locale={locale as InvitationLocale} invitationId={invitationId} {...card} />
-    </ManualPayment>
-  );
+  const manual = await manualInstructions(invitationId).catch(() => null);
   return <OrderStatus locale={locale as InvitationLocale} invitationId={invitationId} botName={botUsername(process.env.TELEGRAM_BOT_USERNAME)} manual={manual} />;
 }

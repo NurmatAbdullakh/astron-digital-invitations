@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import ManualPayment, { type ManualCard } from "./ManualPayment";
 import { getWebApp, onTelegramReady, telegramShareUrl } from "@/lib/telegram/webapp";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 import { publicInvitationUrl } from "@/lib/invitations/share-url";
@@ -51,7 +52,7 @@ const SLOW_AFTER_MS = 90_000;
 // A manual transfer waits for a human: poll rarely, within the API rate limit.
 const MANUAL_POLL_MS = 30_000;
 
-export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: ReactNode }) {
+export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: { card: ManualCard | null } | null }) {
   const isManual = Boolean(manual);
   const t = copy[locale];
   const inTelegram = useSyncExternalStore(onTelegramReady, () => Boolean(getWebApp()), () => false);
@@ -61,6 +62,8 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
   const [qr, setQr] = useState("");
   const [notice, setNotice] = useState("");
   const [origin, setOrigin] = useState("");
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((current) => current + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,7 +85,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
     }
     void poll();
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [invitationId, isManual]);
+  }, [invitationId, isManual, version]);
 
   const publicUrl = state !== "loading" && state !== "not_found" && state.status === "published" && state.publicSlug && origin
     ? publicInvitationUrl(state.publicSlug, process.env.NEXT_PUBLIC_SITE_URL || origin) : "";
@@ -108,6 +111,44 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
   const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}` : `/${locale}/templates`;
   const failed = status && (status.status === "draft" || status.status === "cancelled");
 
+  const published = (heading: boolean) => (
+    <>
+      <svg className="order-check" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" /><path d="M13 22.5l6 6 12-13" /></svg>
+      {heading && <><h1>{t.publishedTitle}</h1><p>{t.publishedHelp}</p></>}
+      <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
+      {notice && <p className="order-notice" role="status">{notice}</p>}
+      <div className="order-actions">
+        {inTelegram && <button type="button" className="order-primary btn-sheen" onClick={() => getWebApp()?.openTelegramLink(telegramShareUrl(publicUrl, t.shareText))}>{t.telegram}</button>}
+        <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
+        <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
+      </div>
+      {qr && <figure className="order-qr">
+        {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
+        <img src={qr} alt={`${t.qr}: ${publicUrl}`} width={220} height={220} />
+        <figcaption><a href={qr} download={`astron-invitation-${status?.publicSlug ?? "qr"}.png`}>{t.download}</a></figcaption>
+      </figure>}
+    </>
+  );
+  const meta = status?.order && <>
+    <dl className="order-meta">
+      <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>
+      <div><dt>{t.amount}</dt><dd>{formatSum(status.order.amountMinor, locale)}</dd></div>
+    </dl>
+    <p className="order-support">{t.support}</p>
+  </>;
+
+  // A manual card transfer runs in the builder's step frame, up to and including the result.
+  if (manual && status && (publicUrl || (status.status === "pending_payment" && manual.card))) {
+    return (
+      <>
+        <Confetti fire={Boolean(publicUrl)} />
+        <ManualPayment locale={locale} invitationId={invitationId} card={manual.card} onChanged={refresh}
+          result={publicUrl ? { title: t.publishedTitle, help: t.publishedHelp, content: <div className="payment-result">{published(false)}{meta}</div> } : null}
+          offline={offline ? t.offline : ""} />
+      </>
+    );
+  }
+
   return (
     <main className="order-page">
       <Confetti fire={Boolean(publicUrl)} />
@@ -123,8 +164,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
           <p>{botName ? t.returnTelegram : t.returnApp}</p>
           {botName && <><a className="order-primary" href={`https://t.me/${botName}`}>{t.openTelegram} →</a><p className="order-support">{t.returnWeb}</p></>}
         </>}
-        {status && status.status === "pending_payment" && manual}
-        {status && status.status === "pending_payment" && !manual && <>
+        {status && status.status === "pending_payment" && <>
           <h1>{t.waitingTitle}</h1>
           <div className="order-spinner" aria-hidden="true" />
           <p>{slow ? t.slowHelp : t.waitingHelp}</p>
@@ -132,29 +172,9 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
         </>}
         {status && status.status === "paid" && <><h1>{t.waitingTitle}</h1><div className="order-spinner" aria-hidden="true" /><p>{t.waitingHelp}</p></>}
         {failed && <><h1>{t.failedTitle}</h1><p>{t.failedHelp}</p><Link className="order-primary" href={retryHref}>{t.retry} →</Link></>}
-        {publicUrl && <>
-          <svg className="order-check" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" /><path d="M13 22.5l6 6 12-13" /></svg>
-          <h1>{t.publishedTitle}</h1>
-          <p>{t.publishedHelp}</p>
-          <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
-          {notice && <p className="order-notice" role="status">{notice}</p>}
-          <div className="order-actions">
-            {inTelegram && <button type="button" className="order-primary btn-sheen" onClick={() => getWebApp()?.openTelegramLink(telegramShareUrl(publicUrl, t.shareText))}>{t.telegram}</button>}
-            <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
-            <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
-          </div>
-          {qr && <figure className="order-qr">
-            {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-            <img src={qr} alt={`${t.qr}: ${publicUrl}`} width={220} height={220} />
-            <figcaption><a href={qr} download={`astron-invitation-${status?.publicSlug ?? "qr"}.png`}>{t.download}</a></figcaption>
-          </figure>}
-        </>}
+        {publicUrl && published(true)}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}
-        {status?.order && <dl className="order-meta">
-          <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>
-          <div><dt>{t.amount}</dt><dd>{formatSum(status.order.amountMinor, locale)}</dd></div>
-        </dl>}
-        {status?.order && <p className="order-support">{t.support}</p>}
+        {meta}
       </section>
     </main>
   );

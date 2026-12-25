@@ -38,15 +38,18 @@ export async function guestSubmitReceipt(invitationId: string, token: string, by
   );
 }
 
-/** Card details for the order page; only while this invitation has an open manual payment. */
+/**
+ * What the order page needs for a manual transfer: card details while the payment is open,
+ * `card: null` once it was delivered (the page keeps the step frame), null for other orders.
+ */
 export async function manualInstructions(invitationId: string) {
   const config = getManualConfig();
   if (!config) return null;
   const view = await withDatabaseTransaction((db) => guestManualView(db, invitationId, config.testMode));
-  if (!view || view.status === "approved" || view.status === "test_delivered" || view.status === "expired" || view.status === "cancelled") return null;
-  const { uploadDir: _unused, ...card } = config;
-  void _unused;
-  return { ...card, orderNumber: view.orderNumber, amountMinor: view.amountMinor };
+  if (!view || view.status === "expired" || view.status === "cancelled") return null;
+  if (view.status === "approved" || view.status === "test_delivered") return { card: null };
+  const { cardNumber, cardHolder, bank, testMode } = config;
+  return { card: { cardNumber, cardHolder, bank, testMode, orderNumber: view.orderNumber, amountMinor: view.amountMinor } };
 }
 
 export const adminReviewQueue = () => reviewQueue(getDatabasePool());

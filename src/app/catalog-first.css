@@ -301,6 +301,24 @@ body:has(.template-detail-page){background:#0d0b0a}
 .order-support{font-size:11px !important;color:#6f766b !important}
 .order-link button:focus-visible,.order-primary:focus-visible,.order-secondary:focus-visible,.order-qr a:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}
 
+/* Manual card payment: the builder's step frame without the preview, one scrolling column at every width. */
+.guided-builder.is-payment .guided-layout{display:flex;flex-direction:column;max-width:640px;padding:0 22px}
+.is-payment .guided-form-panel{flex:1;min-height:0;padding:0;justify-content:flex-start}
+.is-payment .guided-step-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.is-payment .guided-step-area{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:28px 4px 16px;margin-inline:-4px}
+.is-payment .guided-step-footer{position:static;flex:none;padding-bottom:calc(18px + var(--safe-bottom,0px))}
+.is-payment .guided-next:disabled{opacity:.45;cursor:not-allowed}
+.is-payment .guided-next:disabled:hover{background:#20251f}
+.payment-card-number{grid-column:1/-1}
+.guided-review-card .payment-card-number dd{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.payment-copy{width:100%;max-width:540px;min-height:54px;margin-top:12px}
+.payment-result{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:540px}
+.payment-result .order-link,.payment-result .order-meta{align-self:stretch}
+.payment-result .order-notice{margin:0}
+@media(max-width:760px){
+  .is-payment .guided-step-footer{padding-bottom:calc(10px + var(--safe-bottom))}
+}
+
 /* Search view */
 .cine-search{padding:6px var(--pad) 0}
 .cine-search label{display:block;margin-bottom:8px;font-size:12px;color:#b3a99c}
@@ -345,3 +363,16 @@ body:has(.template-detail-page){background:#0d0b0a}
 .cine .cine-title--hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .cine .cine-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px var(--pad) 0;color:inherit;opacity:.8;text-decoration:none;font-size:15px}
 .cine .cine-back:hover,.cine .cine-back:focus-visible{opacity:1}
+/* Receipt upload: one big, obvious tap target instead of the native file input. */
+.receipt-picker{position:relative;max-width:540px;margin-top:8px}
+.receipt-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.receipt-drop{display:flex;align-items:center;gap:16px;min-height:96px;padding:18px 20px;border:2px dashed #8fa489;border-radius:14px;background:#f1f4ec;color:#1f2a1f;cursor:pointer;transition:background .2s,border-color .2s}
+.receipt-drop:hover,.receipt-drop:active{background:#e7eddf;border-color:#536b55}
+.receipt-input:focus-visible+.receipt-drop{outline:2px solid #6c8b5e;outline-offset:3px}
+.receipt-input:disabled+.receipt-drop{opacity:.55;cursor:wait}
+.receipt-drop--chosen{border-style:solid;border-color:#536b55;background:#fffefa}
+.receipt-icon{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#1f2a1f;color:#fffefa}
+.receipt-thumb{flex:none;width:56px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #d6dccf}
+.receipt-text{display:grid;gap:4px;min-width:0}
+.receipt-text strong{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.receipt-text small{font-size:12px;color:#4e554a;line-height:1.4}
