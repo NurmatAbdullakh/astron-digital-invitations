@@ -1,10 +1,17 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import PublishedInvitation, { invitationViewport, loadInvitation, publishedInvitationMetadata } from "@/components/invitations/PublishedInvitation";
+import PublishedInvitation, { invitationViewport, loadInvitation } from "@/components/invitations/PublishedInvitation";
+import { invitationSocialMetadata } from "@/lib/invitations/social-metadata";
 import { invitationLocales } from "@/lib/invitations/draft";
 
 export const dynamic = "force-dynamic";
-export const metadata = publishedInvitationMetadata;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const invitation = await loadInvitation(slug);
+  if (!invitation) return { robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return invitationSocialMetadata(invitation, slug, `/i/${slug}`);
+}
 
 export async function generateViewport({ params }: { params: Promise<{ slug: string }> }): Promise<Viewport> {
   return invitationViewport((await params).slug);
