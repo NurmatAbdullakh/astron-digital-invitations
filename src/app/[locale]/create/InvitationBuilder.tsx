@@ -11,6 +11,7 @@ import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
 import { confirmClosing, getWebApp, onTelegramReady, openExternal, pushBackHandler } from "@/lib/telegram/webapp";
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
 import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
+import { publicInvitationPath } from "@/lib/invitations/share-url";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
@@ -159,7 +160,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
       if (action === "new" && ref && detachInvitation(storageKey, ref)) {
         dirty.current = false;
         setForm(emptyForm(locale, type, templateId)); setNotice("");
-        if (server?.status === "published" && server.publicSlug) setPaidHref(`/${server.locale}/i/${server.publicSlug}`);
+        if (server?.status === "published" && server.publicSlug) setPaidHref(publicInvitationPath(server.publicSlug));
         else if (server?.status !== "cancelled") setPaidHref(`/${locale}/order/${ref.id}`);
       }
       setDraftLoaded(true);

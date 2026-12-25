@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminOrderDetail } from "@/server/admin/service";
 import { sum, when } from "../../format";
+import { publicInvitationPath } from "@/lib/invitations/share-url";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const paymeStates: Record<string, string> = { "1": "создана", "2": "проведена", "-1": "отменена до проведения", "-2": "отменена после проведения" };
@@ -29,7 +30,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         </dl>
         <dl>
           <dt>Приглашение</dt><dd>{order.invitation_status} · {order.event_type} · {order.template_id} · {order.locale}</dd>
-          <dt>Публичная ссылка</dt><dd>{order.public_slug && order.invitation_status === "published" ? <a href={`/${order.locale}/i/${order.public_slug}`} target="_blank" rel="noopener noreferrer">/{order.locale}/i/{order.public_slug}</a> : "—"}</dd>
+          <dt>Публичная ссылка</dt><dd>{order.public_slug && order.invitation_status === "published" ? <a href={publicInvitationPath(order.public_slug)} target="_blank" rel="noopener noreferrer">/{order.locale}/i/{order.public_slug}</a> : "—"}</dd>
           <dt>Опубликовано</dt><dd>{when(order.published_at)}</dd>
           <dt>Заголовок</dt><dd>{details.title || "—"}</dd>
           <dt>Имена</dt><dd>{details.hosts || "—"}</dd>

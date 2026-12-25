@@ -107,3 +107,11 @@ test("only published invitations resolve by slug", async () => {
   assert.equal(published?.id, record.id);
   assert.equal(published?.details.hosts, "Анна");
 });
+
+test("an already shared 12-character slug keeps resolving next to new 8-character ones", async () => {
+  const { record } = await createDraft();
+  const legacy = `${createPublicSlug()}${createPublicSlug().slice(0, 4)}`;
+  assert.equal(await assignPublicSlug(client, record.id, () => legacy), legacy);
+  await client.query("UPDATE invitations SET status = 'published', published_at = now() WHERE id = $1", [record.id]);
+  assert.equal((await findPublishedBySlug(client, legacy))?.id, record.id);
+});

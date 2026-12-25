@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
 import { getWebApp, onTelegramReady, telegramShareUrl } from "@/lib/telegram/webapp";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
+import { publicInvitationUrl } from "@/lib/invitations/share-url";
 
 type Locale = "uz" | "ru" | "en";
 
@@ -84,7 +85,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
   }, [invitationId, isManual]);
 
   const publicUrl = state !== "loading" && state !== "not_found" && state.status === "published" && state.publicSlug && origin
-    ? `${origin}/${state.locale}/i/${state.publicSlug}` : "";
+    ? publicInvitationUrl(state.publicSlug, process.env.NEXT_PUBLIC_SITE_URL || origin) : "";
 
   useEffect(() => {
     if (!publicUrl) return;

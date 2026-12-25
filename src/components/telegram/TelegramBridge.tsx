@@ -42,7 +42,11 @@ export default function TelegramBridge() {
       if (override) { override(); return; }
       // Opened straight on an inner page (e.g. a shared template link): go to the catalogue.
       if (window.history.length > 1) window.history.back();
-      else router.push(`/${pathname.split("/")[1]}/templates`);
+      else {
+        // Short invitation links (/i/<slug>) carry no locale: go to the entry page.
+        const locale = /^\/(uz|ru|en)(?=\/|$)/.exec(pathname)?.[1];
+        router.push(locale ? `/${locale}/templates` : "/");
+      }
     };
     app.BackButton.onClick(back);
     app.BackButton.show();

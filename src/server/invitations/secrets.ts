@@ -5,11 +5,13 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 const ACCESS_TOKEN_BYTES = 32;
 const ACCESS_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
-// Public slugs: opaque, payload-free, 12 characters from a 31-letter alphabet
-// without look-alikes (0/o, 1/l/i): about 59 bits, too sparse to enumerate.
+// Public slugs: opaque, payload-free, from a 31-letter alphabet without look-alikes
+// (0/o, 1/l/i). New ones have 8 characters (31^8 ≈ 8.5e11, about 40 bits); links
+// already shared have 12 and must keep resolving.
 const SLUG_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
-export const PUBLIC_SLUG_LENGTH = 12;
-const SLUG_PATTERN = new RegExp(`^[${SLUG_ALPHABET}]{${PUBLIC_SLUG_LENGTH}}$`);
+export const PUBLIC_SLUG_LENGTH = 8;
+const LEGACY_SLUG_LENGTH = 12;
+const SLUG_PATTERN = new RegExp(`^(?:[${SLUG_ALPHABET}]{${PUBLIC_SLUG_LENGTH}}|[${SLUG_ALPHABET}]{${LEGACY_SLUG_LENGTH}})$`);
 
 export const GUEST_TOKEN_TTL_DAYS = 180;
 
