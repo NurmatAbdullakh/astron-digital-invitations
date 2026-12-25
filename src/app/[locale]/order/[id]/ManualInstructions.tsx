@@ -13,9 +13,9 @@ export default function ManualInstructions({ locale, invitationId, cardNumber, c
   async function copyCard() {
     try {
       await navigator.clipboard.writeText(cardNumber);
-      const token = readAccessToken(invitationId);
-      if (!token) throw new Error("missing access token");
       if (testMode) {
+        const token = readAccessToken(invitationId);
+        if (!token) throw new Error("missing access token");
         const response = await fetch(`/api/invitations/${invitationId}/manual-payment`, { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ action: "card_copied" }), cache: "no-store" });
         if (!response.ok) throw new Error("copy action was not recorded");
       }

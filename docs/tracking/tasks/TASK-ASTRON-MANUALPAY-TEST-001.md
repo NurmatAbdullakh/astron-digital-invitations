@@ -4,7 +4,12 @@ title: Backend-enforced test delivery after card copy and receipt upload
 feature: manual-payment
 status: IN_REVIEW
 priority: HIGH
-assignee: BACKEND
+assignee: BACKEND_ENGINEER
+sprint: SPRINT-001
+estimate: 1
+start_date: 2026-12-25
+due_date:
+depends_on: []
 labels: [checkout, manual-payment, test-mode]
 ---
 

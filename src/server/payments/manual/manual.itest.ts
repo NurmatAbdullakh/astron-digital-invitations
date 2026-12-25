@@ -6,7 +6,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { Pool } from "pg";
 import type { InvitationDraftInput } from "@/lib/invitations/draft";
-import { dropIdleManualPayment, ensureManualPayment, decide, guestManualView, reviewQueue, submitReceipt, type Run } from "./payments";
+import { dropIdleManualPayment, ensureManualPayment, decide, guestManualView, recordCardNumberCopy, reviewQueue, submitReceipt, type Run } from "./payments";
 import { startCheckout } from "@/server/commerce/orders";
 import { insertDraft } from "@/server/invitations/repository";
 import { createAccessToken, hashAccessToken } from "@/server/invitations/secrets";
@@ -146,4 +146,35 @@ test("unsupported files are not stored; review blocks another provider; idle att
   assert.equal((await run((db) => guestManualView(db, idle.id)))?.status, "expired");
   assert.equal((await state(idle.id)).status, "draft");
   assert.deepEqual(await submit(idle.id, reading(null)), { kind: "not_accepting" });
+});
+
+const testSubmit = (id: string) => submitReceipt({ run, extractor: reading(null), uploadDir, cardNumber: CARD, testMode: true }, id, png(unique()));
+const paymentState = async (orderId: string) => (await pool.query("SELECT o.status AS order_status, p.status AS payment_status FROM orders o LEFT JOIN payments p ON p.order_id = o.id WHERE o.id = $1", [orderId])).rows[0];
+
+test("test mode: copy then upload publishes without marking anything paid", async () => {
+  const { id, order } = await newOrder();
+  assert.equal(await run((db) => recordCardNumberCopy(db, id)), "pending_payment");
+  assert.equal((await state(id)).status, "pending_payment");
+  assert.deepEqual(await testSubmit(id), { kind: "ok", status: "test_delivered" });
+  const published = await state(id);
+  assert.equal(published.status, "published");
+  assert.ok(published.public_slug);
+  assert.deepEqual(await paymentState(order.id), { order_status: "pending_payment", payment_status: "unverified" });
+  assert.equal(await run((db) => recordCardNumberCopy(db, id)), "not_accepting");
+});
+
+test("test mode: upload then copy publishes once; either alone stays private", async () => {
+  const { id, order } = await newOrder();
+  assert.deepEqual(await testSubmit(id), { kind: "ok", status: "receipt_submitted" });
+  assert.equal((await state(id)).status, "pending_payment");
+  const results = await Promise.all([run((db) => recordCardNumberCopy(db, id)), run((db) => recordCardNumberCopy(db, id))]);
+  assert.deepEqual(results.sort(), ["not_accepting", "test_delivered"]);
+  assert.equal((await state(id)).status, "published");
+  const events = await pool.query("SELECT count(*)::int AS n FROM audit_events WHERE aggregate_id = $1 AND event_type = 'manual_test_delivery'", [id]);
+  assert.equal(events.rows[0].n, 1);
+  assert.equal((await paymentState(order.id)).order_status, "pending_payment");
+
+  const copyOnly = await newOrder();
+  await run((db) => recordCardNumberCopy(db, copyOnly.id));
+  assert.equal((await state(copyOnly.id)).status, "pending_payment");
 });
