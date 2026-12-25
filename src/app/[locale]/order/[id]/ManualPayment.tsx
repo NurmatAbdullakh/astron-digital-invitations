@@ -18,7 +18,7 @@ const copy = {
     cardTitle: "Summa va karta", cardHelp: "Aynan shu summani quyidagi kartaga o‘tkazasiz. Avval karta raqamini nusxalang.",
     amount: "Aniq summa", card: "Karta raqami", holder: "Karta egasi", bank: "Bank", order: "Buyurtma raqami", copy: "Karta raqamini nusxalash", copied: "Nusxalandi", copyFailed: "Nusxalab bo‘lmadi. Qayta urinib ko‘ring.", copyRequired: "Davom etish uchun avval karta raqamini nusxalang.",
     transferTitle: "Pulni o‘tkazing", transferHelp: "Bank ilovangizni oching va aynan shu summani nusxalangan kartaga o‘tkazing. Chek skrinshotini saqlab qo‘ying.",
-    receiptTitle: "Chekni yuklang", receiptHelp: "O‘tkazma chekining skrinshotini tanlang va yuboring.", upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
+    receiptTitle: "Chekni yuklang", receiptHelp: "O‘tkazma chekining skrinshotini tanlang va yuboring.", pick: "Chek rasmini tanlang", pickHint: "Galereyadan skrinshot · JPG, PNG yoki WebP · 5 MB gacha", pickChange: "Boshqa rasm tanlash", upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
     preparingTitle: "Havola tayyorlanmoqda", preparing: "Chekingiz qabul qilindi. Bir necha soniyadan so‘ng taklifnoma havolasi shu yerda ochiladi.",
     reviewTitle: "Chek tekshirilmoqda", review: "Chekingiz qabul qilindi. Administrator pul tushganini tekshiradi. Bu sahifani keyinroq ham ochishingiz mumkin.",
     rejected: "Chek rad etildi", retry: "To‘g‘ri chekni qayta yuklang.", tooLarge: "Fayl 5 MB dan katta.", type: "Faqat JPG, PNG yoki WebP rasm.", limit: "Juda ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring.", failed: "Yuklab bo‘lmadi. Qayta urinib ko‘ring." },
@@ -26,7 +26,7 @@ const copy = {
     cardTitle: "Сумма и карта", cardHelp: "Переведите именно эту сумму на карту ниже. Сначала скопируйте номер карты.",
     amount: "Точная сумма", card: "Номер карты", holder: "Получатель", bank: "Банк", order: "Номер заказа", copy: "Скопировать номер карты", copied: "Скопировано", copyFailed: "Не удалось скопировать. Повторите попытку.", copyRequired: "Сначала скопируйте номер карты, чтобы продолжить.",
     transferTitle: "Переведите деньги", transferHelp: "Откройте банковское приложение и переведите именно эту сумму на скопированную карту. Сохраните скриншот чека.",
-    receiptTitle: "Загрузите чек", receiptHelp: "Выберите скриншот чека о переводе и отправьте его.", upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
+    receiptTitle: "Загрузите чек", receiptHelp: "Выберите скриншот чека о переводе и отправьте его.", pick: "Выберите фото чека", pickHint: "Скриншот из галереи · JPG, PNG или WebP · до 5 МБ", pickChange: "Выбрать другое фото", upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
     preparingTitle: "Готовим ссылку", preparing: "Чек получен. Через несколько секунд здесь откроется ссылка на приглашение.",
     reviewTitle: "Чек на проверке", review: "Чек получен. Администратор проверит поступление денег. Эту страницу можно открыть позже.",
     rejected: "Чек отклонён", retry: "Загрузите правильный чек.", tooLarge: "Файл больше 5 МБ.", type: "Только изображения JPG, PNG или WebP.", limit: "Слишком много попыток. Повторите позже.", failed: "Не удалось загрузить. Повторите попытку." },
@@ -34,7 +34,7 @@ const copy = {
     cardTitle: "Amount and card", cardHelp: "Transfer exactly this amount to the card below. Copy the card number first.",
     amount: "Exact amount", card: "Card number", holder: "Card holder", bank: "Bank", order: "Order number", copy: "Copy card number", copied: "Copied", copyFailed: "Could not copy. Please try again.", copyRequired: "Copy the card number first to continue.",
     transferTitle: "Make the transfer", transferHelp: "Open your banking app and transfer exactly this amount to the copied card. Keep a screenshot of the receipt.",
-    receiptTitle: "Upload the receipt", receiptHelp: "Choose the screenshot of your transfer receipt and send it.", upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
+    receiptTitle: "Upload the receipt", receiptHelp: "Choose the screenshot of your transfer receipt and send it.", pick: "Choose receipt photo", pickHint: "Screenshot from your gallery · JPG, PNG or WebP · up to 5 MB", pickChange: "Choose another photo", upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
     preparingTitle: "Preparing your link", preparing: "We got your receipt. Your invitation link will appear here in a few seconds.",
     reviewTitle: "Your receipt is being reviewed", review: "We got your receipt. An administrator will confirm the money arrived. You can come back to this page later.",
     rejected: "Receipt rejected", retry: "Please upload the correct receipt.", tooLarge: "The file is larger than 5 MB.", type: "Only JPG, PNG or WebP images.", limit: "Too many attempts. Try again later.", failed: "Upload failed. Please try again." },
@@ -56,6 +56,11 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
   const [chosen, setChosen] = useState(1);
   const [copied, setCopied] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  function pickFile(next: File | null) {
+    setPreview((old) => { if (old) URL.revokeObjectURL(old); return next ? URL.createObjectURL(next) : null; });
+    setFile(next); setError("");
+  }
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const lastStatus = useRef("");
@@ -95,7 +100,7 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
   const picking = open && (step === 3 || (step === 4 && rejected));
 
   function go(index: number) {
-    setError(""); setFile(null); setChosen(index);
+    pickFile(null); setChosen(index);
   }
 
   // Telegram BackButton walks back through the steps; on step 1 the bridge leaves.
@@ -136,7 +141,7 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
         method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type || "application/octet-stream" }, body: file,
       });
       if (!response.ok && response.status !== 409) setError(response.status === 413 ? t.tooLarge : response.status === 415 ? t.type : response.status === 429 ? t.limit : t.failed);
-      else { setFile(null); setChosen(4); await load(); onChanged(); }
+      else { pickFile(null); setChosen(4); await load(); onChanged(); }
     } catch {
       setError(t.failed);
     }
@@ -190,9 +195,18 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
               {!result && view && step === 1 && <button type="button" className="guided-pay payment-copy btn-sheen" onClick={() => void copyCard()}>{copied ? `✓ ${t.copied}` : t.copy}</button>}
               {!result && view && step === 1 && testMode && !view.cardNumberCopied && <p className="guided-notice" role="status">{t.copyRequired}</p>}
               {rejected && step === 4 && view?.reason && <p className="guided-error" role="alert">{view.reason}</p>}
-              {!result && picking && <div className="guided-fields">
-                <label htmlFor="receipt">{t.upload}</label>
-                <input id="receipt" type="file" accept="image/jpeg,image/png,image/webp" disabled={sending} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError(""); }} />
+              {!result && picking && <div className="receipt-picker">
+                <input id="receipt" className="receipt-input" type="file" accept="image/jpeg,image/png,image/webp" disabled={sending} onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
+                <label htmlFor="receipt" className={`receipt-drop${file ? " receipt-drop--chosen" : ""}`} aria-label={file ? `${t.pickChange}: ${file.name}` : t.upload}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+                  {preview && file ? <img src={preview} alt="" className="receipt-thumb" /> : <span className="receipt-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+                  </span>}
+                  <span className="receipt-text">
+                    <strong>{file ? file.name : t.pick}</strong>
+                    <small>{file ? t.pickChange : t.pickHint}</small>
+                  </span>
+                </label>
               </div>}
               {!result && (!view || (step === 4 && !rejected)) && <div className="order-spinner" aria-hidden="true" />}
               {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
