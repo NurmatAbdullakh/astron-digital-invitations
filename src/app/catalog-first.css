@@ -337,3 +337,5 @@ body:has(.template-detail-page){background:#0d0b0a}
 .order-steps{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#4e554a}
 .order-rejected{color:#7a2a1d !important}
 .cine .cine-title--hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.cine .cine-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px var(--pad) 0;color:inherit;opacity:.8;text-decoration:none;font-size:15px}
+.cine .cine-back:hover,.cine .cine-back:focus-visible{opacity:1}
