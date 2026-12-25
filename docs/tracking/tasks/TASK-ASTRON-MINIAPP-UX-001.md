@@ -34,3 +34,4 @@ Issue 4 also needs a change to the bot reply URLs and a re-run of `scripts/teleg
 
 ## Follow-up (PO, 2026-12-24)
 - Home screen heading removed visually (kept as a visually hidden `h1` for screen readers and SEO).
+- Search page: visible "back to catalogue" link and Telegram BackButton returning to the catalogue (PO, 2026-12-25).
