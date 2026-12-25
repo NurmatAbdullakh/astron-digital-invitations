@@ -52,16 +52,14 @@ export function Poster({ template, locale, type }: { template: InvitationTemplat
 export function Slide({ template, locale, type, eager }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType; eager: boolean }) {
   const t = catalogCopy[locale];
   return (
-    <article className="cine-slide" data-slide={template.id} data-eager={eager || undefined} style={glow(template)}>
+    <article className="cine-slide" data-slide={template.id} data-eager={eager || undefined} style={glow(template)} aria-label={template.name[locale]}>
       <div className="cine-slide-art"><Art template={template} locale={locale} type={type} /></div>
       <div className="cine-slide-copy">
         {template.id === "botanical" && <span className="cine-new">{t.fresh}</span>}
-        <h2>{template.name[locale]}</h2>
-        <p>{template.description[locale]}</p>
         <p className="cine-types">{template.recommendedFor.map((item) => eventTypeNames[locale][item]).join(" · ")}</p>
         <div className="cine-cta">
-          <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, type)}>{t.choose}</Link>
-          <Link className="cine-btn" href={previewHref(locale, template.id, type)}>{t.view}</Link>
+          <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, type)} aria-label={`${t.choose}: ${template.name[locale]}`}>{t.choose}</Link>
+          <Link className="cine-btn" href={previewHref(locale, template.id, type)} aria-label={`${t.view}: ${template.name[locale]}`}>{t.view}</Link>
         </div>
       </div>
     </article>

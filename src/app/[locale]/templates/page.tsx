@@ -68,8 +68,8 @@ export default async function TemplatesPage({
   const category: InvitationEventType | "all" = invitationEventTypes.find((type) => type === query.category) ?? "all";
   const shown = templatesFor(category);
   const featured = category === "all"
-    ? (["botanical", "night", "heritage"] as const).map(getInvitationTemplate)
-    : shown.slice(0, 3);
+    ? (["botanical", "night", "heritage", "editorial", "minimal"] as const).map(getInvitationTemplate)
+    : shown.slice(0, 5);
   // Cards and links show the selected event, or each template's own first recommended event.
   const eventFor = (recommended: readonly InvitationEventType[]) => (category === "all" ? recommended[0]! : category);
   const eventNames = eventTypeNames[lang];

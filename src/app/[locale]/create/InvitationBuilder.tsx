@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TemplateThumb } from "@/components/invitations/TemplateHero";
+import TemplatePage from "@/components/invitations/TemplatePage";
 import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateId } from "@/lib/invitations/templates";
 import { dateParts } from "@/lib/invitations/content";
 import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
@@ -399,8 +399,11 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
         <aside className="guided-preview-panel" aria-label={t.preview}>
           <div className="guided-preview-heading"><span>{t.preview}</span><span>✦ ASTRON</span></div>
           <div className="guided-preview-stage">
-            <TemplateThumb className="tpl-frame" template={selectedTemplate} locale={locale} eventType={type as InvitationEventType}
-              details={{ hosts: hostsValue, title: titleValue, date: form.date, time: form.time, venue: form.venue, address: form.address }} />
+            {/* The invitation exactly as guests see it (without the envelope), scrolling inside the frame. */}
+            <div className="tpl-phone guided-preview-scroll" role="region" aria-label={t.previewTitle} tabIndex={0}>
+              <TemplatePage template={selectedTemplate} locale={locale} eventType={type as InvitationEventType} mode="page" embedded still
+                details={{ hosts: hostsValue, title: titleValue, date: form.date, time: form.time, venue: form.venue, address: form.address, message: form.message }} />
+            </div>
           </div>
           <p className="guided-preview-caption">{t.previewTitle}</p>
         </aside>

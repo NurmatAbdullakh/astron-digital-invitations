@@ -35,3 +35,11 @@ Issue 4 also needs a change to the bot reply URLs and a re-run of `scripts/teleg
 ## Follow-up (PO, 2026-12-24)
 - Home screen heading removed visually (kept as a visually hidden `h1` for screen readers and SEO).
 - Search page: visible "back to catalogue" link and Telegram BackButton returning to the catalogue (PO, 2026-12-25).
+
+## Follow-up (PO iPhone feedback, 2026-12-25)
+- Builder preview could not scroll: it now renders the full invitation as guests see it (no envelope, no scroll-reveal) in its own scroll container (`.tpl-phone`), on phones and desktop. `TemplatePage` gained a `still` prop.
+- Catalogue hero carousel: no template name or description on slides; 5 slides (featured order); 5 s autoplay with a seamless last → first loop; pauses on hover, touch, focus, hidden tab and reduced motion; prev/next arrows; dots, swipe and the pause button stay. Swiping backwards from the first slide stops at the edge (the arrow wraps).
+- Bot menu button text in `scripts/telegram-setup.mjs`: "Ochish" (already applied live).
+- `npm run shots` accepts `--eval <js>` to act on the page before the shot.
+- Screenshots: `docs/design/screenshots/mini-app-ux/followup-carousel-ru-390.jpg`, `followup-builder-preview-ru-390.jpg`.
+- Not verified: real iPhone/Telegram client (touch scroll, swipe-to-close stays off). No QA run.

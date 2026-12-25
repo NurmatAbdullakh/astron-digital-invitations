@@ -50,7 +50,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .guided-step-copy,.guided-fields,.guided-review-card{animation:fade-up .55s var(--ease-paper) both}
 .guided-fields{animation-delay:.06s}
 .guided-progress-track span{transition:width .6s var(--ease-paper)}
-.guided-preview-stage>*{animation:float-soft 8s ease-in-out infinite}
 .guided-fields input,.guided-fields textarea{transition:border-color .2s,box-shadow .2s}
 .guided-fields input:focus,.guided-fields textarea:focus{box-shadow:0 0 0 4px #dfe7d8}
 
@@ -82,7 +81,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .order-card{animation:fade-up .6s var(--ease-paper) both}
 
 @media(prefers-reduced-motion:reduce){
-  .reveal-up,.scroll-reveal,.template-detail-artwork .tpl-phone,.template-detail-copy>*,.guided-step-copy,.guided-fields,.guided-review-card,.guided-preview-stage>*,.order-card,.envelope-seal,.envelope-hint,.btn-sheen::after{animation:none!important}
+  .reveal-up,.scroll-reveal,.template-detail-artwork .tpl-phone,.template-detail-copy>*,.guided-step-copy,.guided-fields,.guided-review-card,.order-card,.envelope-seal,.envelope-hint,.btn-sheen::after{animation:none!important}
   .order-check path{animation:none;stroke-dashoffset:0}
   .envelope,.envelope-sparkles{display:none}
   .envelope-intro .envelope-card{opacity:1!important;transform:none!important;transition:none}

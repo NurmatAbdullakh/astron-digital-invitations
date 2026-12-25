@@ -23,10 +23,12 @@ type Props = {
   envelope?: boolean;
   /** Inside another page (the template preview's phone frame): a div, and the names are not the h1. */
   embedded?: boolean;
+  /** No scroll motion: the builder's preview changes while it is shown, so no block may start hidden. */
+  still?: boolean;
 };
 
 /** The complete one-page invitation site: envelope, hero, blocks 2–6 and the footer (spec §1.1, §3.5). */
-export default function TemplatePage({ template, locale, eventType, details: entered, envelope = false, embedded = false }: Props) {
+export default function TemplatePage({ template, locale, eventType, details: entered, envelope = false, embedded = false, still = false }: Props) {
   const copy = invitationCopy[locale];
   const id = template.id;
   const details = id === "heritage" || id === "night" || id === "confetti" || id === "summit" ? withTurnedCommaFallback(entered) : entered;
@@ -55,7 +57,7 @@ export default function TemplatePage({ template, locale, eventType, details: ent
   const content = (
     <div className="tpl-root">
       {/* v2 templates: scroll reveal, hero parallax and pausing the ambient motion off screen. */}
-      {(id === "botanical" || id === "heritage" || id === "editorial" || id === "night" || id === "minimal" || id === "confetti" || id === "summit" || id === "campus") && <TemplateMotion />}
+      {!still && (id === "botanical" || id === "heritage" || id === "editorial" || id === "night" || id === "minimal" || id === "confetti" || id === "summit" || id === "campus") && <TemplateMotion />}
       <TemplateHero template={template} locale={locale} eventType={eventType} details={details} mode="page" headingLevel={embedded ? "p" : "h1"} />
       <div className="tpl-body">
         {blocks.map((block, position) => {
