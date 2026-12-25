@@ -1,44 +1,37 @@
-# Manual card transfer: internal test and controlled pilot (Issue #25)
+# Manual card payment test mode
 
-A screenshot never proves that money arrived. Approve only after seeing the transfer in the bank app.
+This temporary mode is for internal product testing only. It does not verify whether money was transferred.
 
-## 1. Internal test (no real money)
-
-Server `.env` (test values only):
+## Server environment
 
 ```
 INVITATION_PRICE_UZS=49000
 MANUAL_PAYMENT_ENABLED=true
+MANUAL_PAYMENT_TEST_MODE=true
 MANUAL_PAYMENT_CARD_NUMBER=0000000000004242
 MANUAL_PAYMENT_CARD_HOLDER=TEST HOLDER
-ADMIN_USERNAME=…
-ADMIN_PASSWORD=…            # 16+ characters
+MANUAL_PAYMENT_UPLOAD_DIR=/var/lib/astron/receipts
 ```
 
-Run `npm run db:migrate`. Fixtures are in `fixtures/` (regenerate with `node scripts/receipt-fixtures.mjs`); they match price 49 000 and card `…4242`.
+Run `npm run db:migrate` after deploy.
 
-| Step | Expected |
-|---|---|
-| Create an invitation, choose "Card transfer" | Order page shows card, exact amount, order number |
-| Upload `receipt-correct.png` | "Under review"; invitation stays private |
-| `/admin/payments` | Receipt, fields (with an AI key) or "recognition off" flag |
-| Reject with a reason | Guest sees the reason and can upload again |
-| Upload `receipt-wrong-amount.jpg`, `receipt-wrong-card-blurred.webp` (on separate orders) | With an AI key: amount / card flags; unreadable fields stay empty |
-| Reuse one file on a second order | Duplicate flag |
-| Approve (tick the bank checkbox) | Invitation published, order page shows link and QR |
-| Approve again (back button, resubmit) | "Already approved"; nothing changes |
-| Upload a PDF, a file over 5 MB | Refused |
+## Customer flow
 
-Also try your own cropped, compressed and edited screenshots, and receipts from different bank apps. Delete real ones afterwards.
+1. Customer copies the configured card number.
+2. Browser sends an authenticated event to the backend after clipboard copy succeeds.
+3. Customer uploads a JPEG, PNG or WebP receipt image (max 5 MB).
+4. Backend stores the image against the authenticated invitation/order.
+5. Backend publishes the invitation only after both `card_number_copied_at` and a stored receipt exist. Either action may happen first.
+6. Existing order page displays the public invitation link.
 
-## 2. Controlled pilot (real money, Product Owner approval required)
+## Semantics and limitations
 
-1. Set the real card in the server `.env`; do the checklist in `LAUNCH-CHECKLIST.md` section 8.
-2. Pay one order yourself first, end to end.
-3. Invite a small fixed group (suggested: 5–10 people). Tell them a person checks each receipt and how long it takes.
-4. For every receipt: find the transfer in the bank app (amount, time, sender), then approve or reject.
-5. Note per order: what the AI read, which fields were wrong or empty, your decision, the time to decide.
-6. Weekly: reconcile approved orders (`/admin?status=paid`) with incoming transfers; check cancelled receipts listed on `/admin/payments` for double payments.
-7. Stop: set `MANUAL_PAYMENT_ENABLED=false` and redeploy. Orders already under review stay in `/admin/payments` and can still be decided.
+- `test_delivered` means the two UX conditions were completed and the invitation was delivered.
+- The order remains `pending_payment`; no payment is marked `succeeded`, `verified` or `paid`.
+- No OCR, AI, bank lookup or admin approval runs in test mode.
+- Backend records that the copy-action endpoint was called; it cannot prove the clipboard was actually used or that money was transferred.
+- Enable only for internal/staging tests or limited pilot explicitly accepted by the Product Owner.
 
-Unpaid and rejected manual orders expire after 72 hours; orders under review never expire. A guest who paid after expiry has to contact support (refund, or a new order with the same receipt).
+## Return to real manual payment
+
+Set `MANUAL_PAYMENT_TEST_MODE=false`. The existing receipt-review workflow remains active: AI/OCR is advisory and an administrator must independently confirm the incoming transfer before approval and publication.

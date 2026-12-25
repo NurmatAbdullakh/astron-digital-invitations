@@ -20,6 +20,8 @@ test("manual payment is offered only when fully configured", () => {
     assert.equal(getManualConfig({ ...env, [missing]: "" }), null, missing);
   }
   assert.equal(getManualConfig({ ...env, NODE_ENV: "production" }), null, "production needs an upload dir");
+  const testConfig = getManualConfig({ MANUAL_PAYMENT_ENABLED: "true", MANUAL_PAYMENT_TEST_MODE: "true", MANUAL_PAYMENT_CARD_NUMBER: "0000000000004242", MANUAL_PAYMENT_CARD_HOLDER: "TEST", MANUAL_PAYMENT_UPLOAD_DIR: "/tmp/receipts" });
+  assert.equal(testConfig?.testMode, true, "test mode does not require admin approval credentials");
 });
 
 test("validation flags wrong or unread values and never guesses", () => {
@@ -32,7 +34,9 @@ test("validation flags wrong or unread values and never guesses", () => {
 test("only the listed transitions are allowed; final states stay final", () => {
   assert.ok(canTransition("pending_review", "approved"));
   for (const from of manualStatuses) if (from !== "pending_review") assert.ok(!canTransition(from, "approved"), from);
-  for (const final of ["approved", "expired", "cancelled"] as const) assert.deepEqual(transitions[final], []);
+  assert.ok(canTransition("pending_payment", "test_delivered"));
+  assert.ok(canTransition("receipt_submitted", "test_delivered"));
+  for (const final of ["approved", "test_delivered", "expired", "cancelled"] as const) assert.deepEqual(transitions[final], []);
 });
 
 test("uploads are typed by content and capped", async () => {

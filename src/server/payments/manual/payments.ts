@@ -2,7 +2,7 @@
 // Money is only ever considered received when an admin approves; approval then takes the same
 // path as a verified Click/Payme payment (markPaidAndPublish), once.
 import { cancelManualPayments, lockOrderByNumber, markPaidAndPublish, releaseOrder } from "@/server/commerce/orders";
-import { recordAuditEvent, type Queryable } from "@/server/invitations/repository";
+import { assignPublicSlug, recordAuditEvent, type Queryable } from "@/server/invitations/repository";
 import type { ReceiptExtractor, ReceiptFields } from "./extractor";
 import { removeReceiptFile, saveReceiptFile, sha256, sniffImage } from "./files";
 import { canTransition, canUpload, type ManualStatus } from "./status";
@@ -22,6 +22,7 @@ type ManualRow = {
   expires_at: Date;
   order_number: string;
   invitation_id: string;
+  card_number_copied_at: Date | null;
 };
 
 export async function moveManualPayment(db: Queryable, id: string, from: ManualStatus, to: ManualStatus) {
@@ -61,7 +62,7 @@ async function lockForGuest(db: Queryable, invitationId: string) {
   const order = await lockOrderByNumber(db, found.rows[0].order_number);
   if (!order) return null;
   const manual = await db.query<ManualRow>(
-    `SELECT m.id, m.order_id, m.status, m.reject_reason, m.expires_at, o.order_number, o.invitation_id
+    `SELECT m.id, m.order_id, m.status, m.reject_reason, m.expires_at, m.card_number_copied_at, o.order_number, o.invitation_id
        FROM manual_payments m JOIN orders o ON o.id = m.order_id
       WHERE m.order_id = $1 ORDER BY m.created_at DESC LIMIT 1 FOR UPDATE OF m`,
     [order.id],
@@ -84,14 +85,44 @@ export async function recoverStaleProcessing(db: Queryable) {
   );
 }
 
-export type GuestManualView = { status: ManualStatus; orderNumber: string; amountMinor: number; reason: string | null };
+export type GuestManualView = { status: ManualStatus; orderNumber: string; amountMinor: number; reason: string | null; cardNumberCopied: boolean };
 
-export async function guestManualView(db: Queryable, invitationId: string): Promise<GuestManualView | null> {
-  await recoverStaleProcessing(db);
+export async function guestManualView(db: Queryable, invitationId: string, testMode = false): Promise<GuestManualView | null> {
+  if (!testMode) await recoverStaleProcessing(db);
   const found = await lockForGuest(db, invitationId);
   if (!found) return null;
   const { order, manual } = found;
-  return { status: manual.status, orderNumber: order.orderNumber, amountMinor: order.amountMinor, reason: manual.status === "rejected" ? manual.reject_reason : null };
+  return { status: manual.status, orderNumber: order.orderNumber, amountMinor: order.amountMinor, reason: manual.status === "rejected" ? manual.reject_reason : null, cardNumberCopied: Boolean(manual.card_number_copied_at) };
+}
+
+/** Test mode: publish after both server-recorded actions, without marking the order/payment paid. */
+async function deliverTestOrder(db: Queryable, manualId: string): Promise<ManualStatus | null> {
+  const found = await db.query<{ order_number: string }>("SELECT o.order_number FROM manual_payments m JOIN orders o ON o.id = m.order_id WHERE m.id = $1", [manualId]);
+  if (!found.rows[0]) return null;
+  const order = await lockOrderByNumber(db, found.rows[0].order_number);
+  if (!order) return null;
+  const manual = await db.query<{ status: ManualStatus; card_number_copied_at: Date | null }>("SELECT status, card_number_copied_at FROM manual_payments WHERE id = $1 FOR UPDATE", [manualId]);
+  const current = manual.rows[0];
+  if (current.status === "test_delivered") return current.status;
+  if (!current.card_number_copied_at || !["receipt_submitted", "pending_payment"].includes(current.status)) return current.status;
+  const receipt = await db.query("SELECT 1 FROM payment_receipts WHERE manual_payment_id = $1 LIMIT 1", [manualId]);
+  if (!receipt.rowCount || order.status !== "pending_payment" || !order.invitationComplete) return current.status;
+  const slug = await assignPublicSlug(db, order.invitationId);
+  await db.query("UPDATE invitations SET status = 'published', published_at = coalesce(published_at, now()), updated_at = now() WHERE id = $1 AND status = 'pending_payment'", [order.invitationId]);
+  await db.query("UPDATE manual_payments SET status = 'test_delivered', updated_at = now() WHERE id = $1 AND status IN ('pending_payment', 'receipt_submitted')", [manualId]);
+  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: "manual_test_delivery", actorType: "system", metadata: { order: order.orderNumber, slug, paymentVerified: false } });
+  return "test_delivered";
+}
+
+/** Records the copy-button action server-side; this is not proof of a money transfer. */
+export async function recordCardNumberCopy(db: Queryable, invitationId: string): Promise<ManualStatus | "not_found" | "not_accepting"> {
+  const found = await lockForGuest(db, invitationId);
+  if (!found) return "not_found";
+  const { order, manual } = found;
+  if (order.status !== "pending_payment" || !["pending_payment", "receipt_submitted"].includes(manual.status)) return "not_accepting";
+  await db.query("UPDATE manual_payments SET card_number_copied_at = coalesce(card_number_copied_at, now()), updated_at = now() WHERE id = $1", [manual.id]);
+  await recordAuditEvent(db, { aggregateId: order.invitationId, eventType: "manual_card_copy_clicked", actorType: "customer", metadata: { order: order.orderNumber } });
+  return (await deliverTestOrder(db, manual.id)) ?? "not_found";
 }
 
 export type SubmitResult =
@@ -99,7 +130,7 @@ export type SubmitResult =
   | { kind: "not_found" | "unsupported_type" | "not_accepting" };
 
 export async function submitReceipt(
-  deps: { run: Run; extractor: ReceiptExtractor; uploadDir: string; cardNumber: string },
+  deps: { run: Run; extractor: ReceiptExtractor; uploadDir: string; cardNumber: string; testMode?: boolean },
   invitationId: string,
   bytes: Buffer,
 ): Promise<SubmitResult> {
@@ -119,8 +150,8 @@ export async function submitReceipt(
       // A pending payments row also stops Click/Payme from releasing or repricing this order.
       const payment = await db.query<{ id: string }>(
         `INSERT INTO payments (order_id, provider, idempotency_key, amount_minor, currency, status)
-         VALUES ($1, 'manual', 'manual:' || $2, $3, $4, 'pending') RETURNING id`,
-        [order.id, fileName, order.amountMinor, order.currency],
+         VALUES ($1, 'manual', 'manual:' || $2, $3, $4, $5) RETURNING id`,
+        [order.id, fileName, order.amountMinor, order.currency, deps.testMode ? 'unverified' : 'pending'],
       );
       const receipt = await db.query<{ id: string }>(
         `INSERT INTO payment_receipts (manual_payment_id, payment_id, file_name, mime, size_bytes, sha256)
@@ -140,6 +171,10 @@ export async function submitReceipt(
   }
 
   const { manualId, receiptId, orderId, amountMinor, currency } = accepted;
+  if (deps.testMode) {
+    const status = await deps.run((db) => deliverTestOrder(db, manualId));
+    return status ? { kind: "ok" as const, status } : { kind: "not_accepting" as const };
+  }
   await deps.run((db) => moveManualPayment(db, manualId, "receipt_submitted", "processing"));
   // The provider call runs outside any transaction.
   let fields: ReceiptFields | null = null;

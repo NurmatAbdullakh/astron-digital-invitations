@@ -18,8 +18,8 @@ export default async function OrderPage({ params }: { params: Promise<{ locale: 
   const invitationId = id.toLowerCase();
   const card = await manualInstructions(invitationId).catch(() => null);
   const manual = card && (
-    <ManualPayment locale={locale as InvitationLocale} invitationId={invitationId}>
-      <ManualInstructions locale={locale as InvitationLocale} {...card} />
+    <ManualPayment locale={locale as InvitationLocale} invitationId={invitationId} testMode={card.testMode}>
+      <ManualInstructions locale={locale as InvitationLocale} invitationId={invitationId} {...card} />
     </ManualPayment>
   );
   return <OrderStatus locale={locale as InvitationLocale} invitationId={invitationId} botName={botUsername(process.env.TELEGRAM_BOT_USERNAME)} manual={manual} />;
