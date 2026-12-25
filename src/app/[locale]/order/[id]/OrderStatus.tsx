@@ -19,7 +19,7 @@ const copy = {
     failedTitle: "To‘lov amalga oshmadi", failedHelp: "Pul yechilmagan bo‘lsa, taklifnoma qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.",
     returnTitle: "To‘lov qayta ishlanmoqda", returnTelegram: "Taklifnomani ko‘rish uchun Telegram’ga qayting.", returnApp: "Taklifnoma yaratgan ilovangizga qayting.", returnWeb: "Saytda buyurtma bergan bo‘lsangiz, bu sahifani o‘sha brauzerda oching.", openTelegram: "Telegram’ni ochish",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
-    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", telegram: "Telegram’ga yuborish", shareText: "Sizni taklif qilamiz!", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
+    copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", telegram: "Telegram’da ulashish", shareText: "Sizni taklif qilamiz!", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
     retry: "Qayta to‘lash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
@@ -30,7 +30,7 @@ const copy = {
     failedTitle: "Оплата не прошла", failedHelp: "Если деньги не списаны, приглашение сохранено как черновик. Можно оплатить ещё раз.",
     returnTitle: "Оплата обрабатывается", returnTelegram: "Вернитесь в Telegram, чтобы увидеть приглашение.", returnApp: "Вернитесь в приложение, где создавали приглашение.", returnWeb: "Если заказывали на сайте, откройте эту страницу в том же браузере.", openTelegram: "Открыть Telegram",
     offline: "Нет связи с сервером. Пробуем снова…",
-    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", telegram: "Отправить в Telegram", shareText: "Приглашаем вас!", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
+    copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", telegram: "Поделиться в Telegram", shareText: "Приглашаем вас!", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
     retry: "Оплатить снова", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
@@ -41,7 +41,7 @@ const copy = {
     failedTitle: "Payment did not go through", failedHelp: "If you were not charged, your invitation is kept as a draft. You can pay again.",
     returnTitle: "Your payment is processing", returnTelegram: "Return to Telegram to see your invitation.", returnApp: "Return to the app where you created the invitation.", returnWeb: "Ordered on the website? Open this page in the same browser.", openTelegram: "Open Telegram",
     offline: "Server unavailable. Trying again…",
-    copy: "Copy link", copied: "Link copied", share: "Share", telegram: "Send in Telegram", shareText: "You are invited!", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
+    copy: "Copy link", copied: "Link copied", share: "Share", telegram: "Share in Telegram", shareText: "You are invited!", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
     retry: "Pay again", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
   },
 } as const;
@@ -103,6 +103,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
     if (!navigator.share) { await copyLink(); return; }
     try { await navigator.share({ url: publicUrl }); } catch { /* cancelled */ }
   }
+  const telegramUrl = publicUrl ? telegramShareUrl(publicUrl, t.shareText) : "";
 
   const status = state === "loading" || state === "not_found" ? null : state;
   const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}` : `/${locale}/templates`;
@@ -139,7 +140,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
           <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
           {notice && <p className="order-notice" role="status">{notice}</p>}
           <div className="order-actions">
-            {inTelegram && <button type="button" className="order-primary btn-sheen" onClick={() => getWebApp()?.openTelegramLink(telegramShareUrl(publicUrl, t.shareText))}>{t.telegram}</button>}
+            <a className="order-primary btn-sheen" href={telegramUrl} target="_blank" rel="noopener noreferrer" onClick={inTelegram ? (event) => { event.preventDefault(); getWebApp()?.openTelegramLink(telegramUrl); } : undefined}>{t.telegram}</a>
             <button type="button" className="order-primary btn-sheen" onClick={() => void share()}>{t.share} ↗</button>
             <a className="order-secondary" href={publicUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
           </div>
