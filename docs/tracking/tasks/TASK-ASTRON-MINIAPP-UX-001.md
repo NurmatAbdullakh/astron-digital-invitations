@@ -34,6 +34,7 @@ Issue 4 also needs a change to the bot reply URLs and a re-run of `scripts/teleg
 
 ## Follow-up (PO, 2026-12-24)
 - Home screen heading removed visually (kept as a visually hidden `h1` for screen readers and SEO).
+- Search page: visible "back to catalogue" link and Telegram BackButton returning to the catalogue (PO, 2026-12-25).
 
 ## Follow-up (PO iPhone feedback, 2026-12-25)
 - Builder preview could not scroll: it now renders the full invitation as guests see it (no envelope, no scroll-reveal) in its own scroll container (`.tpl-phone`), on phones and desktop. `TemplatePage` gained a `still` prop.
