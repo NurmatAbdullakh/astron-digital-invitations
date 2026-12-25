@@ -6,7 +6,7 @@ import { hashAccessToken } from "@/server/invitations/secrets";
 import { getManualConfig } from "./config";
 import { getReceiptExtractor } from "./extractor";
 import { readReceiptFile } from "./files";
-import { decide, decisionLog, guestManualView, receiptFile, reviewQueue, submitReceipt, type Decision } from "./payments";
+import { decide, decisionLog, guestManualView, receiptFile, recordCardNumberCopy, reviewQueue, submitReceipt, type Decision } from "./payments";
 
 const owns = async (invitationId: string, token: string) =>
   Boolean(await findByAccess(getDatabasePool(), invitationId, hashAccessToken(token)));
@@ -16,12 +16,22 @@ export async function guestManualStatus(invitationId: string, token: string) {
   return withDatabaseTransaction((db) => guestManualView(db, invitationId));
 }
 
+export async function guestRecordCardCopy(invitationId: string, token: string) {
+  const config = getManualConfig();
+  if (!config?.testMode) return { kind: "unavailable" as const };
+  if (!(await owns(invitationId, token))) return { kind: "not_found" as const };
+  const result = await withDatabaseTransaction((db) => recordCardNumberCopy(db, invitationId));
+  return result === "not_found" ? { kind: "not_found" as const }
+    : result === "not_accepting" ? { kind: "not_accepting" as const }
+    : { kind: "ok" as const, status: result };
+}
+
 export async function guestSubmitReceipt(invitationId: string, token: string, bytes: Buffer) {
   const config = getManualConfig();
   if (!config) return { kind: "unavailable" as const };
   if (!(await owns(invitationId, token))) return { kind: "not_found" as const };
   return submitReceipt(
-    { run: withDatabaseTransaction, extractor: getReceiptExtractor(), uploadDir: config.uploadDir, cardNumber: config.cardNumber },
+    { run: withDatabaseTransaction, extractor: getReceiptExtractor(), uploadDir: config.uploadDir, cardNumber: config.cardNumber, testMode: config.testMode },
     invitationId,
     bytes,
   );
@@ -32,7 +42,7 @@ export async function manualInstructions(invitationId: string) {
   const config = getManualConfig();
   if (!config) return null;
   const view = await withDatabaseTransaction((db) => guestManualView(db, invitationId));
-  if (!view || view.status === "approved" || view.status === "expired" || view.status === "cancelled") return null;
+  if (!view || view.status === "approved" || view.status === "test_delivered" || view.status === "expired" || view.status === "cancelled") return null;
   const { uploadDir: _unused, ...card } = config;
   void _unused;
   return { ...card, orderNumber: view.orderNumber, amountMinor: view.amountMinor };
