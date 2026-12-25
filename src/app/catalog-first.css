@@ -301,6 +301,24 @@ body:has(.template-detail-page){background:#0d0b0a}
 .order-support{font-size:11px !important;color:#6f766b !important}
 .order-link button:focus-visible,.order-primary:focus-visible,.order-secondary:focus-visible,.order-qr a:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}
 
+/* Manual card payment: the builder's step frame without the preview, one scrolling column at every width. */
+.guided-builder.is-payment .guided-layout{display:flex;flex-direction:column;max-width:640px;padding:0 22px}
+.is-payment .guided-form-panel{flex:1;min-height:0;padding:0;justify-content:flex-start}
+.is-payment .guided-step-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.is-payment .guided-step-area{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:28px 4px 16px;margin-inline:-4px}
+.is-payment .guided-step-footer{position:static;flex:none;padding-bottom:calc(18px + var(--safe-bottom,0px))}
+.is-payment .guided-next:disabled{opacity:.45;cursor:not-allowed}
+.is-payment .guided-next:disabled:hover{background:#20251f}
+.payment-card-number{grid-column:1/-1}
+.guided-review-card .payment-card-number dd{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.payment-copy{width:100%;max-width:540px;min-height:54px;margin-top:12px}
+.payment-result{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:540px}
+.payment-result .order-link,.payment-result .order-meta{align-self:stretch}
+.payment-result .order-notice{margin:0}
+@media(max-width:760px){
+  .is-payment .guided-step-footer{padding-bottom:calc(10px + var(--safe-bottom))}
+}
+
 /* Search view */
 .cine-search{padding:6px var(--pad) 0}
 .cine-search label{display:block;margin-bottom:8px;font-size:12px;color:#b3a99c}
