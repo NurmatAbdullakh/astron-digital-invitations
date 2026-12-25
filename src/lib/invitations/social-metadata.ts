@@ -31,7 +31,7 @@ export function invitationSocialMetadata(invitation: InvitationRecord, slug: str
   ].filter(Boolean).join(" · ") || inviteCopy[locale];
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const url = publicInvitationUrl(slug, siteUrl);
-  const image = `${siteUrl.replace(/\\/+$/, "")}${pathname}/opengraph-image`;
+  const image = `${siteUrl.replace(/\/+$/, "")}${pathname}/opengraph-image`;
 
   return {
     title,
