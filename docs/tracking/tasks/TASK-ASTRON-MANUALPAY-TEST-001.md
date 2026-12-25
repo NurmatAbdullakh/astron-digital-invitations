@@ -46,3 +46,4 @@ Issue #40. Reuse the existing manual card-payment/order flow with the temporary 
 Typecheck, lint, unit/integration tests, migration test and browser-level end-to-end checks are required before merge.
 
 Related: #25 (verified manual payment), #6 (MVP checkout).
+- Follow-up: `compose.production.yml` now passes `MANUAL_PAYMENT_TEST_MODE` to the web container; without it test mode could not be enabled in production.

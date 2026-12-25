@@ -47,6 +47,8 @@ services:
       CLICK_PAY_URL: ${CLICK_PAY_URL:-https://my.click.uz/services/pay}
       # Manual card transfer (admin approves every receipt). Off unless enabled, card set and admin configured.
       MANUAL_PAYMENT_ENABLED: ${MANUAL_PAYMENT_ENABLED:-false}
+      # Temporary test delivery (Issue #40): publishes after card copy + receipt upload, never marks paid.
+      MANUAL_PAYMENT_TEST_MODE: ${MANUAL_PAYMENT_TEST_MODE:-false}
       MANUAL_PAYMENT_CARD_NUMBER: ${MANUAL_PAYMENT_CARD_NUMBER:-}
       MANUAL_PAYMENT_CARD_HOLDER: ${MANUAL_PAYMENT_CARD_HOLDER:-}
       MANUAL_PAYMENT_BANK: ${MANUAL_PAYMENT_BANK:-}
