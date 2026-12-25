@@ -13,7 +13,8 @@ const owns = async (invitationId: string, token: string) =>
 
 export async function guestManualStatus(invitationId: string, token: string) {
   if (!(await owns(invitationId, token))) return null;
-  return withDatabaseTransaction((db) => guestManualView(db, invitationId));
+  const config = getManualConfig();
+  return withDatabaseTransaction((db) => guestManualView(db, invitationId, Boolean(config?.testMode)));
 }
 
 export async function guestRecordCardCopy(invitationId: string, token: string) {
@@ -41,7 +42,7 @@ export async function guestSubmitReceipt(invitationId: string, token: string, by
 export async function manualInstructions(invitationId: string) {
   const config = getManualConfig();
   if (!config) return null;
-  const view = await withDatabaseTransaction((db) => guestManualView(db, invitationId));
+  const view = await withDatabaseTransaction((db) => guestManualView(db, invitationId, config.testMode));
   if (!view || view.status === "approved" || view.status === "test_delivered" || view.status === "expired" || view.status === "cancelled") return null;
   const { uploadDir: _unused, ...card } = config;
   void _unused;

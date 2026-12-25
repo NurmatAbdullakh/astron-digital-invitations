@@ -87,8 +87,8 @@ export async function recoverStaleProcessing(db: Queryable) {
 
 export type GuestManualView = { status: ManualStatus; orderNumber: string; amountMinor: number; reason: string | null; cardNumberCopied: boolean };
 
-export async function guestManualView(db: Queryable, invitationId: string): Promise<GuestManualView | null> {
-  await recoverStaleProcessing(db);
+export async function guestManualView(db: Queryable, invitationId: string, testMode = false): Promise<GuestManualView | null> {
+  if (!testMode) await recoverStaleProcessing(db);
   const found = await lockForGuest(db, invitationId);
   if (!found) return null;
   const { order, manual } = found;
