@@ -8,20 +8,20 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const POLL_MS = 20_000;
 
 const copy = {
-  uz: { upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
+  uz: { copyRequired: "Davom etish uchun avval karta raqamini nusxalang.", upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
     reviewTitle: "Chek tekshirilmoqda", review: "Chekingiz qabul qilindi. Administrator pul tushganini tekshiradi. Bu sahifani keyinroq ham ochishingiz mumkin.",
     rejected: "Chek rad etildi", retry: "To‘g‘ri chekni qayta yuklang.", tooLarge: "Fayl 5 MB dan katta.", type: "Faqat JPG, PNG yoki WebP rasm.", limit: "Juda ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring.", failed: "Yuklab bo‘lmadi. Qayta urinib ko‘ring." },
-  ru: { upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
+  ru: { copyRequired: "Сначала скопируйте номер карты, чтобы продолжить.", upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
     reviewTitle: "Чек на проверке", review: "Чек получен. Администратор проверит поступление денег. Эту страницу можно открыть позже.",
     rejected: "Чек отклонён", retry: "Загрузите правильный чек.", tooLarge: "Файл больше 5 МБ.", type: "Только изображения JPG, PNG или WebP.", limit: "Слишком много попыток. Повторите позже.", failed: "Не удалось загрузить. Повторите попытку." },
-  en: { upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
+  en: { copyRequired: "Copy the card number first to continue.", upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
     reviewTitle: "Your receipt is being reviewed", review: "We got your receipt. An administrator will confirm the money arrived. You can come back to this page later.",
     rejected: "Receipt rejected", retry: "Please upload the correct receipt.", tooLarge: "The file is larger than 5 MB.", type: "Only JPG, PNG or WebP images.", limit: "Too many attempts. Try again later.", failed: "Upload failed. Please try again." },
 } as const;
 
-type View = { status: string; reason: string | null };
+type View = { status: string; reason: string | null; cardNumberCopied?: boolean };
 
-export default function ManualPayment({ locale, invitationId, children }: { locale: InvitationLocale; invitationId: string; children: ReactNode }) {
+export default function ManualPayment({ locale, invitationId, testMode, children }: { locale: InvitationLocale; invitationId: string; testMode: boolean; children: ReactNode }) {
   const t = copy[locale];
   const [view, setView] = useState<View | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -74,5 +74,6 @@ export default function ManualPayment({ locale, invitationId, children }: { loca
       </div>
     );
   }
-  return <div className="order-manual"><h1>{t.reviewTitle}</h1><p>{t.review}</p></div>;
+  if (testMode && view.status === "receipt_submitted" && !view.cardNumberCopied) return <div className="order-manual">{children}<p role="status">{t.copyRequired}</p></div>;
+  return <div className="order-manual"><h1>{t.reviewTitle}</h1><p>{testMode ? t.copyRequired : t.review}</p></div>;
 }
