@@ -4,7 +4,8 @@
 // DevTools protocol instead of using --window-size.
 // Usage: npm run -s shots -- <templateId> [--base http://localhost:3072] [--out dir] [--locale ru] [--desktop]
 //        [--path /ru/my] [--storage file.json]   (any page; <templateId> then only names the files)
-// --storage fills localStorage before the page loads. Needs a running `next start` and Google Chrome (or CHROME_PATH).
+// --storage fills localStorage before the page loads; --eval runs JavaScript (may be async) before the shot.
+// Needs a running `next start` and Google Chrome (or CHROME_PATH).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,6 +28,7 @@ const locale = opt("locale", "ru");
 const path = opt("path", `/${locale}/templates/${id}`);
 const out = opt("out", join(tmpdir(), "astron-shots", id));
 const storageFile = opt("storage");
+const script = opt("eval");
 const chrome = process.env.CHROME_PATH
   ?? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync);
 if (!chrome) {
@@ -75,6 +77,10 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
     await send("Page.navigate", { url: `${base}${path}` });
     await sleep(4000); // fonts, entrance animations and client data
+    if (script) {
+      await send("Runtime.evaluate", { expression: script, awaitPromise: true });
+      await sleep(1000);
+    }
     const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 70 });
     const file = join(out, `${id}-${locale}-${label}.jpg`);
     writeFileSync(file, Buffer.from(data, "base64"));
