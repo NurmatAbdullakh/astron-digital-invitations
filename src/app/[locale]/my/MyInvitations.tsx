@@ -10,6 +10,7 @@ import { loadGuestStatus, type GuestStatus } from "@/lib/invitations/draft-sync"
 import { eventTypeNames, sampleDetails } from "@/lib/invitations/invitation-copy";
 import { listDeviceInvitations, type DeviceInvitation } from "@/lib/invitations/my-invitations";
 import { getInvitationTemplate, isInvitationTemplateId } from "@/lib/invitations/templates";
+import { publicInvitationPath } from "@/lib/invitations/share-url";
 
 const copy = {
   uz: { loading: "Yuklanmoqda…", emptyTitle: "Hozircha taklifnoma yo‘q", emptyHelp: "Shu qurilma va brauzerda yaratgan taklifnomalaringiz shu yerda ko‘rinadi.", cta: "Katalogdan dizayn tanlash", resume: "Davom ettirish", open: "Ochish", order: "Buyurtma", noDate: "Sana kiritilmagan", noName: "Ismsiz taklifnoma",
@@ -40,7 +41,7 @@ function Card({ item, locale }: { item: Item; locale: InvitationLocale }) {
   const editLocale = item.local?.locale ?? (data.locale as InvitationLocale);
   const editable = status === "draft" || status === "unknown";
   const orderHref = item.ref ? `/${locale}/order/${item.ref.id}` : "";
-  const publicHref = status === "published" && item.server?.publicSlug ? `/${item.server.locale}/i/${item.server.publicSlug}` : "";
+  const publicHref = status === "published" && item.server?.publicSlug ? publicInvitationPath(item.server.publicSlug) : "";
   return (
     <li className="cine-item" style={glow(template)}>
       <div className="cine-poster">

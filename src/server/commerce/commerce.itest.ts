@@ -120,7 +120,7 @@ test("Payme: full flow publishes once, repeats are idempotent, cancel after perf
   assert.equal(performed.result?.state, 2);
   const state = await invitationState(order.record.id);
   assert.equal(state.status, "published");
-  assert.match(state.public_slug ?? "", /^[a-z2-9]{12}$/);
+  assert.match(state.public_slug ?? "", /^[a-z2-9]{8}$/);
 
   const performedAgain = await paymeCall("PerformTransaction", { id });
   assert.deepEqual(performedAgain.result, performed.result);
