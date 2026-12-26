@@ -27,6 +27,7 @@ import "./templates-neon.css";
 import "./templates-carnival.css";
 import "./templates-bowtie.css";
 import "./templates-fireworks.css";
+import "./templates-snowglobe.css";
 import "./telegram.css";
 import "./mobile.css";
 import { templateFontVariables } from "./template-fonts";

@@ -454,6 +454,26 @@ export const invitationTemplates = [
     shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 30px 60px -34px rgba(232,185,90,.35)" },
     envelope: { paper: "#141119", paperDeep: "#07060A", flap: "#1D1924", seal: "#E8C36A", sealDeep: "#9A6B22", sealInk: "#FFF1C9", sealShape: "medallion" },
   },
+  {
+    id: "snowglobe", order: 20,
+    name: { uz: "Qor shari", ru: "Снежный шар", en: "Snow Globe" },
+    description: {
+      uz: "Shisha shar ichida iliq derazali qishki shaharcha va guruch lavhada ismingiz — Yangi yil tabrigi uchun",
+      ru: "Зимний городок с тёплыми окнами в стеклянном шаре и ваше имя на латунной табличке — для новогоднего поздравления",
+      en: "A winter town with warm windows in a glass globe and your name on a brass plate — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "cormorantInfant", script: "marckScript", body: "manrope" },
+    // "Snow globe" (spec §10.22). deco: amber, brass, snow, midnight (art only).
+    tokens: {
+      bg: "#F6F3EC", surface: "#FFFDF8", soft: "#ECEAF1", ink: "#14213F", muted: "#4C566E",
+      accent: "#1F3470", accentInk: "#FFFFFF", line: "#DAD5C8",
+      heroBg: "#101B3D", heroInk: "#FFF7E8", heroAccent: "#FFC871",
+      deco: ["#F6B85A", "#C99B4A", "#FFFFFF", "#17244F"],
+    },
+    shape: { radius: "20px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -34px rgba(20,33,63,.55)" },
+    envelope: { paper: "#F6F3EC", paperDeep: "#ECEAF1", flap: "#E2DFEA", seal: "#C99B4A", sealDeep: "#8A6428", sealInk: "#1B1206", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];

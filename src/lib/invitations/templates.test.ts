@@ -39,7 +39,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
-  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "fireworks"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "snowglobe", "fireworks"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy", "bowtie"]);
 });
 
@@ -132,6 +132,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["frost names on the sky", "#122A45", "#C6DAEC", 4.5],
     ["frost seal initials", "#FFFFFF", "#2E5882", 4.5],
     ["frost hint on the pane", "#12304F", "#96B8D6", 4.5],
+    // snowglobe: amber wish and pale kicker on the night, sender on the brass plate, hint
+    ["snowglobe amber on the night", "#FFC871", "#3B2A46", 4.5],
+    ["snowglobe kicker on the night", "#F4DDB0", "#17244F", 4.5],
+    ["snowglobe name on brass", "#2B1A08", "#BF9346", 4.5],
+    ["snowglobe joiner on brass", "#5A3A10", "#DDBA72", 4.5],
     // nikoh: champagne ink on the lace white and the seal
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
