@@ -44,10 +44,34 @@ export const invitationCopy: Record<InvitationLocale, InvitationCopy> = {
 };
 
 export const eventTypeNames: Record<InvitationLocale, Record<InvitationEventType, string>> = {
-  uz: { wedding: "To‘y", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Korporativ", graduation: "Bitiruv" },
-  ru: { wedding: "Свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Корпоратив", graduation: "Выпускной" },
-  en: { wedding: "Wedding", birthday: "Birthday", family: "Family celebration", corporate: "Corporate", graduation: "Graduation" },
+  uz: { wedding: "To‘y", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Korporativ", graduation: "Bitiruv", newyear: "Yangi yil tabrigi", genderparty: "Gender party" },
+  ru: { wedding: "Свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Корпоратив", graduation: "Выпускной", newyear: "Новогоднее поздравление", genderparty: "Гендер-пати" },
+  en: { wedding: "Wedding", birthday: "Birthday", family: "Family celebration", corporate: "Corporate", graduation: "Graduation", newyear: "New Year greeting", genderparty: "Gender reveal party" },
 };
+
+/** A New Year invitation is a greeting: nobody is invited, so nothing speaks of an invitation or a day. */
+const greetingCopy: Record<InvitationLocale, Partial<InvitationCopy>> = {
+  uz: {
+    invite: "SIZNI TABRIKLAYMIZ", messageTitle: "Tabrik", closing: "Yangi yilingiz muborak bo‘lsin!", closingShort: "Baxtli yillar tilaymiz!",
+    note: "Yangi yilingiz muborak!", sampleFrame: "Tabrik namunasi", open: "Tabrikni ochish", back: "Siz ham tabrik yuboring",
+  },
+  ru: {
+    invite: "ПОЗДРАВЛЯЕМ ВАС", messageTitle: "Поздравление", closing: "С Новым годом!", closingShort: "Счастья в новом году!",
+    note: "С Новым годом!", sampleFrame: "Пример поздравления", open: "Открыть поздравление", back: "Отправьте своё поздравление",
+  },
+  en: {
+    invite: "WARM WISHES", messageTitle: "Greeting", closing: "Happy New Year!", closingShort: "All the best in the New Year!",
+    note: "Happy New Year!", sampleFrame: "Sample greeting", open: "Open the greeting", back: "Send your own greeting",
+  },
+};
+
+export const copyFor = (locale: InvitationLocale, eventType: InvitationEventType): InvitationCopy =>
+  eventType === "newyear" ? { ...invitationCopy[locale], ...greetingCopy[locale] } : invitationCopy[locale];
+
+/** A greeting has no day or place: the stored date only makes the draft complete and is never shown. */
+export function visibleDetails<T extends Partial<InvitationDetails>>(eventType: InvitationEventType, details: T): T {
+  return eventType === "newyear" ? { ...details, date: "", time: "", venue: "", address: "" } : details;
+}
 
 /** Label of the recommended event-type chips (catalogue, preview page). */
 export const recommendedLabel: Record<InvitationLocale, string> = { uz: "Mos tadbirlar", ru: "Подходит для", en: "Recommended for" };
@@ -74,14 +98,27 @@ const sampleHostsAndTitles: Record<InvitationEventType, Record<InvitationLocale,
   family: { uz: ["Karimovlar oilasi", "Beshik to‘yi"], ru: ["Семья Каримовых", "Бешик-той"], en: ["The Karimov family", "Beshik celebration"] },
   corporate: { uz: ["Jamoamiz", "Yil yakunlari 2027"], ru: ["Наша команда", "Итоги года 2027"], en: ["Our team", "Year in review 2027"] },
   graduation: { uz: ["11-B sinfi", "Bitiruv kechasi"], ru: ["11 «Б» класс", "Выпускной вечер"], en: ["Class 11B", "Graduation night"] },
+  newyear: { uz: ["Karimovlar oilasi", "Yangi yil muborak!"], ru: ["Семья Каримовых", "С Новым годом!"], en: ["The Karimov family", "Happy New Year!"] },
+  genderparty: { uz: ["Aziz va Malika", "Qiz yoki o‘g‘il?"], ru: ["Азиз и Малика", "Девочка или мальчик?"], en: ["Aziz & Malika", "Girl or boy?"] },
 };
 
 const sampleAddress: Record<InvitationLocale, string> = {
   uz: "Toshkent, Amir Temur ko‘chasi", ru: "Ташкент, улица Амира Темура", en: "Tashkent, Amir Temur street",
 };
 
+const sampleWeddingSides: Record<string, Record<InvitationLocale, [string, string]>> = {
+  bride: { uz: ["Malika", "Qiz uzatish to‘yi"], ru: ["Малика", "Свадьба нашей дочери"], en: ["Malika", "Our daughter’s wedding"] },
+  groom: { uz: ["Aziz", "O‘g‘limizning to‘yi"], ru: ["Азиз", "Свадьба нашего сына"], en: ["Aziz", "Our son’s wedding"] },
+  bridesmaids: { uz: ["Malika", "Qiz bazmi"], ru: ["Малика", "Девичник"], en: ["Malika", "Bridesmaids’ evening"] },
+  groomsmen: { uz: ["Aziz", "Jo‘ralar oshi"], ru: ["Азиз", "Ош для друзей жениха"], en: ["Aziz", "Groom’s friends gathering"] },
+};
+
 /** Sample invitation for the catalogue, the preview page and QA (spec §7). */
-export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale): InvitationDetails {
-  const [hosts, title] = sampleHostsAndTitles[eventType][locale];
-  return { hosts, title, date: "2027-06-12", time: "18:00", venue: "Villa Garden", address: sampleAddress[locale], message: invitationCopy[locale].note };
+export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale, subtype?: string): InvitationDetails {
+  const side = eventType === "wedding" ? sampleWeddingSides[subtype ?? ""] : undefined;
+  const [hosts, title] = (side ?? sampleHostsAndTitles[eventType])[locale];
+  return {
+    hosts, title, date: "2027-06-12", time: "18:00", venue: "Villa Garden", address: sampleAddress[locale], message: copyFor(locale, eventType).note,
+    ...(eventType === "birthday" ? { age: "7" } : {}),
+  };
 }

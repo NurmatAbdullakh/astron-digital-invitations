@@ -13,7 +13,7 @@ export const templateName = (id: string) => invitationTemplates.find((t) => t.id
 
 const labels: Record<string, string> = {
   click: "Click", payme: "Payme", manual: "Перевод на карту", unknown: "Не определён",
-  wedding: "Свадьба", birthday: "День рождения", family: "Семейное", corporate: "Корпоратив", graduation: "Выпускной",
+  wedding: "Свадьба", birthday: "День рождения", family: "Семейное", corporate: "Корпоратив", graduation: "Выпускной", newyear: "Новогоднее поздравление", genderparty: "Гендер-пати",
   uz: "Узбекский", ru: "Русский", en: "Английский",
   hosts: "Хозяева", title: "Заголовок", date: "Дата", time: "Время", venue: "Место", address: "Адрес", message: "Сообщение",
   pending_payment: "Ждёт оплаты", receipt_submitted: "Чек отправлен", processing: "Чек обрабатывается", pending_review: "На проверке",

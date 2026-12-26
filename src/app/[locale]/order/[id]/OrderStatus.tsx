@@ -11,36 +11,43 @@ import { publicInvitationUrl } from "@/lib/invitations/share-url";
 
 type Locale = "uz" | "ru" | "en";
 
+/** A greeting is never called an invitation. */
+const greetingCopy = {
+  uz: { publishedTitle: "Tabrigingiz tayyor!", failedHelp: "Pul yechilmagan bo‘lsa, tabrik qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.", shareText: "Sizga Yangi yil tabrigi!", open: "Tabrikni ochish", create: "Yangi tabrik yaratish" },
+  ru: { publishedTitle: "Поздравление готово!", failedHelp: "Если деньги не списаны, поздравление сохранено как черновик. Можно оплатить ещё раз.", shareText: "Вам новогоднее поздравление!", open: "Открыть поздравление", create: "Создать новое поздравление" },
+  en: { publishedTitle: "Your greeting is ready!", failedHelp: "If you were not charged, your greeting is kept as a draft. You can pay again.", shareText: "A New Year greeting for you!", open: "Open the greeting", create: "Create a greeting" },
+} as const;
+
 const copy = {
   uz: {
     eyebrow: "BUYURTMA", order: "Buyurtma", amount: "Summa",
-    waitingTitle: "To‘lov tasdiqlanishini kutyapmiz", waitingHelp: "Odatda bu bir necha soniya davom etadi. Sahifani yopmang — natija shu yerda paydo bo‘ladi.",
+    waitingTitle: "To‘lov tasdiqlanishini kutyapmiz", 
     slowHelp: "To‘lov hali tasdiqlanmadi. Agar to‘lovni yakunlamagan bo‘lsangiz, qayta urinib ko‘ring.",
-    publishedTitle: "Taklifnomangiz e’lon qilindi!", publishedHelp: "Bu doimiy havola. Uni mehmonlarga yuboring yoki QR-kodni chop eting.",
+    publishedTitle: "Taklifnomangiz e’lon qilindi!", 
     failedTitle: "To‘lov amalga oshmadi", failedHelp: "Pul yechilmagan bo‘lsa, taklifnoma qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.",
-    returnTitle: "To‘lov qayta ishlanmoqda", returnTelegram: "Taklifnomani ko‘rish uchun Telegram’ga qayting.", returnApp: "Taklifnoma yaratgan ilovangizga qayting.", returnWeb: "Saytda buyurtma bergan bo‘lsangiz, bu sahifani o‘sha brauzerda oching.", openTelegram: "Telegram’ni ochish",
+    returnTitle: "To‘lov qayta ishlanmoqda", returnApp: "Taklifnoma yaratgan ilovangizga qayting.", returnWeb: "Saytda buyurtma bergan bo‘lsangiz, bu sahifani o‘sha brauzerda oching.", openTelegram: "Telegram’ni ochish",
     offline: "Server bilan aloqa yo‘q. Qayta urinib ko‘ramiz…",
     copy: "Havolani nusxalash", copied: "Havola nusxalandi", share: "Ulashish", telegram: "Telegram’ga yuborish", shareText: "Sizni taklif qilamiz!", open: "Taklifnomani ochish", qr: "QR-kod", download: "QR-kodni yuklab olish (PNG)",
     retry: "Qayta to‘lash", create: "Yangi taklifnoma yaratish", support: "Savollar bo‘lsa, buyurtma raqamini ko‘rsatib bizga yozing.",
   },
   ru: {
     eyebrow: "ЗАКАЗ", order: "Заказ", amount: "Сумма",
-    waitingTitle: "Ждём подтверждения оплаты", waitingHelp: "Обычно это занимает несколько секунд. Не закрывайте страницу — результат появится здесь.",
+    waitingTitle: "Ждём подтверждения оплаты", 
     slowHelp: "Оплата пока не подтверждена. Если вы не завершили оплату, попробуйте ещё раз.",
-    publishedTitle: "Приглашение опубликовано!", publishedHelp: "Это постоянная ссылка. Отправьте её гостям или распечатайте QR-код.",
+    publishedTitle: "Приглашение опубликовано!", 
     failedTitle: "Оплата не прошла", failedHelp: "Если деньги не списаны, приглашение сохранено как черновик. Можно оплатить ещё раз.",
-    returnTitle: "Оплата обрабатывается", returnTelegram: "Вернитесь в Telegram, чтобы увидеть приглашение.", returnApp: "Вернитесь в приложение, где создавали приглашение.", returnWeb: "Если заказывали на сайте, откройте эту страницу в том же браузере.", openTelegram: "Открыть Telegram",
+    returnTitle: "Оплата обрабатывается", returnApp: "Вернитесь в приложение, где создавали приглашение.", returnWeb: "Если заказывали на сайте, откройте эту страницу в том же браузере.", openTelegram: "Открыть Telegram",
     offline: "Нет связи с сервером. Пробуем снова…",
     copy: "Скопировать ссылку", copied: "Ссылка скопирована", share: "Поделиться", telegram: "Отправить в Telegram", shareText: "Приглашаем вас!", open: "Открыть приглашение", qr: "QR-код", download: "Скачать QR-код (PNG)",
     retry: "Оплатить снова", create: "Создать приглашение", support: "Если есть вопросы, напишите нам и укажите номер заказа.",
   },
   en: {
     eyebrow: "ORDER", order: "Order", amount: "Amount",
-    waitingTitle: "Waiting for payment confirmation", waitingHelp: "This usually takes a few seconds. Keep this page open — the result will appear here.",
+    waitingTitle: "Waiting for payment confirmation", 
     slowHelp: "The payment is not confirmed yet. If you did not finish paying, try again.",
-    publishedTitle: "Your invitation is live!", publishedHelp: "This is a permanent link. Send it to your guests or print the QR code.",
+    publishedTitle: "Your invitation is live!", 
     failedTitle: "Payment did not go through", failedHelp: "If you were not charged, your invitation is kept as a draft. You can pay again.",
-    returnTitle: "Your payment is processing", returnTelegram: "Return to Telegram to see your invitation.", returnApp: "Return to the app where you created the invitation.", returnWeb: "Ordered on the website? Open this page in the same browser.", openTelegram: "Open Telegram",
+    returnTitle: "Your payment is processing", returnApp: "Return to the app where you created the invitation.", returnWeb: "Ordered on the website? Open this page in the same browser.", openTelegram: "Open Telegram",
     offline: "Server unavailable. Trying again…",
     copy: "Copy link", copied: "Link copied", share: "Share", telegram: "Send in Telegram", shareText: "You are invited!", open: "Open invitation", qr: "QR code", download: "Download QR code (PNG)",
     retry: "Pay again", create: "Create an invitation", support: "Questions? Write to us and include your order number.",
@@ -54,9 +61,10 @@ const MANUAL_POLL_MS = 30_000;
 
 export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: { card: ManualCard | null } | null }) {
   const isManual = Boolean(manual);
-  const t = copy[locale];
   const inTelegram = useSyncExternalStore(onTelegramReady, () => Boolean(getWebApp()), () => false);
   const [state, setState] = useState<GuestStatus | "not_found" | "loading">("loading");
+  const greeting = typeof state === "object" && state.eventType === "newyear";
+  const t = greeting ? { ...copy[locale], ...greetingCopy[locale] } : copy[locale];
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
   const [qr, setQr] = useState("");
@@ -108,13 +116,13 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
   }
 
   const status = state === "loading" || state === "not_found" ? null : state;
-  const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}` : `/${locale}/templates`;
+  const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}${status.eventType === "wedding" || status.details.subtype ? `&subtype=${encodeURIComponent(status.details.subtype || "guests")}` : ""}` : `/${locale}/templates`;
   const failed = status && (status.status === "draft" || status.status === "cancelled");
 
   const published = (heading: boolean) => (
     <>
       <svg className="order-check" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" /><path d="M13 22.5l6 6 12-13" /></svg>
-      {heading && <><h1>{t.publishedTitle}</h1><p>{t.publishedHelp}</p></>}
+      {heading && <h1>{t.publishedTitle}</h1>}
       <div className="order-link"><input readOnly aria-label={t.copy} value={publicUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>
       {notice && <p className="order-notice" role="status">{notice}</p>}
       <div className="order-actions">
@@ -143,7 +151,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
       <>
         <Confetti fire={Boolean(publicUrl)} />
         <ManualPayment locale={locale} invitationId={invitationId} card={manual.card} onChanged={refresh}
-          result={publicUrl ? { title: t.publishedTitle, help: t.publishedHelp, content: <div className="payment-result">{published(false)}{meta}</div> } : null}
+          result={publicUrl ? { title: t.publishedTitle, content: <div className="payment-result">{published(false)}{meta}</div> } : null}
           offline={offline ? t.offline : ""} />
       </>
     );
@@ -161,16 +169,16 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
         {state === "not_found" && <>
           {/* No access token in this browser (e.g. payment started in Telegram): nothing about the order is shown. */}
           <h1>{t.returnTitle}</h1>
-          <p>{botName ? t.returnTelegram : t.returnApp}</p>
+          {!botName && <p>{t.returnApp}</p>}
           {botName && <><a className="order-primary" href={`https://t.me/${botName}`}>{t.openTelegram} →</a><p className="order-support">{t.returnWeb}</p></>}
         </>}
         {status && status.status === "pending_payment" && <>
           <h1>{t.waitingTitle}</h1>
           <div className="order-spinner" aria-hidden="true" />
-          <p>{slow ? t.slowHelp : t.waitingHelp}</p>
+          {slow && <p>{t.slowHelp}</p>}
           {slow && <Link className="order-primary" href={retryHref}>{t.retry} →</Link>}
         </>}
-        {status && status.status === "paid" && <><h1>{t.waitingTitle}</h1><div className="order-spinner" aria-hidden="true" /><p>{t.waitingHelp}</p></>}
+        {status && status.status === "paid" && <><h1>{t.waitingTitle}</h1><div className="order-spinner" aria-hidden="true" /></>}
         {failed && <><h1>{t.failedTitle}</h1><p>{t.failedHelp}</p><Link className="order-primary" href={retryHref}>{t.retry} →</Link></>}
         {publicUrl && published(true)}
         {offline && <p className="order-notice" role="status">{t.offline}</p>}

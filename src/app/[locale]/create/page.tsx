@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound, redirect } from "next/navigation";
 import InvitationBuilder from "./InvitationBuilder";
-import { queryString, toEventType, toSourceCode } from "@/lib/invitations/entry-link";
+import { invitationEventTypes } from "@/lib/invitations/draft";
+import { queryString, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const locales = ["uz", "ru", "en"] as const;
@@ -26,14 +27,15 @@ export default async function CreateInvitationPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ type?: string; template?: string; src?: string }>;
+  searchParams: Promise<{ type?: string; subtype?: string; template?: string; src?: string }>;
 }) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   if (!locales.includes(locale as (typeof locales)[number])) notFound();
-  const type = toEventType(query.type);
+  // Any type: a draft of one that is no longer offered can still be finished.
+  const type = invitationEventTypes.find((item) => item === query.type);
   const src = toSourceCode(query.src);
   if (!isInvitationTemplateId(query.template)) redirect(`/${locale}/templates${queryString({ type, src })}`);
   // No event in the link: ask, instead of guessing the headline.
   if (!type) redirect(`/${locale}/templates${queryString({ pick: query.template, src })}`);
-  return <InvitationBuilder locale={locale as (typeof locales)[number]} initialType={type} initialTemplate={query.template} />;
+  return <InvitationBuilder locale={locale as (typeof locales)[number]} initialType={type} initialSubtype={toSubtype(type, query.subtype)} initialTemplate={query.template} />;
 }

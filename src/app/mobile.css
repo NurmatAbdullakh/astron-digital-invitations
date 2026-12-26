@@ -16,7 +16,7 @@
   .cine-nav,.cine-locales{display:none}
   .cine{padding-bottom:calc(56px + var(--safe-bottom))}
   html[data-tg] body:has(.tabbar){padding-bottom:0}
-  .tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:var(--safe-bottom);background:rgba(13,11,10,.96);border-top:1px solid rgba(246,239,228,.09)}
+  .tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:var(--safe-bottom);background:rgba(13,11,10,.96);border-top:1px solid rgba(246,239,228,.09)}
   .tabbar[data-hidden]{display:none}
   .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;min-width:0;padding:0 2px;border:0;background:none;color:#b3a99c;font:600 11px/1.2 var(--sans);cursor:pointer}
   .tabbar span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -31,16 +31,33 @@ html[data-tg] .langpick{min-height:calc(100dvh - var(--tg-top) - var(--tg-bottom
 .langpick .brand{margin:0;color:#f6efe4}
 .langpick .brand-mark{background:#f6efe4;color:#14100d}
 .langpick-choices{width:100%;max-width:360px}
-.langpick h1{margin:0 0 6px;font:500 30px/1.2 var(--serif);letter-spacing:0}
-.langpick p:not(.brand){margin:0 0 24px;color:#b3a99c;font-size:14px}
+.langpick h1{margin:0 0 24px;font:500 30px/1.2 var(--serif);letter-spacing:0}
 .langpick ul{display:grid;gap:12px;margin:0 0 20px;padding:0;list-style:none}
 .langpick a{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid rgba(246,239,228,.3);border-radius:999px;font-size:16px;font-weight:700}
 .langpick a[data-suggested]{border-color:#f0cd85}
 .langpick a[data-pressed]{background:#f0cd85;border-color:#f0cd85;color:#1a1308}
 .langpick a[aria-disabled]{opacity:.45}
-.langpick small{display:block;color:#a3998c;font-size:11px;line-height:1.7}
 /* Without JavaScript the buttons are simply visible; if it never resolves, they appear after 2s. */
 @media(scripting:enabled){
   .langpick[data-state=resolving] .langpick-choices{visibility:hidden;animation:langpick-show 0s 2s forwards}
 }
 @keyframes langpick-show{to{visibility:visible}}
+
+/* Ready answers in the builder: a tap instead of typing. */
+.guided-chips{display:flex;flex-wrap:wrap;gap:8px}
+.guided-chip{min-height:44px;padding:8px 16px;border:1px solid #c9ccc0;border-radius:999px;background:#fffefa;color:#354032;font:500 14px/1.35 var(--sans);cursor:pointer}
+.guided-chip.is-wide{flex:1 1 100%;border-radius:12px;text-align:left}
+.guided-chip[aria-pressed=true]{border-color:#20251f;background:#20251f;color:#fff}
+.guided-chips-label{font-size:11px;font-weight:600;color:#4c5549}
+@media (max-width:900px){
+  /* The answers must be on screen without scrolling: a smaller question than on the desktop. */
+  .guided-builder:not(.is-payment) .guided-step-area{padding-top:14px}
+  .guided-builder:not(.is-payment) .guided-step-copy{margin:12px 0 16px}
+  .guided-builder:not(.is-payment):not(.is-review) .guided-step-copy h1{font-size:28px}
+  .guided-builder:not(.is-payment) .guided-fields{gap:10px}
+  .guided-builder:not(.is-payment) .guided-fields input{padding-block:12px}
+  .guided-builder:not(.is-payment) .guided-fields textarea{min-height:72px;padding-block:12px}
+  .guided-builder:not(.is-payment) .guided-chip{font-size:13.5px}
+  .guided-builder[data-kbd] .guided-fields textarea{min-height:76px}
+  .guided-builder[data-kbd] .guided-fields{gap:8px}
+}

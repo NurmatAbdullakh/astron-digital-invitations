@@ -9,23 +9,24 @@ import type { InvitationTemplateEntry } from "@/lib/invitations/templates";
 
 export const catalogCopy = {
   uz: { fresh: "Yangi", search: "Qidiruv", mine: "Mening taklifnomalarim", catalog: "Katalog", how: "Qanday ishlaydi", choose: "Shablonni tanlash", pick: "Tanlash", view: "Ko‘rib chiqish", previous: "Orqaga", next: "Oldinga",
-    rows: { wedding: "To‘y uchun", birthday: "Tug‘ilgan kun uchun", family: "Oilaviy bayram uchun", corporate: "Korporativ tadbir uchun", graduation: "Bitiruv uchun" } },
+    rows: { wedding: "To‘y uchun", birthday: "Tug‘ilgan kun uchun", family: "Oilaviy bayram uchun", corporate: "Korporativ tadbir uchun", graduation: "Bitiruv uchun", newyear: "Yangi yil tabrigi", genderparty: "Gender party" } },
   ru: { fresh: "Новинка", search: "Поиск", mine: "Мои приглашения", catalog: "Каталог", how: "Как это работает", choose: "Выбрать шаблон", pick: "Выбрать", view: "Посмотреть", previous: "Назад", next: "Вперёд",
-    rows: { wedding: "Для свадьбы", birthday: "Для дня рождения", family: "Для семейного праздника", corporate: "Для корпоратива", graduation: "Для выпускного" } },
+    rows: { wedding: "Для свадьбы", birthday: "Для дня рождения", family: "Для семейного праздника", corporate: "Для корпоратива", graduation: "Для выпускного", newyear: "Новогоднее поздравление", genderparty: "Гендер-пати" } },
   en: { fresh: "New", search: "Search", mine: "My invitations", catalog: "Catalogue", how: "How it works", choose: "Choose template", pick: "Choose", view: "Preview", previous: "Previous", next: "Next",
-    rows: { wedding: "For weddings", birthday: "For birthdays", family: "For family celebrations", corporate: "For company events", graduation: "For graduations" } },
+    rows: { wedding: "For weddings", birthday: "For birthdays", family: "For family celebrations", corporate: "For company events", graduation: "For graduations", newyear: "New Year greeting", genderparty: "Gender reveal party" } },
 } as const;
 
-export const previewHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode) => `/${locale}/templates/${id}${queryString({ type, src })}`;
+export const previewHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode, subtype?: string) => `/${locale}/templates/${id}${queryString({ type, subtype, src })}`;
 /** Without a chosen event the guest is asked first: a birthday must never get a wedding title. */
-export const createHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode) =>
-  type ? `/${locale}/create${queryString({ type, template: id, src })}` : `/${locale}/templates${queryString({ pick: id, src })}`;
+export const createHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode, subtype?: string) =>
+  // A wedding also needs to know whose side it is from.
+  type && !(type === "wedding" && !subtype) ? `/${locale}/create${queryString({ type, subtype, template: id, src })}` : `/${locale}/templates${queryString({ type, pick: id, src })}`;
 
 /** The template's own palette, used for the glow around its art. */
 export const glow = (template: InvitationTemplateEntry) => ({ "--g1": template.tokens.deco[0], "--g2": template.tokens.accent }) as CSSProperties;
 
-export function Art({ template, locale, type }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType }) {
-  return <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={type} details={sampleDetails(type, locale)} />;
+export function Art({ template, locale, type, subtype }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType; subtype?: string }) {
+  return <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={type} details={sampleDetails(type, locale, subtype)} />;
 }
 
 /** `type` picks the sample; `chosen` is the event the guest asked for, carried into the links. */
@@ -44,7 +45,6 @@ export function Poster({ template, locale, type, chosen, src }: { template: Invi
         </div>
       </div>
       <h3>{name}</h3>
-      <p>{template.description[locale]}</p>
       <span className="cine-tag">{eventTypeNames[locale][type]}</span>
     </li>
   );
