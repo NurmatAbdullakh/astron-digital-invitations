@@ -18,6 +18,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "campus": return <span className="tpl-mark ca-mark" aria-hidden="true" />;
     case "atlas": return <span className="tpl-mark at-mark" aria-hidden="true" />;
     case "nikoh": return <span className="tpl-mark nk-mark" aria-hidden="true" />;
+    case "cake": return <span className="tpl-mark ck-mark" aria-hidden="true" />;
   }
 }
 
@@ -32,12 +33,14 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><span /></div>;
     case "atlas": return <div className="tpl-divider at-divider" aria-hidden="true"><span /></div>;
     case "nikoh": return <div className="tpl-divider nk-divider" aria-hidden="true"><span /></div>;
+    case "cake": return <div className="tpl-divider ck-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
 
 /** Ornament around the message: heritage medallion above, botanical sprig below. */
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
+  if (template === "cake" && position === "before") return <span className="ck-message-bow" aria-hidden="true" />;
   if (template === "confetti" && position === "before") return <span className="co-trio" aria-hidden="true"><i /><i /><i /></span>;
   if (template === "minimal" && position === "before") return <span className="mi-message-leaf" aria-hidden="true" />;
   if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
@@ -85,6 +88,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
     const letters = initialsOf(hosts);
     return <span className="ca-wreath" aria-hidden="true">{letters.length ? letters.join(" ") : "✦"}</span>;
   }
+  if (template === "cake") return <span className="ck-slice" aria-hidden="true" />;
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-cupcake" aria-hidden="true" />;
   return null;
@@ -94,6 +98,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "nikoh") return <span className="nk-footer-rings" aria-hidden="true" />;
+  if (template === "cake") return <span className="ck-footer-mark" aria-hidden="true" />;
   if (template === "campus") return <span className="ca-books" aria-hidden="true" />;
   if (template === "atlas") return <span className="at-footer-band" aria-hidden="true" />;
   if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;

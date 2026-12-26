@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -234,6 +234,26 @@ export const invitationTemplates = [
     shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
     envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
   },
+  {
+    id: "cake", order: 16,
+    name: { uz: "Tort", ru: "Торт", en: "Celebration Cake" },
+    description: {
+      uz: "Qavatli shirin tort, shamlar, lentalar va malina — tug‘ilgan kun uchun",
+      ru: "Многоярусный торт со свечами, лентами и малиной — для дня рождения",
+      en: "A tiered cake with candles, ribbons and raspberries — for a birthday party",
+    },
+    occasion: "birthday",
+    fonts: { heading: "yeseva", body: "manrope" },
+    // "Make a wish" (spec §10.21): peach, cream and raspberry. deco: raspberry, gold, pistachio, peach (art and sprinkles).
+    tokens: {
+      bg: "#FFF3E6", surface: "#FFFCF7", soft: "#FFE6DA", ink: "#4A1A2C", muted: "#7A4F5C",
+      accent: "#A81E50", accentInk: "#FFF8F0", line: "#F2D3C2",
+      heroBg: "#FFEBDD", heroInk: "#4A1A2C", heroAccent: "#A81E50",
+      deco: ["#B8245A", "#D9A441", "#9CC3AB", "#F6A98B"],
+    },
+    shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 40px -28px rgba(126,20,64,.45)" },
+    envelope: { paper: "#FFD6C4", paperDeep: "#FBC3AB", flap: "#FFE6DA", seal: "#FFFCF7", sealDeep: "#F2D3C2", sealInk: "#A81E50", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -258,7 +278,7 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
 /** The three designs shown first for each event ("Tavsiya etamiz"), in the order the Product Owner chose. */
 export const recommendedOrder: Readonly<Record<InvitationEventType, readonly InvitationTemplateId[]>> = {
   wedding: ["atlas", "botanical", "heritage"],
-  birthday: ["confetti", "editorial"],
+  birthday: ["confetti", "editorial", "cake"],
   // Hidden types are no longer offered; old drafts of them keep these designs.
   family: ["heritage", "botanical", "minimal"],
   corporate: ["summit"],
@@ -293,6 +313,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
   comforter: 'var(--font-comforter), "Comforter", var(--font-cormorant), Georgia, cursive',
   oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
+  yeseva: 'var(--font-yeseva), "Yeseva One", Georgia, "Times New Roman", serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
