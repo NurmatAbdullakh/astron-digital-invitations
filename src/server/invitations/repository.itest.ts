@@ -115,3 +115,12 @@ test("an already shared 12-character slug keeps resolving next to new 8-characte
   await client.query("UPDATE invitations SET status = 'published', published_at = now() WHERE id = $1", [record.id]);
   assert.equal((await findPublishedBySlug(client, legacy))?.id, record.id);
 });
+
+test("stores a New Year draft with its subtype (migration 009)", async () => {
+  const newYear: InvitationDraftInput = { ...draft, eventType: "newyear", templateId: "night", details: { ...draft.details, subtype: "corporate" } };
+  await client.query("BEGIN");
+  const record = await insertDraft(client, newYear, hashAccessToken(createAccessToken()), 180);
+  await client.query("COMMIT");
+  assert.equal(record.eventType, "newyear");
+  assert.equal(record.details.subtype, "corporate");
+});

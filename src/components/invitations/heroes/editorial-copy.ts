@@ -7,6 +7,7 @@ export const mastheads: Record<InvitationEventType, Record<InvitationLocale, str
   family: { uz: "OILA", ru: "СЕМЬЯ", en: "HOME" },
   corporate: { uz: "KECHA", ru: "ВЕЧЕР", en: "GALA" },
   graduation: { uz: "FINAL", ru: "ФИНАЛ", en: "FINALE" },
+  newyear: { uz: "YANGI YIL", ru: "ПОЛНОЧЬ", en: "MIDNIGHT" },
 };
 
 /** The round sticker on the cover: short enough for a 94 px burst. */

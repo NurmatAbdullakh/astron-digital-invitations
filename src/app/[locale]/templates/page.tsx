@@ -8,9 +8,10 @@ import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref 
 import SearchView from "@/components/catalog/SearchView";
 import TabBar from "@/components/mobile/TabBar";
 import { invitationEventTypes } from "@/lib/invitations/draft";
-import { queryString, toEventType, toSourceCode } from "@/lib/invitations/entry-link";
+import { occasionKey, occasionName, occasions, occasionTemplates } from "@/lib/invitations/occasions";
+import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
-import { catalogueOrder, isInvitationTemplateId, recommendedTemplates } from "@/lib/invitations/templates";
+import { catalogueOrder, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const copy = {
   uz: {
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-type Query = { type?: string; category?: string; view?: string; pick?: string; src?: string; q?: string | string[] };
+type Query = { type?: string; subtype?: string; category?: string; view?: string; pick?: string; src?: string; q?: string | string[] };
 
 export default async function TemplatesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Query> }) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
@@ -65,6 +66,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
   const eventNames = eventTypeNames[lang];
   // `category` is the name older links use.
   const type = toEventType(query.type ?? query.category);
+  const subtype = toSubtype(type, query.subtype);
   const src = toSourceCode(query.src);
   const showAll = query.view === "all";
   const pick = isInvitationTemplateId(query.pick) ? query.pick : undefined;
@@ -83,7 +85,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
 
   return (
     <main className="cine">
-      <CatalogHeader locale={lang} path="templates" query={queryString({ type, view: showAll ? "all" : undefined, pick, src })} />
+      <CatalogHeader locale={lang} path="templates" query={queryString({ type, subtype, view: showAll ? "all" : undefined, pick, src })} />
 
       {showAll ? (
         <section className="cine-filtered" aria-labelledby="all-title">
@@ -102,20 +104,20 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
         <section className="pick" aria-labelledby="pick-title">
           <BackToQuestion href={link({})} label={t.back} />
           <p className="pick-badge">{t.badge}</p>
-          <h1 id="pick-title" className="pick-title">{ui.rows[type]}</h1>
+          <h1 id="pick-title" className="pick-title">{subtype && type === "birthday" ? occasionName({ type, subtype }, lang) : ui.rows[type]}</h1>
           <OfferLine locale={lang} />
           <ul className="pick-list">
-            {recommendedTemplates(type).map((template) => (
+            {occasionTemplates({ type, subtype }).map((template) => (
               <li key={template.id} className="pick-card" style={glow(template)}>
-                <Link className="cine-poster pick-poster" href={previewHref(lang, template.id, type, src)} aria-label={`${ui.view}: ${template.name[lang]}`}>
-                  <Art template={template} locale={lang} type={type} />
+                <Link className="cine-poster pick-poster" href={previewHref(lang, template.id, type, src, subtype)} aria-label={`${ui.view}: ${template.name[lang]}`}>
+                  <Art template={template} locale={lang} type={type} subtype={subtype} />
                 </Link>
                 <div className="pick-copy">
                   <h2>{template.name[lang]}</h2>
                   <p>{template.description[lang]}</p>
-                  <Link className="pick-preview" href={previewHref(lang, template.id, type, src)}>{ui.view} →</Link>
+                  <Link className="pick-preview" href={previewHref(lang, template.id, type, src, subtype)}>{ui.view} →</Link>
                 </div>
-                <Link className="pick-start" href={createHref(lang, template.id, type, src)}>{t.start}</Link>
+                <Link className="pick-start" href={createHref(lang, template.id, type, src, subtype)}>{t.start}</Link>
               </li>
             ))}
           </ul>
@@ -128,8 +130,8 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
             <OfferLine locale={lang} />
             {pick && <p className="pick-help">{t.pickHelp}</p>}
             <ul className="pick-events">
-              {invitationEventTypes.map((item) => (
-                <li key={item}><Link href={pick ? createHref(lang, pick, item, src) : link({ type: item })}>{eventNames[item]}<span aria-hidden="true">→</span></Link></li>
+              {occasions.map((item) => (
+                <li key={occasionKey(item)}><Link href={pick ? createHref(lang, pick, item.type, src, item.subtype) : link({ type: item.type, subtype: item.subtype })}>{occasionName(item, lang)}<span aria-hidden="true">→</span></Link></li>
               ))}
             </ul>
             <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>

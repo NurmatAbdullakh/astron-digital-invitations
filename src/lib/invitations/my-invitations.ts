@@ -27,7 +27,7 @@ function parseDraft(draftKey: string, raw: string | null): DeviceInvitation["loc
     locale: locale as InvitationLocale,
     eventType: eventType as InvitationEventType,
     templateId,
-    details: { title: text("title"), hosts: text("hosts"), date: text("date"), time: text("time"), venue: text("venue"), address: text("address"), message: text("message") },
+    details: { title: text("title"), hosts: text("hosts"), date: text("date"), time: text("time"), venue: text("venue"), address: text("address"), message: text("message"), ...(text("subtype") ? { subtype: text("subtype") } : {}), ...(text("age") ? { age: text("age") } : {}) },
   };
 }
 

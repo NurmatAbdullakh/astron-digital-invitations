@@ -44,9 +44,9 @@ export const invitationCopy: Record<InvitationLocale, InvitationCopy> = {
 };
 
 export const eventTypeNames: Record<InvitationLocale, Record<InvitationEventType, string>> = {
-  uz: { wedding: "To‘y", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Korporativ", graduation: "Bitiruv" },
-  ru: { wedding: "Свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Корпоратив", graduation: "Выпускной" },
-  en: { wedding: "Wedding", birthday: "Birthday", family: "Family celebration", corporate: "Corporate", graduation: "Graduation" },
+  uz: { wedding: "To‘y", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Korporativ", graduation: "Bitiruv", newyear: "Yangi yil" },
+  ru: { wedding: "Свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Корпоратив", graduation: "Выпускной", newyear: "Новый год" },
+  en: { wedding: "Wedding", birthday: "Birthday", family: "Family celebration", corporate: "Corporate", graduation: "Graduation", newyear: "New Year" },
 };
 
 /** Label of the recommended event-type chips (catalogue, preview page). */
@@ -74,14 +74,24 @@ const sampleHostsAndTitles: Record<InvitationEventType, Record<InvitationLocale,
   family: { uz: ["Karimovlar oilasi", "Beshik to‘yi"], ru: ["Семья Каримовых", "Бешик-той"], en: ["The Karimov family", "Beshik celebration"] },
   corporate: { uz: ["Jamoamiz", "Yil yakunlari 2027"], ru: ["Наша команда", "Итоги года 2027"], en: ["Our team", "Year in review 2027"] },
   graduation: { uz: ["11-B sinfi", "Bitiruv kechasi"], ru: ["11 «Б» класс", "Выпускной вечер"], en: ["Class 11B", "Graduation night"] },
+  newyear: { uz: ["Karimovlar oilasi", "Yangi yil kechasi"], ru: ["Семья Каримовых", "Новогодний вечер"], en: ["The Karimov family", "New Year’s Eve"] },
 };
 
 const sampleAddress: Record<InvitationLocale, string> = {
   uz: "Toshkent, Amir Temur ko‘chasi", ru: "Ташкент, улица Амира Темура", en: "Tashkent, Amir Temur street",
 };
 
+const sampleAdultBirthday: Record<InvitationLocale, [string, string]> = {
+  uz: ["Aziza", "Aziza 30 yoshda!"], ru: ["Азиза", "Азиза — 30 лет!"], en: ["Aziza", "Aziza turns 30!"],
+};
+
 /** Sample invitation for the catalogue, the preview page and QA (spec §7). */
-export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale): InvitationDetails {
-  const [hosts, title] = sampleHostsAndTitles[eventType][locale];
-  return { hosts, title, date: "2027-06-12", time: "18:00", venue: "Villa Garden", address: sampleAddress[locale], message: invitationCopy[locale].note };
+export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale, subtype?: string): InvitationDetails {
+  const adult = eventType === "birthday" && subtype === "adult";
+  const [hosts, title] = adult ? sampleAdultBirthday[locale] : sampleHostsAndTitles[eventType][locale];
+  return {
+    hosts, title, date: eventType === "newyear" ? "2027-12-31" : "2027-06-12", time: "18:00",
+    venue: "Villa Garden", address: sampleAddress[locale], message: invitationCopy[locale].note,
+    ...(eventType === "birthday" ? { age: adult ? "30" : "7" } : {}),
+  };
 }

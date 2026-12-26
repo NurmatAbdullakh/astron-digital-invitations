@@ -21,3 +21,11 @@ test("queryString skips empty values", () => {
   assert.equal(queryString({ type: "wedding", src: undefined }), "?type=wedding");
   assert.equal(queryString({ src: undefined }), "");
 });
+
+test("subtypes and New Year in a start param", () => {
+  assert.deepEqual(parseStartParam("birthday_kids_uz"), { type: "birthday", subtype: "kids", locale: "uz" });
+  assert.deepEqual(parseStartParam("newyear"), { type: "newyear" });
+  assert.deepEqual(parseStartParam("corporate_newyear_ig"), { type: "newyear", subtype: "corporate", src: "ig" });
+  assert.deepEqual(parseStartParam("corporate"), { type: "corporate" });
+  assert.deepEqual(parseStartParam("wedding_kids"), { type: "wedding" });
+});

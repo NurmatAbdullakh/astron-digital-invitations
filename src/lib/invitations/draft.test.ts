@@ -50,3 +50,28 @@ test("rejects impossible dates and times", () => {
 test("rejects non-object bodies", () => {
   for (const body of [null, "x", [], 1]) assert.deepEqual(validateInvitationDraft(body), { ok: false, field: "body" });
 });
+
+const birthday = (details: object) => validateInvitationDraft({ ...valid, eventType: "birthday", details: { ...valid.details, ...details } });
+
+test("age is optional, 1–120, and only for birthdays", () => {
+  for (const age of ["1", "30", "120"]) {
+    const result = birthday({ age });
+    assert.ok(result.ok && result.value.details.age === age, age);
+  }
+  for (const age of ["0", "121", "-1", "7.5", "07", "abc", 30]) assert.deepEqual(birthday({ age }), { ok: false, field: "details.age" }, String(age));
+  const empty = birthday({ age: "" });
+  assert.ok(empty.ok && !("age" in empty.value.details));
+  // Left over after the guest changed the event: dropped, not an error.
+  const wedding = validateInvitationDraft({ ...valid, details: { ...valid.details, age: "30" } });
+  assert.ok(wedding.ok && !("age" in wedding.value.details));
+});
+
+test("New Year is an event type; subtypes are checked against their event", () => {
+  const newYear = validateInvitationDraft({ ...valid, eventType: "newyear", templateId: "night", details: { ...valid.details, subtype: "corporate" } });
+  assert.ok(newYear.ok && newYear.value.details.subtype === "corporate");
+  const kids = birthday({ subtype: "kids" });
+  assert.ok(kids.ok && kids.value.details.subtype === "kids");
+  assert.deepEqual(birthday({ subtype: "corporate" }), { ok: false, field: "details.subtype" });
+  const wedding = validateInvitationDraft({ ...valid, details: { ...valid.details, subtype: "kids" } });
+  assert.ok(wedding.ok && !("subtype" in wedding.value.details));
+});

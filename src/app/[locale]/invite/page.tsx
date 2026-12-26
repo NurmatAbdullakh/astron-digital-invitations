@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Digital invitation", robots: { index
 // Older links also carry `theme` (sage | rose | sand); it is accepted and ignored.
 type SharedInvitation = {
   type: InvitationEventType; title: string; hosts: string; date: string; time: string;
-  venue: string; address: string; message: string; template?: string;
+  venue: string; address: string; message: string; template?: string; subtype?: string; age?: string;
 };
 
 const textFields = ["title", "hosts", "venue", "address", "message"] as const;
@@ -20,7 +20,7 @@ function isSharedInvitation(value: unknown): value is SharedInvitation {
   const item = value as Record<string, unknown>;
   if (!["type", "date", "time", ...textFields].every((key) => typeof item[key] === "string")) return false;
   if (!invitationEventTypes.includes(item.type as InvitationEventType)) return false;
-  if (item.template !== undefined && typeof item.template !== "string") return false;
+  if (["template", "subtype", "age"].some((key) => item[key] !== undefined && typeof item[key] !== "string")) return false;
   if (!textFields.every((key) => String(item[key]).length <= invitationDetailLimits[key])) return false;
   return String(item.hosts).trim().length > 0 && isValidIsoDate(String(item.date))
     && (item.time === "" || isValidTime(String(item.time)));
@@ -34,10 +34,10 @@ export default async function SharedInvitationPage({
   let parsed: unknown;
   try { parsed = JSON.parse(query.data); } catch { notFound(); }
   if (!isSharedInvitation(parsed)) notFound();
-  const { type, template, title, hosts, date, time, venue, address, message } = parsed;
+  const { type, template, title, hosts, date, time, venue, address, message, subtype, age } = parsed;
   return (
     // Unknown or missing template ids fall back to botanical.
     <TemplatePage template={getInvitationTemplate(template)} locale={locale as InvitationLocale} eventType={type}
-      details={{ title, hosts, date, time, venue, address, message }} mode="page" />
+      details={{ title, hosts, date, time, venue, address, message, subtype, age }} mode="page" />
   );
 }

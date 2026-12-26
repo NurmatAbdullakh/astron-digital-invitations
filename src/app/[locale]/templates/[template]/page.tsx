@@ -5,7 +5,7 @@ import OfferLine from "@/components/catalog/OfferLine";
 import { CatalogHeader, createHref, glow } from "@/components/catalog/parts";
 import TemplatePage from "@/components/invitations/TemplatePage";
 import { invitationLocales, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
-import { queryString, toEventType, toSourceCode } from "@/lib/invitations/entry-link";
+import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { eventTypeNames, invitationCopy, recommendedLabel, sampleDetails } from "@/lib/invitations/invitation-copy";
 import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId } from "@/lib/invitations/templates";
 
@@ -39,7 +39,7 @@ export function generateStaticParams() {
 
 export default async function TemplatePreviewPage({
   params, searchParams,
-}: { params: Promise<{ locale: string; template: string }>; searchParams: Promise<{ type?: string; category?: string; src?: string }> }) {
+}: { params: Promise<{ locale: string; template: string }>; searchParams: Promise<{ type?: string; subtype?: string; category?: string; src?: string }> }) {
   const [{ locale, template }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(locale) || !isInvitationTemplateId(template)) notFound();
   const t = labels[locale];
@@ -48,16 +48,17 @@ export default async function TemplatePreviewPage({
   // The event the guest chose (`category` is the older name). Without one the sample uses the first recommended event.
   const chosen = toEventType(query.type ?? query.category);
   const category = chosen ?? recommended[0]!;
+  const subtype = toSubtype(chosen, query.subtype);
   const src = toSourceCode(query.src);
-  const back = `/${locale}/templates${queryString({ type: chosen, src, view: chosen ? undefined : "all" })}`;
+  const back = `/${locale}/templates${queryString({ type: chosen, subtype, src, view: chosen ? undefined : "all" })}`;
   return (
     <main className="template-detail-page">
-      <CatalogHeader locale={locale} path={`templates/${template}`} query={queryString({ type: chosen, src })} />
+      <CatalogHeader locale={locale} path={`templates/${template}`} query={queryString({ type: chosen, subtype, src })} />
       <section className="template-detail-layout">
         <Link className="template-detail-back" href={back}>← {t.back}</Link>
         <div className="template-detail-artwork" style={glow(selected)}>
           <div className="tpl-phone" role="region" aria-label={invitationCopy[locale].sampleFrame} tabIndex={0}>
-            <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale)} mode="page" embedded />
+            <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale, subtype)} mode="page" embedded />
           </div>
         </div>
         <div className="template-detail-copy">
@@ -69,7 +70,7 @@ export default async function TemplatePreviewPage({
             {recommended.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventTypeNames[locale][type]}</li>)}
           </ul>
           <p className="template-detail-helper">{t.helper}</p>
-          <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen, src)}>{t.use} <span aria-hidden="true">↗</span></Link>
+          <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen, src, subtype)}>{t.use} <span aria-hidden="true">↗</span></Link>
           <Link className="template-detail-secondary" href={back}>{t.back}</Link>
         </div>
       </section>

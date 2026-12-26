@@ -44,3 +44,22 @@ html[data-tg] .langpick{min-height:calc(100dvh - var(--tg-top) - var(--tg-bottom
   .langpick[data-state=resolving] .langpick-choices{visibility:hidden;animation:langpick-show 0s 2s forwards}
 }
 @keyframes langpick-show{to{visibility:visible}}
+
+/* Ready answers in the builder: a tap instead of typing. */
+.guided-chips{display:flex;flex-wrap:wrap;gap:8px}
+.guided-chip{min-height:44px;padding:8px 16px;border:1px solid #c9ccc0;border-radius:999px;background:#fffefa;color:#354032;font:500 14px/1.35 var(--sans);cursor:pointer}
+.guided-chip.is-wide{flex:1 1 100%;border-radius:12px;text-align:left}
+.guided-chip[aria-pressed=true]{border-color:#20251f;background:#20251f;color:#fff}
+.guided-chips-label{font-size:11px;font-weight:600;color:#4c5549}
+@media (max-width:900px){
+  /* The answers must be on screen without scrolling: a smaller question than on the desktop. */
+  .guided-builder:not(.is-payment) .guided-step-area{padding-top:14px}
+  .guided-builder:not(.is-payment) .guided-step-copy{margin:12px 0 16px}
+  .guided-builder:not(.is-payment):not(.is-review) .guided-step-copy h1{font-size:28px}
+  .guided-builder:not(.is-payment) .guided-fields{gap:10px}
+  .guided-builder:not(.is-payment) .guided-fields input{padding-block:12px}
+  .guided-builder:not(.is-payment) .guided-fields textarea{min-height:72px;padding-block:12px}
+  .guided-builder:not(.is-payment) .guided-chip{font-size:13.5px}
+  .guided-builder[data-kbd] .guided-fields textarea{min-height:76px}
+  .guided-builder[data-kbd] .guided-fields{gap:8px}
+}

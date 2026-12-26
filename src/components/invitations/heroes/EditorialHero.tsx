@@ -43,6 +43,7 @@ export default function EditorialHero({ view }: { view: HeroView }) {
       </div>
       <div className="ed-stage">
         <div className="ed-art" data-depth="-0.07" aria-hidden="true" />
+        {view.enteredAge !== null && <p className="ed-age" aria-hidden={view.title.includes(String(view.enteredAge)) || undefined}>{view.enteredAge}</p>}
         <p className="ed-sticker">{stickers[view.locale]}</p>
       </div>
       <Names view={view} className="ed-names" />

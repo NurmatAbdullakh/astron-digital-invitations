@@ -33,8 +33,8 @@ body:has(.cine){background:#0d0b0a}
 .cine-filtered>.offer-line{padding:0 var(--pad) 8px}
 .pick-badge{margin:8px 0 0;color:#f0cd85;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .pick-help{margin:10px 0 0;font-size:14px;color:#b3a99c}
-.pick-events{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
-.pick-events a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 22px;border:1px solid rgba(246,239,228,.22);border-radius:16px;background:rgba(246,239,228,.06);font-size:18px;font-weight:600}
+.pick-events{display:grid;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.pick-events a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 22px;border:1px solid rgba(246,239,228,.22);border-radius:16px;background:rgba(246,239,228,.06);font-size:18px;font-weight:600}
 .pick-events a:hover{border-color:#f0cd85}
 .pick-events span{color:#f0cd85}
 .pick-list{display:grid;gap:14px;margin:18px 0 0;padding:0;list-style:none}

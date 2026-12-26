@@ -61,7 +61,7 @@ export const invitationTemplates = [
       ru: "Как обложка журнала: крупный шрифт и строгая сетка",
       en: "Like a magazine cover: big type and a strict grid",
     },
-    recommendedFor: ["wedding", "birthday", "corporate"],
+    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
     fonts: { heading: "playfair", body: "manrope", script: "playfairCut" },
     // v2 «Журнал» (spec §10.8): ink, paper and one vermilion. deco: the brighter vermilion of the art, never small text.
     tokens: {
@@ -102,7 +102,7 @@ export const invitationTemplates = [
       en: "A gold crescent, lanterns and constellations — for an evening celebration",
     },
     // v2 "Lantern sky" (spec §10.9). deco: gold, cream, flame.
-    recommendedFor: ["wedding", "birthday", "corporate"],
+    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
     fonts: { heading: "forum", script: "cormorant", body: "manrope" },
     tokens: {
       bg: "#0C1030", surface: "#141A42", soft: "#1A2150", ink: "#F6EDDA", muted: "#BDBAD4",
@@ -141,7 +141,7 @@ export const invitationTemplates = [
       ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
       en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
     },
-    recommendedFor: ["birthday", "graduation"],
+    recommendedFor: ["birthday", "graduation", "newyear"],
     fonts: { heading: "nunito", script: "caveat", body: "manrope" },
     // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
     tokens: {
@@ -221,6 +221,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   family: ["heritage", "botanical", "minimal"],
   corporate: ["summit", "minimal", "editorial"],
   graduation: ["campus", "confetti", "minimal"],
+  newyear: ["night", "confetti", "editorial"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {

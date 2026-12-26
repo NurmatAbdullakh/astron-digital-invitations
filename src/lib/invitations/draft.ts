@@ -6,8 +6,24 @@ import { isInvitationTemplateId, type InvitationTemplateId } from "./templates";
 export const invitationLocales = ["uz", "ru", "en"] as const;
 export type InvitationLocale = (typeof invitationLocales)[number];
 
-export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] as const;
+export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation", "newyear"] as const;
 export type InvitationEventType = (typeof invitationEventTypes)[number];
+
+/** Optional finer choice inside an event. Kept in the details JSON; other events have none. */
+export const eventSubtypes: Partial<Record<InvitationEventType, readonly string[]>> = {
+  birthday: ["kids", "adult"],
+  newyear: ["family", "corporate"],
+};
+
+export const isSubtypeOf = (type: InvitationEventType, value: unknown): value is string =>
+  typeof value === "string" && (eventSubtypes[type]?.includes(value) ?? false);
+
+/** Whole years, 1–120, as typed; null for anything else. */
+export function parseAge(value: unknown): number | null {
+  if (typeof value !== "string" || !/^[1-9]\d{0,2}$/.test(value)) return null;
+  const age = Number(value);
+  return age <= 120 ? age : null;
+}
 
 export const invitationDetailLimits = { title: 90, hosts: 70, venue: 80, address: 140, message: 220 } as const;
 
@@ -19,6 +35,10 @@ export type InvitationDetails = {
   venue: string;
   address: string;
   message: string;
+  /** See `eventSubtypes`; absent when not chosen. */
+  subtype?: string;
+  /** Birthdays only: the age being celebrated, digits. Absent when not given. */
+  age?: string;
 };
 
 export type InvitationDraftInput = {
@@ -58,7 +78,7 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
   const details = input.details;
   if (!details || typeof details !== "object" || Array.isArray(details)) return { ok: false, field: "details" };
   const source = details as Record<string, unknown>;
-  const allowed = new Set(["title", "hosts", "date", "time", "venue", "address", "message"]);
+  const allowed = new Set(["title", "hosts", "date", "time", "venue", "address", "message", "subtype", "age"]);
   for (const key of Object.keys(source)) if (!allowed.has(key)) return { ok: false, field: `details.${key}` };
 
   const text = (key: keyof InvitationDetails) => {
@@ -79,6 +99,18 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
   if (time === null || (time !== "" && !isValidTime(time))) return { ok: false, field: "details.time" };
   result.date = date;
   result.time = time;
+
+  // A value left over from another event (the guest changed it) is dropped, a wrong one is an error.
+  const eventType = input.eventType as InvitationEventType;
+  const subtype = text("subtype");
+  if (subtype === null || (subtype !== "" && eventSubtypes[eventType] && !isSubtypeOf(eventType, subtype))) return { ok: false, field: "details.subtype" };
+  if (isSubtypeOf(eventType, subtype)) result.subtype = subtype;
+  const age = text("age");
+  if (age === null) return { ok: false, field: "details.age" };
+  if (eventType === "birthday" && age !== "") {
+    if (parseAge(age) === null) return { ok: false, field: "details.age" };
+    result.age = age;
+  }
 
   return {
     ok: true,
