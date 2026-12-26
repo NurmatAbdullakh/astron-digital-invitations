@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Unbounded, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter, Yeseva_One, Tenor_Sans, Cormorant_Infant, Marck_Script } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Unbounded, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter, Yeseva_One, Tenor_Sans, Cormorant_Infant, Marck_Script, Comfortaa } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -100,5 +100,9 @@ export const yeseva = Yeseva_One({
   subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-yeseva", display: "swap", preload: false,
 });
 
+// Teddy: a soft, round, yarn-like face for names and numerals (Latin and Cyrillic).
+export const comfortaa = Comfortaa({
+  subsets: ["latin", "cyrillic", "cyrillic-ext", "latin-ext"], weight: ["700"], variable: "--font-comfortaa", display: "swap", preload: false,
+});
 
-export const templateFontVariables = [tenorSans.variable, cormorantInfant.variable, marckScript.variable, oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable, yeseva.variable, unbounded.variable].join(" ");
+export const templateFontVariables = [comfortaa.variable, tenorSans.variable, cormorantInfant.variable, marckScript.variable, oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable, yeseva.variable, unbounded.variable].join(" ");

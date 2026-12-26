@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 16 templates in catalogue order", () => {
+test("the registry holds the 17 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake teddy".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 17);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [...Array.from({ length: 16 }, (_, index) => index + 1), 21]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -40,7 +40,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
   assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
-  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -157,6 +157,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
     ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
     ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
+    // teddy: the label, buttons, footer link and intro hint
+    ["teddy ink on felt", "#4A3024", "#FFF9F0", 4.5],
+    ["teddy toffee on felt", "#87491F", "#FFF9F0", 4.5],
+    ["teddy cream footer", "#FFF3E2", "#553523", 4.5],
+    ["teddy footer link", "#FFD9A8", "#553523", 4.5],
     // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
     ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
     ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],
