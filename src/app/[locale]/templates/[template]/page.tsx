@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import OfferLine from "@/components/catalog/OfferLine";
 import { CatalogHeader, createHref, glow } from "@/components/catalog/parts";
 import TemplatePage from "@/components/invitations/TemplatePage";
-import { invitationLocales, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
+import { invitationLocales, isOffered, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
 import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { eventTypeNames, invitationCopy, recommendedLabel, sampleDetails } from "@/lib/invitations/invitation-copy";
+import { showcaseType } from "@/lib/invitations/occasions";
 import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const labels = {
@@ -44,10 +45,10 @@ export default async function TemplatePreviewPage({
   if (!isLocale(locale) || !isInvitationTemplateId(template)) notFound();
   const t = labels[locale];
   const selected = getInvitationTemplate(template);
-  const recommended = selected.recommendedFor as readonly InvitationEventType[];
+  const recommended = (selected.recommendedFor as readonly InvitationEventType[]).filter(isOffered);
   // The event the guest chose (`category` is the older name). Without one the sample uses the first recommended event.
   const chosen = toEventType(query.type ?? query.category);
-  const category = chosen ?? recommended[0]!;
+  const category = chosen ?? showcaseType(selected);
   const subtype = toSubtype(chosen, query.subtype);
   const src = toSourceCode(query.src);
   const back = `/${locale}/templates${queryString({ type: chosen, subtype, src, view: chosen ? undefined : "all" })}`;

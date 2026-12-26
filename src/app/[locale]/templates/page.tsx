@@ -8,8 +8,8 @@ import OfferLine from "@/components/catalog/OfferLine";
 import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref } from "@/components/catalog/parts";
 import SearchView from "@/components/catalog/SearchView";
 import TabBar from "@/components/mobile/TabBar";
-import { invitationEventTypes } from "@/lib/invitations/draft";
-import { occasionKey, occasionName, occasions, occasionTemplates } from "@/lib/invitations/occasions";
+import { offeredEventTypes } from "@/lib/invitations/draft";
+import { occasionKey, occasionName, occasions, occasionTemplates, showcaseType, weddingSides, type Occasion } from "@/lib/invitations/occasions";
 import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
 import { catalogueOrder, isInvitationTemplateId } from "@/lib/invitations/templates";
@@ -17,19 +17,19 @@ import { catalogueOrder, isInvitationTemplateId } from "@/lib/invitations/templa
 const copy = {
   uz: {
     title: "Taklifnomalar katalogi", description: "Bayramingizga mos raqamli taklifnoma dizaynini tanlang.",
-    question: "Qanday tadbir?", badge: "Tavsiya etamiz",
+    question: "Qanday tadbir?", sideQuestion: "Qaysi taklifnoma?", badge: "Tavsiya etamiz",
     start: "Shu dizayn bilan boshlash", allDesigns: "Barcha dizaynlar", all: "Barchasi", back: "Tadbir turini o‘zgartirish",
     stepsTitle: "Qanday ishlaydi", steps: [["Dizaynni tanlang", "Tadbir turini ayting va tavsiya qilingan dizaynlardan birini tanlang."], ["Ma’lumotlarni kiriting", "Ismlar, sana va manzil — jonli ko‘rinish bilan."], ["Kartaga o‘tkazing va ulashing", "Kartaga o‘tkazma qilib, chekni yuklaysiz. Tasdiqlangach, doimiy havola va QR-kod olasiz."]],
   },
   ru: {
     title: "Каталог приглашений", description: "Выберите дизайн цифрового приглашения для вашего события.",
-    question: "Какое событие?", badge: "Рекомендуем",
+    question: "Какое событие?", sideQuestion: "Какое приглашение?", badge: "Рекомендуем",
     start: "Начать с этим дизайном", allDesigns: "Все дизайны", all: "Все", back: "Изменить тип события",
     stepsTitle: "Как это работает", steps: [["Выберите дизайн", "Назовите событие и выберите один из рекомендованных дизайнов."], ["Заполните детали", "Имена, дата и место — с живым предпросмотром."], ["Переведите на карту и поделитесь", "Переведите оплату на карту и загрузите чек. После подтверждения вы получите постоянную ссылку и QR-код."]],
   },
   en: {
     title: "Invitation catalogue", description: "Choose a digital invitation design for your celebration.",
-    question: "What’s the event?", badge: "We recommend",
+    question: "What’s the event?", sideQuestion: "Which invitation?", badge: "We recommend",
     start: "Start with this design", allDesigns: "All designs", all: "All", back: "Change event type",
     stepsTitle: "How it works", steps: [["Choose a design", "Tell us the event and pick one of the recommended designs."], ["Add your details", "Names, date and venue, with a live preview."], ["Transfer and share", "Pay by card transfer and upload the receipt. Once it is confirmed you get a permanent link and a QR code."]],
   },
@@ -73,6 +73,17 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
   const pick = isInvitationTemplateId(query.pick) ? query.pick : undefined;
   const link = (params: Record<string, string | undefined>) => `/${lang}/templates${queryString({ ...params, src })}`;
 
+  const askSide = type === "wedding" && !subtype;
+  /** A tile goes on to the next question, or straight to the builder once the design is already picked. */
+  const tile = (item: Occasion) => (
+    <li key={occasionKey(item)}>
+      <Link data-occasion={occasionKey(item)} href={pick && !(item.type === "wedding" && !item.subtype)
+        ? createHref(lang, pick, item.type, src, item.subtype) : link({ type: item.type, subtype: item.subtype, pick })}>
+        <OccasionArt occasion={occasionKey(item)} /><span>{occasionName(item, lang)}</span>
+      </Link>
+    </li>
+  );
+
   if (query.q !== undefined) {
     return (
       <main className="cine">
@@ -95,17 +106,24 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
           <OfferLine locale={lang} />
           <Chips label={t.question} active={type ?? "all"}>
             <Link href={link({ view: "all" })} replace scroll={false} aria-current={type ? undefined : "page"}>{t.all}</Link>
-            {invitationEventTypes.map((item) => (
+            {offeredEventTypes.map((item) => (
               <Link key={item} href={link({ view: "all", type: item })} replace scroll={false} aria-current={type === item ? "page" : undefined}>{eventNames[item]}</Link>
             ))}
           </Chips>
-          <ul className="cine-grid">{catalogueOrder(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type ?? template.recommendedFor[0]!} chosen={type} src={src} />)}</ul>
+          <ul className="cine-grid">{catalogueOrder(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type ?? showcaseType(template)} chosen={type} src={src} />)}</ul>
+        </section>
+      ) : askSide ? (
+        <section className="pick" aria-labelledby="pick-title">
+          <BackToQuestion href={link({ pick })} label={t.back} />
+          <h1 id="pick-title" className="pick-title">{t.sideQuestion}</h1>
+          <OfferLine locale={lang} />
+          <ul className="pick-events">{weddingSides.map(tile)}</ul>
         </section>
       ) : type && !pick ? (
         <section className="pick" aria-labelledby="pick-title">
-          <BackToQuestion href={link({})} label={t.back} />
+          <BackToQuestion href={link(type === "wedding" ? { type } : {})} label={t.back} />
           <p className="pick-badge">{t.badge}</p>
-          <h1 id="pick-title" className="pick-title">{subtype && type === "birthday" ? occasionName({ type, subtype }, lang) : ui.rows[type]}</h1>
+          <h1 id="pick-title" className="pick-title">{type === "wedding" ? occasionName({ type, subtype }, lang) : ui.rows[type]}</h1>
           <OfferLine locale={lang} />
           <ul className="pick-list">
             {occasionTemplates({ type, subtype }).map((template) => (
@@ -128,11 +146,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
           <section className="pick" aria-labelledby="pick-title">
             <h1 id="pick-title" className="pick-title">{t.question}</h1>
             <OfferLine locale={lang} />
-            <ul className="pick-events">
-              {occasions.map((item) => (
-                <li key={occasionKey(item)}><Link data-occasion={occasionKey(item)} href={pick ? createHref(lang, pick, item.type, src, item.subtype) : link({ type: item.type, subtype: item.subtype })}><OccasionArt occasion={occasionKey(item)} /><span>{occasionName(item, lang)}</span></Link></li>
-              ))}
-            </ul>
+            <ul className="pick-events">{occasions.map(tile)}</ul>
             <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>
           </section>
           <section className="cine-steps" id="how" aria-labelledby="catalog-steps-title">

@@ -66,12 +66,17 @@ test("age is optional, 1–120, and only for birthdays", () => {
   assert.ok(wedding.ok && !("age" in wedding.value.details));
 });
 
-test("New Year is an event type; subtypes are checked against their event", () => {
+test("New Year and gender reveal are event types; subtypes are checked against their event", () => {
   const newYear = validateInvitationDraft({ ...valid, eventType: "newyear", templateId: "night", details: { ...valid.details, subtype: "corporate" } });
   assert.ok(newYear.ok && newYear.value.details.subtype === "corporate");
-  const kids = birthday({ subtype: "kids" });
-  assert.ok(kids.ok && kids.value.details.subtype === "kids");
-  assert.deepEqual(birthday({ subtype: "corporate" }), { ok: false, field: "details.subtype" });
-  const wedding = validateInvitationDraft({ ...valid, details: { ...valid.details, subtype: "kids" } });
-  assert.ok(wedding.ok && !("subtype" in wedding.value.details));
+  assert.ok(validateInvitationDraft({ ...valid, eventType: "genderparty", templateId: "confetti" }).ok);
+  const bride = validateInvitationDraft({ ...valid, details: { ...valid.details, subtype: "bride" } });
+  assert.ok(bride.ok && bride.value.details.subtype === "bride");
+  assert.deepEqual(validateInvitationDraft({ ...valid, details: { ...valid.details, subtype: "corporate" } }), { ok: false, field: "details.subtype" });
+  // Birthdays have no kinds any more, and hidden event types stay valid.
+  const old = birthday({ subtype: "kids" });
+  assert.ok(old.ok && !("subtype" in old.value.details));
+  for (const eventType of ["family", "corporate", "graduation"] as const) {
+    assert.ok(validateInvitationDraft({ ...valid, eventType, templateId: "minimal" }).ok, eventType);
+  }
 });

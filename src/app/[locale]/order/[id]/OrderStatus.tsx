@@ -11,6 +11,13 @@ import { publicInvitationUrl } from "@/lib/invitations/share-url";
 
 type Locale = "uz" | "ru" | "en";
 
+/** A greeting is never called an invitation. */
+const greetingCopy = {
+  uz: { publishedTitle: "Tabrigingiz tayyor!", failedHelp: "Pul yechilmagan bo‘lsa, tabrik qoralama sifatida saqlangan. Qayta to‘lashingiz mumkin.", shareText: "Sizga Yangi yil tabrigi!", open: "Tabrikni ochish", create: "Yangi tabrik yaratish" },
+  ru: { publishedTitle: "Поздравление готово!", failedHelp: "Если деньги не списаны, поздравление сохранено как черновик. Можно оплатить ещё раз.", shareText: "Вам новогоднее поздравление!", open: "Открыть поздравление", create: "Создать новое поздравление" },
+  en: { publishedTitle: "Your greeting is ready!", failedHelp: "If you were not charged, your greeting is kept as a draft. You can pay again.", shareText: "A New Year greeting for you!", open: "Open the greeting", create: "Create a greeting" },
+} as const;
+
 const copy = {
   uz: {
     eyebrow: "BUYURTMA", order: "Buyurtma", amount: "Summa",
@@ -54,9 +61,10 @@ const MANUAL_POLL_MS = 30_000;
 
 export default function OrderStatus({ locale, invitationId, botName, manual }: { locale: Locale; invitationId: string; botName: string; manual?: { card: ManualCard | null } | null }) {
   const isManual = Boolean(manual);
-  const t = copy[locale];
   const inTelegram = useSyncExternalStore(onTelegramReady, () => Boolean(getWebApp()), () => false);
   const [state, setState] = useState<GuestStatus | "not_found" | "loading">("loading");
+  const greeting = typeof state === "object" && state.eventType === "newyear";
+  const t = greeting ? { ...copy[locale], ...greetingCopy[locale] } : copy[locale];
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
   const [qr, setQr] = useState("");
@@ -108,7 +116,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
   }
 
   const status = state === "loading" || state === "not_found" ? null : state;
-  const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}` : `/${locale}/templates`;
+  const retryHref = status ? `/${status.locale}/create?type=${encodeURIComponent(status.eventType)}&template=${encodeURIComponent(status.templateId)}${status.eventType === "wedding" || status.details.subtype ? `&subtype=${encodeURIComponent(status.details.subtype || "guests")}` : ""}` : `/${locale}/templates`;
   const failed = status && (status.status === "draft" || status.status === "cancelled");
 
   const published = (heading: boolean) => (

@@ -41,7 +41,7 @@ export const invitationTemplates = [
       ru: "Акварельные цветы, эвкалипт и золото — для романтичной свадьбы",
       en: "Watercolour roses, eucalyptus and gold — for a romantic wedding",
     },
-    recommendedFor: ["wedding", "family"],
+    recommendedFor: ["wedding", "family", "genderparty"],
     fonts: { heading: "cormorant", body: "manrope", script: "greatVibes" },
     // v2 "Garden letter" (spec: v2 art direction). deco-3 is the gold ink for small caps text (checked in the tests); deco-4 is foil only.
     tokens: {
@@ -81,7 +81,7 @@ export const invitationTemplates = [
       ru: "Хлопковая бумага, тиснёная монограмма, тонкий рисунок и фольга",
       en: "Cotton paper, a blind-embossed monogram, one fine drawing and foil",
     },
-    recommendedFor: ["wedding", "family", "corporate", "graduation"],
+    recommendedFor: ["wedding", "family", "corporate", "graduation", "genderparty"],
     fonts: { heading: "spectral", body: "manrope" },
     // v2 "Letterpress" (spec §10.10): linen desk, cotton sheet, ink, cinnabar stamp. deco: foil gold (art only).
     tokens: {
@@ -141,7 +141,7 @@ export const invitationTemplates = [
       ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
       en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
     },
-    recommendedFor: ["birthday", "graduation", "newyear"],
+    recommendedFor: ["birthday", "graduation", "newyear", "genderparty"],
     fonts: { heading: "nunito", script: "caveat", body: "manrope" },
     // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
     tokens: {
@@ -262,6 +262,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   corporate: ["summit", "minimal", "editorial"],
   graduation: ["campus", "confetti", "minimal"],
   newyear: ["night", "confetti", "editorial"],
+  genderparty: ["confetti", "minimal", "botanical"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {

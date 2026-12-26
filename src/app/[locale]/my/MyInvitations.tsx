@@ -50,11 +50,11 @@ function Card({ item, locale }: { item: Item; locale: InvitationLocale }) {
       <div className="cine-item-body">
         <span className="cine-status" data-status={status}>{t.status[status]}</span>
         <h2>{name}</h2>
-        <p>{dateParts(details.date, locale)?.full ?? t.noDate}</p>
+        {eventType !== "newyear" && <p>{dateParts(details.date, locale)?.full ?? t.noDate}</p>}
         <span className="cine-tag">{template.name[locale]} · {eventTypeNames[locale][eventType]}</span>
         <div className="cine-cta">
           {editable
-            ? <Link className="cine-btn cine-btn--main" href={createHref(editLocale, template.id, eventType)} aria-label={`${t.resume}: ${name}`}>{t.resume}</Link>
+            ? <Link className="cine-btn cine-btn--main" href={createHref(editLocale, template.id, eventType, undefined, data.details.subtype ?? (eventType === "wedding" ? "guests" : undefined))} aria-label={`${t.resume}: ${name}`}>{t.resume}</Link>
             : <Link className="cine-btn cine-btn--main" href={publicHref || orderHref} aria-label={`${t.open}: ${name}`}>{t.open}</Link>}
           {publicHref && <Link className="cine-btn" href={orderHref}>{t.order}</Link>}
         </div>

@@ -116,6 +116,13 @@ test("an already shared 12-character slug keeps resolving next to new 8-characte
   assert.equal((await findPublishedBySlug(client, legacy))?.id, record.id);
 });
 
+test("stores a gender reveal draft (migration 009)", async () => {
+  await client.query("BEGIN");
+  const record = await insertDraft(client, { ...draft, eventType: "genderparty", templateId: "confetti" }, hashAccessToken(createAccessToken()), 180);
+  await client.query("COMMIT");
+  assert.equal(record.eventType, "genderparty");
+});
+
 test("stores a New Year draft with its subtype (migration 009)", async () => {
   const newYear: InvitationDraftInput = { ...draft, eventType: "newyear", templateId: "night", details: { ...draft.details, subtype: "corporate" } };
   await client.query("BEGIN");

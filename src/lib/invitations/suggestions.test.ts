@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { invitationDetailLimits, invitationLocales, isValidIsoDate, isValidTime } from "./draft";
-import { occasionKey, occasions } from "./occasions";
+import { occasionKey, occasions, weddingSides } from "./occasions";
 import { readRecentVenues, rememberVenue } from "./recent-venues";
-import { ageSuggestions, dateSuggestions, followingTitle, hostsExample, isBadAge, messageSuggestions, timeSuggestions, titleSuggestions } from "./suggestions";
+import { ageSuggestions, dateSuggestions, followingTitle, hostsExample, hostsQuestion, isBadAge, messageSuggestions, timeSuggestions, titleSuggestions } from "./suggestions";
 
-const contexts = [...occasions, { type: "newyear", subtype: "family" }, { type: "newyear", subtype: "corporate" }] as const;
+const contexts = [...occasions, ...weddingSides, { type: "newyear" as const, subtype: "family" }, { type: "newyear" as const, subtype: "corporate" }];
 
 test("every occasion has ready answers in every language, within the field limits", () => {
   for (const context of contexts) {
@@ -20,12 +20,24 @@ test("every occasion has ready answers in every language, within the field limit
       assert.equal(new Set(messages).size, 3, `${id} ${locale} messages`);
       for (const text of messages) assert.ok(text.length <= invitationDetailLimits.message, `${id} ${locale}: ${text.length}`);
       assert.ok(hostsExample(context, locale).trim());
+      assert.ok(hostsQuestion(context, locale).endsWith("?"), `${id} ${locale} question`);
     }
     const times = timeSuggestions(context);
     assert.ok(times.length >= 3 && times.length <= 4 && times.every(isValidTime), id);
-    for (const age of ageSuggestions(context)) assert.equal(isBadAge(age), false);
-    assert.ok(ageSuggestions(context).length <= 4);
   }
+  for (const age of ageSuggestions) assert.equal(isBadAge(age), false);
+  assert.ok(ageSuggestions.length <= 4);
+});
+
+test("each wedding side speaks for itself", () => {
+  const ask = (subtype: string) => hostsQuestion({ type: "wedding", subtype }, "uz");
+  assert.equal(new Set(weddingSides.map(({ subtype }) => ask(subtype!))).size, 5);
+  assert.match(ask("bride"), /ota-onasining/);
+  assert.equal(new Set(weddingSides.flatMap((side) => messageSuggestions(side, "uz"))).size, 15);
+  assert.equal(titleSuggestions({ type: "wedding", subtype: "bridesmaids" }, "uz")[0], "Qiz bazmi");
+  assert.equal(titleSuggestions({ type: "wedding", subtype: "groomsmen" }, "uz")[0], "Jo‘ralar oshi");
+  // A wedding without a side reads as the guests' invitation.
+  assert.deepEqual(messageSuggestions({ type: "wedding" }, "ru"), messageSuggestions({ type: "wedding", subtype: "guests" }, "ru"));
 });
 
 test("Uzbek and Russian texts are not left in another script", () => {
@@ -35,18 +47,15 @@ test("Uzbek and Russian texts are not left in another script", () => {
   }
 });
 
-test("date shortcuts are the two coming Saturdays, or New Year's Eve", () => {
+test("date shortcuts are the two coming Saturdays", () => {
   // 2026-12-26 is a Saturday: the shortcuts start a week later, not today.
-  assert.deepEqual(dateSuggestions({ type: "wedding" }, "2026-12-26"), ["2027-01-02", "2027-01-09"]);
-  assert.deepEqual(dateSuggestions({ type: "birthday" }, "2027-01-01"), ["2027-01-02", "2027-01-09"]);
-  assert.deepEqual(dateSuggestions({ type: "newyear" }, "2026-12-01"), ["2026-12-31", "2026-12-26"]);
-  assert.deepEqual(dateSuggestions({ type: "newyear" }, "2026-12-28"), ["2026-12-31"]);
-  assert.deepEqual(dateSuggestions({ type: "newyear" }, "2026-12-31"), ["2026-12-31"]);
-  for (const day of dateSuggestions({ type: "newyear" }, "2027-02-10")) assert.ok(isValidIsoDate(day) && day.startsWith("2027-12"));
+  assert.deepEqual(dateSuggestions("2026-12-26"), ["2027-01-02", "2027-01-09"]);
+  assert.deepEqual(dateSuggestions("2027-01-01"), ["2027-01-02", "2027-01-09"]);
+  for (const day of dateSuggestions("2027-02-10")) assert.ok(isValidIsoDate(day));
 });
 
 test("a ready headline follows the answers, a typed one is kept", () => {
-  const before = { type: "birthday", subtype: "adult" } as const;
+  const before = { type: "birthday" } as const;
   const after = { ...before, age: "30", hosts: "Aziza" };
   assert.equal(followingTitle("Tug‘ilgan kun", before, after, "uz"), "Aziza 30 yoshda!");
   assert.equal(followingTitle("", before, after, "uz"), "Aziza 30 yoshda!");

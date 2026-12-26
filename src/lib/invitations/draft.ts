@@ -6,12 +6,16 @@ import { isInvitationTemplateId, type InvitationTemplateId } from "./templates";
 export const invitationLocales = ["uz", "ru", "en"] as const;
 export type InvitationLocale = (typeof invitationLocales)[number];
 
-export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation", "newyear"] as const;
+export const invitationEventTypes = ["wedding", "birthday", "family", "corporate", "graduation", "newyear", "genderparty"] as const;
 export type InvitationEventType = (typeof invitationEventTypes)[number];
+
+/** What a new invitation can be. The other types stay valid: drafts and published invitations use them. */
+export const offeredEventTypes = ["wedding", "birthday", "newyear", "genderparty"] as const satisfies readonly InvitationEventType[];
+export const isOffered = (type: InvitationEventType) => (offeredEventTypes as readonly InvitationEventType[]).includes(type);
 
 /** Optional finer choice inside an event. Kept in the details JSON; other events have none. */
 export const eventSubtypes: Partial<Record<InvitationEventType, readonly string[]>> = {
-  birthday: ["kids", "adult"],
+  wedding: ["guests", "bride", "groom", "bridesmaids", "groomsmen"],
   newyear: ["family", "corporate"],
 };
 

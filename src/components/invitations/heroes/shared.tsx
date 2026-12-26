@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ageFromTitle, dateParts, hostLines, longestWord, nameScale, splitHosts, type DateParts, type HostSplit } from "@/lib/invitations/content";
 import { parseAge, type InvitationDetails, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
-import { invitationCopy, type InvitationCopy } from "@/lib/invitations/invitation-copy";
+import { copyFor, visibleDetails, type InvitationCopy } from "@/lib/invitations/invitation-copy";
 import type { InvitationTemplateEntry } from "@/lib/invitations/templates";
 
 export type HeroMode = "page" | "compact";
@@ -28,13 +28,14 @@ export type HeroView = {
   enteredAge: number | null;
 };
 
-export function heroView({ template, locale, eventType, details, mode, headingLevel }: HeroProps): HeroView {
+export function heroView({ template, locale, eventType, details: entered, mode, headingLevel }: HeroProps): HeroView {
+  const details = visibleDetails(eventType, entered);
   const hosts = details.hosts.trim();
   const title = details.title.trim();
   const split = splitHosts(hosts);
   const enteredAge = eventType === "birthday" ? parseAge(details.age) : null;
   return {
-    template, locale, eventType, mode, copy: invitationCopy[locale], nameTag: headingLevel ?? (mode === "page" ? "h1" : "p"),
+    template, locale, eventType, mode, copy: copyFor(locale, eventType), nameTag: headingLevel ?? (mode === "page" ? "h1" : "p"),
     hosts, split, scale: nameScale(hostLines(split)), nameLength: longestWord(hosts),
     title, titleScale: nameScale([title]), titleLength: longestWord(title),
     date: dateParts(details.date, locale), time: details.time,

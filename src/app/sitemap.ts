@@ -3,7 +3,7 @@ import { invitationTemplates } from "@/lib/invitations/templates";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const locales = ["uz", "ru", "en"] as const;
-const routes = ["/templates", "/wedding", "/birthday", "/family", "/corporate", "/graduation"];
+const routes = ["/templates", "/wedding", "/birthday"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const catalogueRoutes = routes.flatMap((route) =>

@@ -1,54 +1,69 @@
-import { isSubtypeOf, parseAge, type InvitationEventType, type InvitationLocale } from "./draft";
+import { isOffered, parseAge, type InvitationEventType, type InvitationLocale } from "./draft";
 import { eventTypeNames } from "./invitation-copy";
-import { getInvitationTemplate, recommendedTemplates, type InvitationTemplateEntry } from "./templates";
+import { getInvitationTemplate, recommendedTemplates, type InvitationTemplateEntry, type InvitationTemplateId } from "./templates";
 
-// What the guest is asked first: an event type, sometimes with a subtype (docs/product/ROADMAP-OCCASIONS-SERVICE.md).
+// What the guest is asked first: an event type, and for a wedding whose side the invitation is from
+// (docs/product/ROADMAP-OCCASIONS-SERVICE.md).
 
 export type Occasion = { type: InvitationEventType; subtype?: string };
 
 /** In the order of the "What's the event?" screen. */
-export const occasions: readonly Occasion[] = [
-  { type: "wedding" },
-  { type: "birthday", subtype: "kids" },
-  { type: "birthday", subtype: "adult" },
-  { type: "newyear" },
-  { type: "family" },
-  { type: "corporate" },
-  { type: "graduation" },
-];
+export const occasions: readonly Occasion[] = [{ type: "wedding" }, { type: "birthday" }, { type: "newyear" }, { type: "genderparty" }];
+
+/** The second question, asked only for weddings. */
+export const weddingSides: readonly Occasion[] = ["guests", "bride", "groom", "bridesmaids", "groomsmen"]
+  .map((subtype) => ({ type: "wedding", subtype }));
 
 export const occasionKey = ({ type, subtype }: Occasion) => (subtype ? `${type}:${subtype}` : type);
 
-const birthdayNames: Record<InvitationLocale, Record<string, string>> = {
-  uz: { kids: "Bolalar tug‘ilgan kuni", adult: "Yubiley / Tug‘ilgan kun" },
-  ru: { kids: "Детский день рождения", adult: "Юбилей / День рождения" },
-  en: { kids: "Kids’ birthday", adult: "Birthday / Jubilee" },
+const sideNames: Record<InvitationLocale, Record<string, string>> = {
+  uz: { guests: "Mehmonlar uchun", bride: "Kelin tomonidan", groom: "Kuyov tomonidan", bridesmaids: "Kelin dugonalari uchun", groomsmen: "Kuyov jo‘ralari uchun" },
+  ru: { guests: "Для гостей", bride: "От невесты", groom: "От жениха", bridesmaids: "Для подруг невесты", groomsmen: "Для друзей жениха" },
+  en: { guests: "For the guests", bride: "From the bride’s side", groom: "From the groom’s side", bridesmaids: "For the bridesmaids", groomsmen: "For the groomsmen" },
 };
 
 export function occasionName({ type, subtype }: Occasion, locale: InvitationLocale) {
-  return (type === "birthday" && birthdayNames[locale][subtype ?? ""]) || eventTypeNames[locale][type];
+  return (type === "wedding" && sideNames[locale][subtype ?? ""]) || eventTypeNames[locale][type];
 }
 
 export const newYearKindNames: Record<InvitationLocale, { family: string; corporate: string }> = {
-  uz: { family: "Oilaviy", corporate: "Korporativ" },
-  ru: { family: "Семейный", corporate: "Корпоративный" },
-  en: { family: "Family", corporate: "Company" },
+  uz: { family: "Oiladan", corporate: "Kompaniyadan" },
+  ru: { family: "От семьи", corporate: "От компании" },
+  en: { family: "From a family", corporate: "From a company" },
 };
 
-/** The three designs for an occasion; adults' birthdays lead with the calmer covers. */
+const sideTemplates: Record<string, readonly InvitationTemplateId[]> = {
+  guests: ["atlas", "botanical", "heritage"],
+  bride: ["nikoh", "botanical", "atlas"],
+  groom: ["heritage", "atlas", "night"],
+  bridesmaids: ["botanical", "nikoh", "minimal"],
+  groomsmen: ["heritage", "night", "minimal"],
+};
+
+/** The three designs for an occasion. */
 export function occasionTemplates({ type, subtype }: Occasion): InvitationTemplateEntry[] {
-  if (type === "birthday" && subtype === "adult") return (["editorial", "night", "confetti"] as const).map(getInvitationTemplate);
-  return recommendedTemplates(type);
+  const side = type === "wedding" ? sideTemplates[subtype ?? ""] : undefined;
+  return side ? side.map(getInvitationTemplate) : recommendedTemplates(type);
 }
 
+/** The occasion a design is shown as when the guest has not chosen one: never a hidden type. */
+export function showcaseType(template: InvitationTemplateEntry): InvitationEventType {
+  return (template.recommendedFor as readonly InvitationEventType[]).find(isOffered) ?? "birthday";
+}
+
+/** New Year's Eve of the year of `today` (`YYYY-MM-DD`): what a greeting is stored with. */
+export const newYearDate = (today: string) => `${today.slice(0, 4)}-12-31`;
+
 const defaultTitles: Record<InvitationLocale, Record<InvitationEventType, string>> = {
-  uz: { wedding: "To‘yimiz", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Bayram tadbiri", graduation: "Bitiruv kechasi", newyear: "Yangi yil kechasi" },
-  ru: { wedding: "Наша свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Праздничное событие", graduation: "Выпускной вечер", newyear: "Новогодний вечер" },
-  en: { wedding: "Our wedding", birthday: "Birthday celebration", family: "Family celebration", corporate: "Celebration", graduation: "Graduation party", newyear: "New Year’s Eve" },
+  uz: { wedding: "To‘yimiz", birthday: "Tug‘ilgan kun", family: "Oilaviy bayram", corporate: "Bayram tadbiri", graduation: "Bitiruv kechasi", newyear: "Yangi yil muborak!", genderparty: "Qiz yoki o‘g‘il?" },
+  ru: { wedding: "Наша свадьба", birthday: "День рождения", family: "Семейный праздник", corporate: "Праздничное событие", graduation: "Выпускной вечер", newyear: "С Новым годом!", genderparty: "Девочка или мальчик?" },
+  en: { wedding: "Our wedding", birthday: "Birthday celebration", family: "Family celebration", corporate: "Celebration", graduation: "Graduation party", newyear: "Happy New Year!", genderparty: "Girl or boy?" },
 };
 
-const corporateNewYear: Record<InvitationLocale, string> = {
-  uz: "Yangi yil korporativi", ru: "Новогодний корпоратив", en: "Company New Year party",
+const sideTitles: Record<InvitationLocale, Record<string, string>> = {
+  uz: { bride: "Qiz uzatish to‘yi", groom: "O‘g‘limizning to‘yi", bridesmaids: "Qiz bazmi", groomsmen: "Jo‘ralar oshi" },
+  ru: { bride: "Свадьба нашей дочери", groom: "Свадьба нашего сына", bridesmaids: "Девичник", groomsmen: "Ош для друзей жениха" },
+  en: { bride: "Our daughter’s wedding", groom: "Our son’s wedding", bridesmaids: "Bridesmaids’ evening", groomsmen: "Groom’s friends gathering" },
 };
 
 /** "1 год", "22 года", "30 лет". */
@@ -72,6 +87,5 @@ type TitleSource = { subtype?: string; age?: string; hosts?: string };
 export function autoTitle(type: InvitationEventType, locale: InvitationLocale, { subtype, age, hosts }: TitleSource = {}): string {
   const years = type === "birthday" ? parseAge(age) : null;
   if (years !== null) return ageTitle(locale, years, hosts?.trim() ?? "").slice(0, 90);
-  if (type === "newyear" && isSubtypeOf(type, subtype) && subtype === "corporate") return corporateNewYear[locale];
-  return defaultTitles[locale][type];
+  return (type === "wedding" && sideTitles[locale][subtype ?? ""]) || defaultTitles[locale][type];
 }

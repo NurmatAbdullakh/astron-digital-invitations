@@ -10,12 +10,12 @@ import { dateParts } from "@/lib/invitations/content";
 import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
 import { confirmClosing, getWebApp, onTelegramReady, pushBackHandler } from "@/lib/telegram/webapp";
 import { invitationEventTypes, isSubtypeOf, parseAge, type InvitationDraftInput, type InvitationEventType } from "@/lib/invitations/draft";
-import { newYearKindNames, occasionKey, occasionName, occasions } from "@/lib/invitations/occasions";
-import { ageSuggestions, dateSuggestions, followingTitle, hostsExample, isBadAge, messageSuggestions, timeSuggestions, titleSuggestions } from "@/lib/invitations/suggestions";
+import { newYearDate, newYearKindNames, occasionKey, occasionName, occasions, weddingSides } from "@/lib/invitations/occasions";
+import { ageSuggestions, dateSuggestions, followingTitle, hostsExample, hostsQuestion, isBadAge, messageSuggestions, timeSuggestions, titleSuggestions } from "@/lib/invitations/suggestions";
 import { readRecentVenues, rememberVenue, type RecentVenue } from "@/lib/invitations/recent-venues";
 import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 import { publicInvitationPath } from "@/lib/invitations/share-url";
-import { sampleDetails } from "@/lib/invitations/invitation-copy";
+import { sampleDetails, visibleDetails } from "@/lib/invitations/invitation-copy";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "age" | "date" | "time" | "venue" | "message" | "review";
@@ -23,11 +23,12 @@ type Invitation = { type: string; template: InvitationTemplateId; title: string;
 const chipCopy = { uz: { show: "Ko‘rish", hide: "Tahrirlash" }, ru: { show: "Обзор", hide: "Изменить" }, en: { show: "Preview", hide: "Edit" } } as const;
 // Tapping a footer button must not blur the field first: the layout would move under the finger.
 const keepFocus = (event: PointerEvent) => event.preventDefault();
-// One question per screen; only birthdays ask the age.
-const stepsFor = (type: string): StepKey[] => [
-  "hosts",
-  ...(type === "birthday" ? ["age" as const] : []), "date", "time", "venue", "message", "review",
+// One question per screen. A greeting has no day or place; only birthdays ask the age.
+const stepsFor = (type: string): StepKey[] => type === "newyear" ? ["hosts", "message", "review"] : [
+  "hosts", ...(type === "birthday" ? ["age" as const] : []), "date", "time", "venue", "message", "review",
 ];
+/** Everything the review step can switch to; a wedding is chosen with its side. */
+const choices = occasions.flatMap((item) => (item.type === "wedding" ? weddingSides : [item]));
 /** A ready answer. It must not steal focus: the keyboard would close under the finger. */
 function Chip({ label, chosen, onPick, wide = false }: { label: string; chosen: boolean; onPick: () => void; wide?: boolean }) {
   return <button type="button" className={`guided-chip${wide ? " is-wide" : ""}`} aria-pressed={chosen} onPointerDown={keepFocus} onClick={onPick}>{label}</button>;
@@ -35,7 +36,9 @@ function Chip({ label, chosen, onPick, wide = false }: { label: string; chosen: 
 const toType = (value: string): InvitationEventType => invitationEventTypes.find((type) => type === value) ?? "wedding";
 /** The details as they are sent: an empty or unfinished answer is left out. */
 const detailsOf = (value: Invitation) => ({
-  title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message,
+  ...visibleDetails(toType(value.type), { title: value.title, hosts: value.hosts, date: value.date, time: value.time, venue: value.venue, address: value.address, message: value.message }),
+  // Stored so the greeting counts as complete; no template shows it.
+  ...(value.type === "newyear" ? { date: newYearDate(localToday()) } : {}),
   ...(isSubtypeOf(toType(value.type), value.subtype) ? { subtype: value.subtype } : {}),
   ...(value.type === "birthday" && parseAge(value.age) !== null ? { age: value.age } : {}),
 });
@@ -50,7 +53,7 @@ const copy = {
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
     syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
     preview: "Jonli ko‘rinish", showPreview: "Taklifnomani ko‘rish", hidePreview: "Tahrirga qaytish",
-    required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimning bayrami?", hostsLabel: "Bayram egalari",
+    required: "Iltimos, bu maydonni to‘ldiring.", hostsLabel: "Ism",
     titleLabel: "Taklifnoma sarlavhasi",
     dateTitle: "Qaysi kuni uchrashamiz?", dateLabel: "Tadbir sanasi",
     timeTitle: "Soat nechada?", timeLabel: "Boshlanish vaqti",
@@ -69,7 +72,7 @@ const copy = {
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
     syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
     preview: "Предпросмотр", showPreview: "Посмотреть приглашение", hidePreview: "Вернуться к редактированию",
-    required: "Пожалуйста, заполните это поле.", hostsTitle: "Чей это праздник?", hostsLabel: "Чей праздник",
+    required: "Пожалуйста, заполните это поле.", hostsLabel: "Имя",
     titleLabel: "Заголовок приглашения",
     dateTitle: "Когда встречаемся?", dateLabel: "Дата события",
     timeTitle: "Во сколько начало?", timeLabel: "Время начала",
@@ -88,7 +91,7 @@ const copy = {
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
     syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
     preview: "Live preview", showPreview: "View invitation", hidePreview: "Back to editing",
-    required: "Please complete this field.", hostsTitle: "Whose celebration is it?", hostsLabel: "Celebrating",
+    required: "Please complete this field.", hostsLabel: "Name",
     titleLabel: "Invitation headline",
     dateTitle: "When is the celebration?", dateLabel: "Event date",
     timeTitle: "What time does it start?", timeLabel: "Start time",
@@ -113,13 +116,23 @@ function emptyForm(locale: Locale, type: string, template: InvitationTemplateId,
   return { type, template, title, hosts: "", date: "", time: "", venue: "", address: "", message: "", subtype, age: "" };
 }
 
-const draftKey = (locale: Locale, type: string, template: string) => `astron:invitation-draft:v2:${locale}:${type}:${template}`;
+// Each side of a wedding is its own invitation: making one must not overwrite another.
+const draftKey = (locale: Locale, type: string, template: string, subtype: string) =>
+  `astron:invitation-draft:v2:${locale}:${type}:${template}${type === "wedding" && subtype && subtype !== "guests" ? `:${subtype}` : ""}`;
+
+/** A greeting is never called an invitation. */
+const greetingCopy = {
+  uz: { eventTypeLabel: "Tadbir turi", messageTitle: "Tabrik matni?", messageLabel: "Tabrik matni", messagePlaceholder: "Yangi yilingiz muborak!", note: "Yangi yilingiz muborak!", checkoutPaid: "Bu tabrik allaqachon to‘langan.", openPaid: "Bu tabrik allaqachon to‘langan — uni ochish", pending: "Bu tabrik to‘lovni kutmoqda.", syncLocked: "Bu tabrikni endi tahrirlab bo‘lmaydi", copy: "Havolani nusxalash", shareReady: "Tabrik havolasi tayyor.", reviewTitle: "Tabrigingiz tayyor", titleLabel: "Tabrik sarlavhasi", previewTitle: "Tabrik ko‘rinishi", showPreview: "Tabrikni ko‘rish" },
+  ru: { eventTypeLabel: "Тип события", messageTitle: "Текст поздравления?", messageLabel: "Текст поздравления", messagePlaceholder: "С Новым годом!", note: "С Новым годом!", checkoutPaid: "Это поздравление уже оплачено.", openPaid: "Это поздравление уже оплачено — открыть его", pending: "Это поздравление ожидает оплаты.", syncLocked: "Это поздравление больше нельзя редактировать", copy: "Скопировать ссылку", shareReady: "Ссылка на поздравление готова.", reviewTitle: "Поздравление готово", titleLabel: "Заголовок поздравления", previewTitle: "Предпросмотр поздравления", showPreview: "Посмотреть поздравление" },
+  en: { eventTypeLabel: "Event type", messageTitle: "Your greeting?", messageLabel: "Greeting text", messagePlaceholder: "Happy New Year!", note: "Happy New Year!", checkoutPaid: "This greeting is already paid.", openPaid: "This greeting is already paid — open it", pending: "This greeting is awaiting payment.", syncLocked: "This greeting can no longer be edited", copy: "Copy greeting link", shareReady: "Your greeting link is ready.", reviewTitle: "Your greeting is ready", titleLabel: "Greeting headline", previewTitle: "Greeting preview", showPreview: "View greeting" },
+} as const;
 
 export default function InvitationBuilder({ locale, initialType, initialSubtype, initialTemplate }: { locale: Locale; initialType: string; initialSubtype?: string; initialTemplate?: string }) {
-  const t = copy[locale];
   // The guest may change the event on the review step, so it is state, not the URL value.
   const [type, setType] = useState<string>(() => toType(initialType));
-  const urlSubtype = isSubtypeOf(toType(initialType), initialSubtype) ? initialSubtype : "";
+  const urlSubtype = isSubtypeOf(toType(initialType), initialSubtype) ? initialSubtype : initialType === "wedding" ? "guests" : "";
+  const [side, setSide] = useState(urlSubtype);
+  const t = type === "newyear" ? { ...copy[locale], ...greetingCopy[locale] } : copy[locale];
   const templateId: InvitationTemplateId = isInvitationTemplateId(initialTemplate) ? initialTemplate : "botanical";
   const selectedTemplate = getInvitationTemplate(templateId);
   const [form, setForm] = useState<Invitation>(() => emptyForm(locale, type, templateId, urlSubtype));
@@ -143,7 +156,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   const [unsent, setUnsent] = useState(false);
   const keyboardOpen = useKeyboardViewport();
   const stepArea = useRef<HTMLDivElement>(null);
-  const storageKey = draftKey(locale, type, templateId);
+  const storageKey = draftKey(locale, type, templateId, side);
   // Set when the open draft has just moved to this key: it is already on screen, nothing to load.
   const movedKey = useRef("");
 
@@ -169,7 +182,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
               date: candidate.date.slice(0, 10), time: candidate.time.slice(0, 5), venue: candidate.venue.slice(0, 80),
               address: candidate.address.slice(0, 140), message: candidate.message.slice(0, 220),
               // The occasion in the link wins over the one the copy was started with.
-              subtype: urlSubtype || (typeof candidate.subtype === "string" && isSubtypeOf(toType(type), candidate.subtype) ? candidate.subtype : ""),
+              subtype: (type === "wedding" ? side : urlSubtype) || (typeof candidate.subtype === "string" && isSubtypeOf(toType(type), candidate.subtype) ? candidate.subtype : ""),
               age: typeof candidate.age === "string" ? candidate.age.slice(0, 3) : "" };
           }
         }
@@ -184,19 +197,19 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
       if (cancelled) return;
       const server = result === "not_found" ? null : result;
       // No local copy: show the server one.
-      if (!restored && server) { setForm({ type, template: templateId, ...server.details, subtype: urlSubtype || (server.details.subtype ?? ""), age: server.details.age ?? "" }); setNotice(t.restored); }
+      if (!restored && server) { setForm({ type, template: templateId, ...server.details, subtype: (type === "wedding" ? side : urlSubtype) || (server.details.subtype ?? ""), age: server.details.age ?? "" }); setNotice(t.restored); }
       const action = builderAction(ref, server?.status ?? null);
       if (action === "ask") { setAskPending(true); return; }
       if (action === "new" && ref && detachInvitation(storageKey, ref)) {
         dirty.current = false;
-        setForm(emptyForm(locale, type, templateId, urlSubtype)); setNotice("");
+        setForm(emptyForm(locale, type, templateId, side)); setNotice("");
         if (server?.status === "published" && server.publicSlug) setPaidHref(publicInvitationPath(server.publicSlug));
         else if (server?.status !== "cancelled") setPaidHref(`/${locale}/order/${ref.id}`);
       }
       setDraftLoaded(true);
     });
     return () => { cancelled = true; };
-  }, [locale, storageKey, t.restored, templateId, type, urlSubtype]);
+  }, [locale, storageKey, t.restored, templateId, type, urlSubtype, side]);
 
   // Price and providers come from the server; without them the free preview link stays available.
   useEffect(() => {
@@ -265,14 +278,15 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     const [nextType = "wedding", choiceSubtype = ""] = choice.split(":");
     // New Year's subtype is a step of its own, not part of the choice here.
     const subtype = choiceSubtype || (nextType === form.type ? form.subtype : "");
-    const next = { ...form, type: nextType, subtype };
+    // A greeting's stored date must not become the date of a party.
+    const next = { ...form, type: nextType, subtype, date: form.type === "newyear" && nextType !== "newyear" ? "" : form.date };
     const value = { ...next, title: followingTitle(form.title, context(form), context(next), locale) };
-    if (nextType === type) {
+    const key = draftKey(locale, nextType, templateId, subtype);
+    if (key === storageKey) {
       dirty.current = true; setUnsent(true); setForm(value); setNotice(""); setError(""); setShareUrl("");
       replaceAddress(nextType, subtype);
       return;
     }
-    const key = draftKey(locale, nextType, templateId);
     const occupied = readServerRef(serverRefKey(key));
     // Another invitation already kept there stays in "My invitations".
     if (occupied && !detachInvitation(key, occupied)) return;
@@ -288,6 +302,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     dirty.current = true;
     setUnsent(true); setNotice(""); setError(""); setShareUrl(""); setPaidHref("");
     setType(nextType);
+    setSide(subtype);
     setForm(value);
     // The list of steps differs by event: stay on the review step.
     setStepIndex(stepsFor(nextType).length - 1);
@@ -305,6 +320,8 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     const outcome = await persist(form);
     if (outcome === "saved") setNotice(t.saved);
   }
+  /** A greeting has no date step: detailsOf supplies the date. */
+  const hasDate = () => type === "newyear" || validDate(form.date);
   function validateStep() {
     if (steps[stepIndex] === "hosts" && !form.hosts.trim()) { setError(t.required); return false; }
     if (steps[stepIndex] === "date" && !validDate(form.date)) { setError(t.required); return false; }
@@ -352,7 +369,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     setPreviewOpen((open) => !open);
   }
   function makeShareUrl() {
-    if (!form.hosts.trim() || !validDate(form.date)) {
+    if (!form.hosts.trim() || !hasDate()) {
       setStepIndex(!form.hosts.trim() ? 0 : steps.indexOf("date")); setError(t.required); return;
     }
     try {
@@ -369,7 +386,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     };
   }
   async function pay() {
-    if (!form.hosts.trim() || !validDate(form.date)) {
+    if (!form.hosts.trim() || !hasDate()) {
       setStepIndex(!form.hosts.trim() ? 0 : steps.indexOf("date")); setError(t.required); return;
     }
     setError(""); setNotice(t.paying); setPaying(true); dirty.current = false;
@@ -389,7 +406,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   }
   function resumePayment() {
     setAskPending(false); setDraftLoaded(true);
-    if (form.hosts.trim() && validDate(form.date)) setStepIndex(steps.length - 1);
+    if (form.hosts.trim() && hasDate()) setStepIndex(steps.length - 1);
   }
   function startNew() {
     const ref = readServerRef(serverRefKey(storageKey));
@@ -417,7 +434,8 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   const hostsValue = form.hosts || sampleDetails(toType(type), locale, form.subtype).hosts;
   const titleValue = form.title || titleSuggestions(answers, locale)[0]!;
   const isOptional = step === "age" || step === "time" || step === "venue" || step === "message";
-  const stepHeading = { hosts: t.hostsTitle, age: t.ageTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
+  const current = occasionKey({ type: toType(type), subtype: type === "wedding" ? form.subtype || "guests" : undefined });
+  const stepHeading = { hosts: hostsQuestion(answers, locale), age: t.ageTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
 
   return (
     <main className={`guided-builder${step === "review" ? " is-review" : ""}`} data-kbd={keyboardOpen && !previewOpen ? "" : undefined}>
@@ -450,11 +468,11 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           {step === "age" && <div className="guided-fields">
             <label htmlFor="invitation-age">{t.ageLabel} <span className="guided-optional">· {t.optional}</span></label>
             <input id="invitation-age" enterKeyHint="next" autoFocus inputMode="numeric" value={form.age} onChange={(e) => update("age", e.target.value.replace(/\D/g, "").slice(0, 3))} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
-            <div className="guided-chips">{ageSuggestions(answers).map((age) => <Chip key={age} label={age} chosen={form.age === age} onPick={() => pickAndGo(() => update("age", age))} />)}</div>
+            <div className="guided-chips">{ageSuggestions.map((age) => <Chip key={age} label={age} chosen={form.age === age} onPick={() => pickAndGo(() => update("age", age))} />)}</div>
           </div>}
           {step === "date" && <div className="guided-fields">
             <label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label>
-            {today && <div className="guided-chips">{dateSuggestions(answers, today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${date.weekday.charAt(0).toUpperCase()}${date.weekday.slice(1)}, ${day}`} chosen={form.date === value} onPick={() => pickAndGo(() => update("date", value))} />; })}</div>}
+            {today && <div className="guided-chips">{dateSuggestions(today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${date.weekday.charAt(0).toUpperCase()}${date.weekday.slice(1)}, ${day}`} chosen={form.date === value} onPick={() => pickAndGo(() => update("date", value))} />; })}</div>}
             <input id="invitation-date" type="date" min={today || undefined} value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
           </div>}
           {step === "time" && <div className="guided-fields">
@@ -474,7 +492,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           </div>}
           {step === "review" && <div className="guided-review-card">
             <div><span>{selectedTemplate.name[locale]}</span><strong>{form.hosts}</strong></div>
-            <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
+            {type !== "newyear" && <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>}
             {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
               {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
@@ -484,7 +502,10 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           </div>}
           {step === "review" && <div className="guided-fields guided-review-fields">
             <label htmlFor="invitation-type">{t.eventTypeLabel}</label>
-            <select id="invitation-type" value={occasionKey({ type: toType(type), subtype: type === "birthday" ? form.subtype || "adult" : undefined })} onChange={(e) => changeType(e.target.value)}>{occasions.map((item) => <option key={occasionKey(item)} value={occasionKey(item)}>{occasionName(item, locale)}</option>)}</select>
+            <select id="invitation-type" value={current} onChange={(e) => changeType(e.target.value)}>
+              {!choices.some((item) => occasionKey(item) === current) && <option value={current}>{occasionName({ type: toType(type) }, locale)}</option>}
+              {choices.map((item) => <option key={occasionKey(item)} value={occasionKey(item)}>{item.type === "wedding" ? `${occasionName({ type: item.type }, locale)} · ${occasionName(item, locale)}` : occasionName(item, locale)}</option>)}
+            </select>
             <label htmlFor="invitation-title">{t.titleLabel}</label>
             <div className="guided-chips">{titleSuggestions(answers, locale).map((title) => <Chip key={title} label={title} chosen={form.title === title} onPick={() => update("title", title)} />)}</div>
             <input id="invitation-title" enterKeyHint="done" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={titleSuggestions(answers, locale)[0]} maxLength={90} />

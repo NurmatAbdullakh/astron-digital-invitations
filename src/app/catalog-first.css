@@ -42,12 +42,14 @@ body:has(.cine){background:#0d0b0a}
 .pick-events li:last-child:nth-child(odd){grid-column:1/-1}
 .pick-events li:last-child:nth-child(odd) a{flex-direction:row;gap:14px;min-height:64px}
 .pick-events [data-occasion="wedding"]{--tint:#5a451d;--tint-deep:#2a2011}
-.pick-events [data-occasion="birthday:kids"]{--tint:#6a3a63;--tint-deep:#2c2142}
-.pick-events [data-occasion="birthday:adult"]{--tint:#4d4230;--tint-deep:#1d1a16}
+.pick-events [data-occasion="birthday"]{--tint:#6a3a63;--tint-deep:#2c2142}
 .pick-events [data-occasion="newyear"]{--tint:#1f3a72;--tint-deep:#0d1533}
-.pick-events [data-occasion="family"]{--tint:#6b3424;--tint-deep:#2b1712}
-.pick-events [data-occasion="corporate"]{--tint:#17494d;--tint-deep:#0c2226}
-.pick-events [data-occasion="graduation"]{--tint:#3d2f6e;--tint-deep:#1a1533}
+.pick-events [data-occasion="genderparty"]{--tint:#7a3457;--tint-deep:#173c68}
+.pick-events [data-occasion="wedding:guests"]{--tint:#5a451d;--tint-deep:#2a2011}
+.pick-events [data-occasion="wedding:bride"]{--tint:#6b3c4c;--tint-deep:#2d1a22}
+.pick-events [data-occasion="wedding:groom"]{--tint:#27415e;--tint-deep:#121e2d}
+.pick-events [data-occasion="wedding:bridesmaids"]{--tint:#4d376b;--tint-deep:#221a33}
+.pick-events [data-occasion="wedding:groomsmen"]{--tint:#2f5240;--tint-deep:#14251c}
 /* Short phones: all seven tiles stay above the tab bar. */
 @media (max-width:699px) and (max-height:660px){
   .pick-events{gap:8px}
@@ -299,6 +301,8 @@ body:has(.template-detail-page){background:#0d0b0a}
 
 /* Checkout on the review step (Issue #6, Phase 3) */
 .guided-checkout{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid #e7e8e1}
+/* A greeting has no date or place, so the price follows the name directly. */
+.guided-review-card>div:first-child+.guided-checkout{margin-top:0;border-top:0}
 .guided-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
 .guided-price span{font-size:9px;letter-spacing:.12em;color:#78836f;text-transform:uppercase}
 .guided-price strong{font:500 22px var(--serif)}
