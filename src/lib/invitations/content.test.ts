@@ -94,3 +94,9 @@ test("the U+02BB fallback keeps fields an older link left out", () => {
   assert.equal(details.hosts, "O‘g‘iloy");
   assert.equal(details.age, undefined);
 });
+
+test("neon shows a grown-up birthday sample; other designs keep the child's", () => {
+  assert.equal(sampleDetails("birthday", "uz", undefined, "neon").title, "Azizga 30 yosh");
+  assert.equal(sampleDetails("birthday", "uz", undefined, "neon").age, "30");
+  assert.equal(sampleDetails("birthday", "uz", undefined, "confetti").title, "Malikaga 7 yosh");
+});
