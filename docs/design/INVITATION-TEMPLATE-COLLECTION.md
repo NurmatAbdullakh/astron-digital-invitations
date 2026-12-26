@@ -1344,3 +1344,31 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | Wish too small for a headline; short screens cut the gifts; the bough crowded the message | — |
 | 2 | Mirrored corners had baubles hanging upwards; the gift bed had hard edges on desktop | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+### 10.21 `cake` — «Celebration Cake» (Tort / Торт) — TASK-ASTRON-TEMPLATE-CAKE-001
+
+| | |
+|---|---|
+| Mood | A birthday party from a good patisserie: cheerful, glossy, for children and adults. |
+| Concept | Unlike `confetti` (flat cut paper, balloons) this is one tall, dimensional cake with buttercream, glaze, piping, raspberries and satin. |
+| Signature moment | A striped cake box tied with a raspberry bow: the bow comes off, the ribbons slide away, the lid lifts and sprinkles fall. Then the four tiers stack and the candles light. |
+| Age | An entered age (or one found in the title) stands on the cake as number candles; without it, five striped candles. |
+| Composition, 390 px | Raspberry frosting from the top edge → kicker, name, title → cake with side ribbons → date pill, weekday and time, venue. |
+| Composition, 1280 px | Two columns: name and facts left, cake right; sized by screen height. |
+| Ambient motion | Flickering flames; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): peach `#FFEBDD` / cream `#FFFCF7`, raspberry `#A81E50` (names, accent), ink `#4A1A2C`, muted `#7A4F5C`; gold `#D9A441`, pistachio `#9CC3AB`, peach `#F6A98B` (art only).
+
+**Type:** Yeseva One (name, headings, numerals; Latin and Cyrillic; ‘ stands in for U+02BB) with Manrope.
+
+**Art:** `docs/design/templates-v2/generate-cake-art.mjs` → `public/templates/cake/`, about 98 KB raw.
+
+**Sections:** message on an iced card with a bow; the day on a scalloped doily; countdown as four little iced cakes with candles; place card as a gift box; a slice and the signature at the close; berries and sprinkles in the footer.
+
+**Self-critique** (2 rounds; 390, 1280, catalogue card): 1 — side streamers read as crossed wires, the number candle's flame touched the title; 2 — satin ribbons, more space over the cake, dividers made visible, intro bow moved clear of the seal.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 8 | 9 | 8 | 9 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/cake/`.

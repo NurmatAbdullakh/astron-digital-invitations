@@ -95,9 +95,10 @@ export const tenorSans = Tenor_Sans({
   subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-tenor", display: "swap", preload: false,
 });
 
-// Archa: Yeseva One for the New Year wish (Latin, Cyrillic incl. Ў Қ Ғ Ҳ).
+// Archa (New Year wish) and cake (names and numerals): Yeseva One (Latin, Cyrillic incl. Ў Қ Ғ Ҳ).
 export const yeseva = Yeseva_One({
   subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-yeseva", display: "swap", preload: false,
 });
+
 
 export const templateFontVariables = [tenorSans.variable, cormorantInfant.variable, marckScript.variable, oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable, yeseva.variable, unbounded.variable].join(" ");

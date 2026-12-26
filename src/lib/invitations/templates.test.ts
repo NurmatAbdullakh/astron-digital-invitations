@@ -154,6 +154,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
     ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
     ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
+    // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
+    ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
+    ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],
+    ["cake raspberry on soft", "#A81E50", "#FFE6DA", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
