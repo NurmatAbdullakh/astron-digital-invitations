@@ -11,6 +11,8 @@ export type CommerceConfig = {
   payme: PaymeConfig | null;
   click: ClickConfig | null;
   manual: ManualConfig | null;
+  /** New checkouts through Click/Payme (ONLINE_PROVIDERS_ENABLED=true). Callbacks of existing orders work either way. */
+  onlineProviders: boolean;
   /** Absolute origin for provider return links; null disables checkout. */
   siteUrl: string | null;
 };
@@ -63,7 +65,7 @@ export function getCommerceConfig(env: Env = process.env): CommerceConfig {
     ? { serviceId: clickService, merchantId: clickMerchant, secretKey: clickSecret, payUrl: clickPayUrl }
     : null;
 
-  return { priceMinor: parsePriceMinor(text(env, "INVITATION_PRICE_UZS")), currency: "UZS", payme, click, manual: getManualConfig(env), siteUrl };
+  return { priceMinor: parsePriceMinor(text(env, "INVITATION_PRICE_UZS")), currency: "UZS", payme, click, manual: getManualConfig(env), onlineProviders: text(env, "ONLINE_PROVIDERS_ENABLED") === "true", siteUrl };
 }
 
 export type ProviderId = "click" | "payme" | "manual";
@@ -71,8 +73,8 @@ export type ProviderId = "click" | "payme" | "manual";
 export function availableProviders(config: CommerceConfig): ProviderId[] {
   if (config.priceMinor === null || config.siteUrl === null) return [];
   const providers: ProviderId[] = [];
-  if (config.click) providers.push("click");
-  if (config.payme) providers.push("payme");
+  if (config.onlineProviders && config.click) providers.push("click");
+  if (config.onlineProviders && config.payme) providers.push("payme");
   if (config.manual) providers.push("manual");
   return providers;
 }

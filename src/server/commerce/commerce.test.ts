@@ -7,6 +7,7 @@ import { isWellFormedOrderNumber, createOrderNumber, normalizeContact } from "./
 import { buildPaymeCheckoutUrl, isAuthorizedPayme } from "./payme";
 
 const full = {
+  ONLINE_PROVIDERS_ENABLED: "true",
   INVITATION_PRICE_UZS: "49000",
   PAYME_MERCHANT_ID: "m1", PAYME_KEY: "k1",
   CLICK_SERVICE_ID: "11", CLICK_MERCHANT_ID: "22", CLICK_SECRET_KEY: "s",
@@ -19,6 +20,9 @@ test("checkout fails closed without an approved price or credentials", () => {
   assert.deepEqual(availableProviders(getCommerceConfig({ ...full, PAYME_KEY: "" })), ["click"]);
   assert.deepEqual(availableProviders(getCommerceConfig({ ...full, CLICK_SERVICE_ID: "abc" })), ["payme"]);
   assert.deepEqual(availableProviders(getCommerceConfig(full)), ["click", "payme"]);
+  // Off by default: a configured merchant is not enough to start a new online checkout.
+  assert.deepEqual(availableProviders(getCommerceConfig({ ...full, ONLINE_PROVIDERS_ENABLED: "" })), []);
+  assert.ok(getCommerceConfig({ ...full, ONLINE_PROVIDERS_ENABLED: "" }).click, "callbacks of existing orders keep their config");
   // In production the return link must be a real HTTPS origin (localhost allowed for stands).
   assert.deepEqual(availableProviders(getCommerceConfig({ ...full, NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "http://invite.example.uz" })), []);
   assert.deepEqual(availableProviders(getCommerceConfig({ ...full, NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "" })), []);

@@ -3,32 +3,33 @@ import Link from "next/link";
 import LocaleLinks from "@/components/catalog/LocaleLinks";
 import { TemplateThumb } from "@/components/invitations/TemplateHero";
 import type { InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
+import { queryString, type SourceCode } from "@/lib/invitations/entry-link";
 import { eventTypeNames, sampleDetails } from "@/lib/invitations/invitation-copy";
 import type { InvitationTemplateEntry } from "@/lib/invitations/templates";
 
 export const catalogCopy = {
   uz: { fresh: "Yangi", search: "Qidiruv", mine: "Mening taklifnomalarim", catalog: "Katalog", how: "Qanday ishlaydi", choose: "Shablonni tanlash", pick: "Tanlash", view: "Ko‘rib chiqish", previous: "Orqaga", next: "Oldinga",
-    carousel: "Tanlangan dizaynlar", slide: "Slayd", pause: "Aylanishni to‘xtatish", play: "Aylanishni davom ettirish",
     rows: { wedding: "To‘y uchun", birthday: "Tug‘ilgan kun uchun", family: "Oilaviy bayram uchun", corporate: "Korporativ tadbir uchun", graduation: "Bitiruv uchun" } },
   ru: { fresh: "Новинка", search: "Поиск", mine: "Мои приглашения", catalog: "Каталог", how: "Как это работает", choose: "Выбрать шаблон", pick: "Выбрать", view: "Посмотреть", previous: "Назад", next: "Вперёд",
-    carousel: "Избранные дизайны", slide: "Слайд", pause: "Остановить прокрутку", play: "Продолжить прокрутку",
     rows: { wedding: "Для свадьбы", birthday: "Для дня рождения", family: "Для семейного праздника", corporate: "Для корпоратива", graduation: "Для выпускного" } },
   en: { fresh: "New", search: "Search", mine: "My invitations", catalog: "Catalogue", how: "How it works", choose: "Choose template", pick: "Choose", view: "Preview", previous: "Previous", next: "Next",
-    carousel: "Featured designs", slide: "Slide", pause: "Pause slideshow", play: "Resume slideshow",
     rows: { wedding: "For weddings", birthday: "For birthdays", family: "For family celebrations", corporate: "For company events", graduation: "For graduations" } },
 } as const;
 
-export const previewHref = (locale: InvitationLocale, id: string, type: InvitationEventType) => `/${locale}/templates/${id}?category=${type}`;
-export const createHref = (locale: InvitationLocale, id: string, type: InvitationEventType) => `/${locale}/create?type=${type}&template=${id}`;
+export const previewHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode) => `/${locale}/templates/${id}${queryString({ type, src })}`;
+/** Without a chosen event the guest is asked first: a birthday must never get a wedding title. */
+export const createHref = (locale: InvitationLocale, id: string, type?: InvitationEventType, src?: SourceCode) =>
+  type ? `/${locale}/create${queryString({ type, template: id, src })}` : `/${locale}/templates${queryString({ pick: id, src })}`;
 
 /** The template's own palette, used for the glow around its art. */
 export const glow = (template: InvitationTemplateEntry) => ({ "--g1": template.tokens.deco[0], "--g2": template.tokens.accent }) as CSSProperties;
 
-function Art({ template, locale, type }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType }) {
+export function Art({ template, locale, type }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType }) {
   return <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={type} details={sampleDetails(type, locale)} />;
 }
 
-export function Poster({ template, locale, type }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType }) {
+/** `type` picks the sample; `chosen` is the event the guest asked for, carried into the links. */
+export function Poster({ template, locale, type, chosen, src }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType; chosen?: InvitationEventType; src?: SourceCode }) {
   const t = catalogCopy[locale];
   const name = template.name[locale];
   return (
@@ -36,10 +37,10 @@ export function Poster({ template, locale, type }: { template: InvitationTemplat
       <div className="cine-poster">
         <Art template={template} locale={locale} type={type} />
         {template.id === "botanical" && <span className="cine-new">{t.fresh}</span>}
-        <Link className="cine-poster-link" href={previewHref(locale, template.id, type)} aria-label={`${t.view}: ${name}`} />
+        <Link className="cine-poster-link" href={previewHref(locale, template.id, chosen, src)} aria-label={`${t.view}: ${name}`} />
         <div className="cine-actions">
-          <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, type)} aria-label={`${t.pick}: ${name}`}>{t.pick}</Link>
-          <Link className="cine-btn" href={previewHref(locale, template.id, type)} tabIndex={-1} aria-hidden="true">{t.view}</Link>
+          <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, chosen, src)} aria-label={`${t.pick}: ${name}`}>{t.pick}</Link>
+          <Link className="cine-btn" href={previewHref(locale, template.id, chosen, src)} tabIndex={-1} aria-hidden="true">{t.view}</Link>
         </div>
       </div>
       <h3>{name}</h3>
@@ -49,24 +50,7 @@ export function Poster({ template, locale, type }: { template: InvitationTemplat
   );
 }
 
-export function Slide({ template, locale, type, eager }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType; eager: boolean }) {
-  const t = catalogCopy[locale];
-  return (
-    <article className="cine-slide" data-slide={template.id} data-eager={eager || undefined} style={glow(template)} aria-label={template.name[locale]}>
-      <div className="cine-slide-art"><Art template={template} locale={locale} type={type} /></div>
-      <div className="cine-slide-copy">
-        {template.id === "botanical" && <span className="cine-new">{t.fresh}</span>}
-        <p className="cine-types">{template.recommendedFor.map((item) => eventTypeNames[locale][item]).join(" · ")}</p>
-        <div className="cine-cta">
-          <Link className="cine-btn cine-btn--main" href={createHref(locale, template.id, type)} aria-label={`${t.choose}: ${template.name[locale]}`}>{t.choose}</Link>
-          <Link className="cine-btn" href={previewHref(locale, template.id, type)} aria-label={`${t.view}: ${template.name[locale]}`}>{t.view}</Link>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function CatalogHeader({ locale, path }: { locale: InvitationLocale; path: string }) {
+export function CatalogHeader({ locale, path, query = "" }: { locale: InvitationLocale; path: string; query?: string }) {
   const t = catalogCopy[locale];
   return (
     <header className="cine-header">
@@ -77,7 +61,7 @@ export function CatalogHeader({ locale, path }: { locale: InvitationLocale; path
         <Link href={`/${locale}/my`} aria-current={path === "my" ? "page" : undefined}>{t.mine}</Link>
         <Link className="cine-nav-how" href={`/${locale}/templates#how`}>{t.how}</Link>
       </nav>
-      <LocaleLinks locale={locale} path={path} />
+      <LocaleLinks locale={locale} path={`${path}${query}`} />
     </header>
   );
 }

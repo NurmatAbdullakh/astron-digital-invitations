@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { invitationEventTypes, invitationLocales } from "./draft";
-import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId, templatesFor, templateStyle } from "./templates";
+import { catalogueOrder, getInvitationTemplate, invitationTemplates, isInvitationTemplateId, recommendedOrder, templatesFor, templateStyle } from "./templates";
 
 // WCAG 2.x relative luminance and contrast ratio.
 function luminance(hex: string) {
@@ -150,4 +150,14 @@ test("templateStyle exposes the token contract as CSS custom properties", () => 
   assert.match(style["--t-font-heading"]!, /--font-prata/);
   assert.match(style["--t-font-mono"]!, /--font-plex-mono/);
   assert.equal(style["--t-env-seal-ink"], "#17233F");
+});
+
+test("each event type has 3 distinct recommended designs made for it", () => {
+  for (const type of invitationEventTypes) {
+    const ids = recommendedOrder[type];
+    assert.equal(new Set(ids).size, 3, type);
+    for (const id of ids) assert.ok(templatesFor(type).some((template) => template.id === id), `${type}: ${id}`);
+    assert.deepEqual(catalogueOrder(type).slice(0, 3).map((template) => template.id), ids);
+    assert.equal(new Set(catalogueOrder(type)).size, invitationTemplates.length);
+  }
 });

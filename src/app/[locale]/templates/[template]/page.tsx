@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CatalogHeader, glow } from "@/components/catalog/parts";
+import OfferLine from "@/components/catalog/OfferLine";
+import { CatalogHeader, createHref, glow } from "@/components/catalog/parts";
 import TemplatePage from "@/components/invitations/TemplatePage";
-import { invitationEventTypes, invitationLocales, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
+import { invitationLocales, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
+import { queryString, toEventType, toSourceCode } from "@/lib/invitations/entry-link";
 import { eventTypeNames, invitationCopy, recommendedLabel, sampleDetails } from "@/lib/invitations/invitation-copy";
 import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId } from "@/lib/invitations/templates";
 
@@ -37,19 +39,22 @@ export function generateStaticParams() {
 
 export default async function TemplatePreviewPage({
   params, searchParams,
-}: { params: Promise<{ locale: string; template: string }>; searchParams: Promise<{ category?: string }> }) {
+}: { params: Promise<{ locale: string; template: string }>; searchParams: Promise<{ type?: string; category?: string; src?: string }> }) {
   const [{ locale, template }, query] = await Promise.all([params, searchParams]);
   if (!isLocale(locale) || !isInvitationTemplateId(template)) notFound();
   const t = labels[locale];
   const selected = getInvitationTemplate(template);
   const recommended = selected.recommendedFor as readonly InvitationEventType[];
-  // A category from the catalogue link, otherwise the template's first recommended event type.
-  const category = invitationEventTypes.find((type) => type === query.category) ?? recommended[0]!;
+  // The event the guest chose (`category` is the older name). Without one the sample uses the first recommended event.
+  const chosen = toEventType(query.type ?? query.category);
+  const category = chosen ?? recommended[0]!;
+  const src = toSourceCode(query.src);
+  const back = `/${locale}/templates${queryString({ type: chosen, src, view: chosen ? undefined : "all" })}`;
   return (
     <main className="template-detail-page">
-      <CatalogHeader locale={locale} path={`templates/${template}`} />
+      <CatalogHeader locale={locale} path={`templates/${template}`} query={queryString({ type: chosen, src })} />
       <section className="template-detail-layout">
-        <Link className="template-detail-back" href={`/${locale}/templates?category=${category}`}>← {t.back}</Link>
+        <Link className="template-detail-back" href={back}>← {t.back}</Link>
         <div className="template-detail-artwork" style={glow(selected)}>
           <div className="tpl-phone" role="region" aria-label={invitationCopy[locale].sampleFrame} tabIndex={0}>
             <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale)} mode="page" embedded />
@@ -58,13 +63,14 @@ export default async function TemplatePreviewPage({
         <div className="template-detail-copy">
           <span className="catalog-card-index">{t.collection} · {String(selected.order).padStart(2, "0")}</span>
           <h1>{selected.name[locale]}</h1>
+          <OfferLine locale={locale} />
           <p>{selected.description[locale]}</p>
           <ul className="template-chips" aria-label={recommendedLabel[locale]}>
             {recommended.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventTypeNames[locale][type]}</li>)}
           </ul>
           <p className="template-detail-helper">{t.helper}</p>
-          <Link className="template-detail-cta btn-sheen" href={`/${locale}/create?type=${category}&template=${template}`}>{t.use} <span aria-hidden="true">↗</span></Link>
-          <Link className="template-detail-secondary" href={`/${locale}/templates?category=${category}`}>{t.back}</Link>
+          <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen, src)}>{t.use} <span aria-hidden="true">↗</span></Link>
+          <Link className="template-detail-secondary" href={back}>{t.back}</Link>
         </div>
       </section>
     </main>

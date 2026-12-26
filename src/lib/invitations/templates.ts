@@ -214,6 +214,25 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
     .sort((a, b) => a.order - b.order);
 }
 
+/** The three designs shown first for each event ("Tavsiya etamiz"), in the order the Product Owner chose. */
+export const recommendedOrder: Readonly<Record<InvitationEventType, readonly InvitationTemplateId[]>> = {
+  wedding: ["botanical", "heritage", "night"],
+  birthday: ["confetti", "night", "editorial"],
+  family: ["heritage", "botanical", "minimal"],
+  corporate: ["summit", "minimal", "editorial"],
+  graduation: ["campus", "confetti", "minimal"],
+};
+
+export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
+  return recommendedOrder[eventType].map(getInvitationTemplate);
+}
+
+/** Every design once; the recommended ones for the event come first. */
+export function catalogueOrder(eventType?: InvitationEventType): InvitationTemplateEntry[] {
+  const first = eventType ? recommendedTemplates(eventType) : [];
+  return [...first, ...templatesFor("all").filter((template) => !first.includes(template))];
+}
+
 const fontStacks: Record<TemplateFontKey, string> = {
   forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
