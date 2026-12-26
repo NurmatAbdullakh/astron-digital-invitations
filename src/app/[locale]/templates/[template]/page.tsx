@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import OfferLine from "@/components/catalog/OfferLine";
 import { CatalogHeader, createHref, glow } from "@/components/catalog/parts";
 import TemplatePage from "@/components/invitations/TemplatePage";
 import { invitationLocales, isOffered, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
@@ -55,23 +54,15 @@ export default async function TemplatePreviewPage({
   const back = `/${locale}/templates${queryString({ type: chosen, subtype, src, view: chosen ? undefined : "all" })}`;
   return (
     <main className="template-detail-page">
-      <CatalogHeader locale={locale} path={`templates/${template}`} query={queryString({ type: chosen, subtype, src })} />
-      <section className="template-detail-layout">
-        <Link className="template-detail-back" href={back}>← {t.back}</Link>
+      <section className="template-detail-layout pick--bare">
         <div className="template-detail-artwork" style={glow(selected)}>
           <div className="tpl-phone" role="region" aria-label={invitationCopy[locale].sampleFrame} tabIndex={0}>
             <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale, subtype)} mode="page" embedded />
           </div>
         </div>
         <div className="template-detail-copy">
-          <span className="catalog-card-index">{t.collection} · {String(selected.order).padStart(2, "0")}</span>
           <h1>{selected.name[locale]}</h1>
-          <OfferLine locale={locale} />
-          <ul className="template-chips" aria-label={recommendedLabel[locale]}>
-            {recommended.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventTypeNames[locale][type]}</li>)}
-          </ul>
           <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen ?? recommended[0], src, subtype)}>{t.use} <span aria-hidden="true">↗</span></Link>
-          <Link className="template-detail-secondary" href={back}>{t.back}</Link>
         </div>
       </section>
     </main>

@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BackToQuestion from "@/components/catalog/BackToQuestion";
 import Chips from "@/components/catalog/Chips";
 import OccasionArt from "@/components/catalog/OccasionArt";
-import OfferLine from "@/components/catalog/OfferLine";
 import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref } from "@/components/catalog/parts";
 import SearchView from "@/components/catalog/SearchView";
 import TabBar from "@/components/mobile/TabBar";
 import { offeredEventTypes } from "@/lib/invitations/draft";
 import { newYearOpen, occasionKey, occasionName, occasions, occasionTemplates, weddingSides, type Occasion } from "@/lib/invitations/occasions";
 import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
-import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
+import { eventTypeNames } from "@/lib/invitations/invitation-copy";
 import { catalogueOrder, getInvitationTemplate, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const copy = {
@@ -101,14 +99,11 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
 
   return (
     <main className="cine">
-      {/* The recommended designs screen shows only its title and the designs (PO 2026-12-27). */}
-      {showAll || askSide || !type || pick ? <CatalogHeader locale={lang} path="templates" query={queryString({ type, subtype, view: showAll ? "all" : undefined, pick, src })} /> : null}
+      {/* Every catalogue screen shows only its title and the designs or choices (PO 2026-12-27). */}
 
       {showAll ? (
-        <section className="cine-filtered" aria-labelledby="all-title">
-          <BackToQuestion href={link({})} label={t.back} />
-          <div className="cine-row-head"><h1 id="all-title" className="pick-title">{t.allDesigns}</h1><span>{designCount((type ? [type] : shownTypes).reduce((sum, item) => sum + catalogueOrder(item).length, 0), lang)}</span></div>
-          <OfferLine locale={lang} />
+        <section className="cine-filtered pick--bare" aria-labelledby="all-title">
+          <div className="cine-row-head"><h1 id="all-title" className="pick-title">{t.allDesigns}</h1></div>
           <Chips label={t.question} active={type ?? "all"}>
             <Link href={link({ view: "all" })} replace scroll={false} aria-current={type ? undefined : "page"}>{t.all}</Link>
             {shownTypes.map((item) => (
@@ -124,10 +119,8 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
           ))}
         </section>
       ) : askSide ? (
-        <section className="pick" aria-labelledby="pick-title">
-          <BackToQuestion href={link({ pick })} label={t.back} />
+        <section className="pick pick--bare" aria-labelledby="pick-title">
           <h1 id="pick-title" className="pick-title">{t.sideQuestion}</h1>
-          <OfferLine locale={lang} />
           <ul className="pick-events">{weddingSides.map(tile)}</ul>
         </section>
       ) : type && !pick ? (
@@ -151,9 +144,8 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
         </section>
       ) : (
         <>
-          <section className="pick" aria-labelledby="pick-title">
+          <section className="pick pick--bare" aria-labelledby="pick-title">
             <h1 id="pick-title" className="pick-title">{t.question}</h1>
-            <OfferLine locale={lang} />
             <ul className="pick-events">{occasions.filter((item) => (seasonal || item.type !== "newyear") && (!pick || getInvitationTemplate(pick).occasion === item.type)).map(tile)}</ul>
             <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>
           </section>
