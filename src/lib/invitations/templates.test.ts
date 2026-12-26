@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 10 templates in catalogue order", () => {
+test("the registry holds the 11 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 10);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh frost".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 11);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -123,6 +123,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["atlas sand on footer", "#E9D6A6", "#4A0C1A", 4.5],
     ["atlas saffron link on footer", "#F6C85A", "#4A0C1A", 4.5],
     ["atlas seal initials", "#3A0812", "#E8A21E", 4.5],
+    // frost: kicker and names on the sky behind them, seal initials, window hint
+    ["frost ice ink on the sky", "#24557F", "#C6DAEC", 4.5],
+    ["frost names on the sky", "#122A45", "#C6DAEC", 4.5],
+    ["frost seal initials", "#FFFFFF", "#2E5882", 4.5],
+    ["frost hint on the pane", "#12304F", "#96B8D6", 4.5],
     // nikoh: champagne ink on the lace white and the seal
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],

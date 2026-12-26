@@ -6,6 +6,7 @@ import BotanicalHero from "./heroes/BotanicalHero";
 import CampusHero from "./heroes/CampusHero";
 import ConfettiHero from "./heroes/ConfettiHero";
 import EditorialHero from "./heroes/EditorialHero";
+import FrostHero from "./heroes/FrostHero";
 import HeritageHero from "./heroes/HeritageHero";
 import MinimalHero from "./heroes/MinimalHero";
 import NightHero from "./heroes/NightHero";
@@ -18,6 +19,7 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
   heritage: HeritageHero, confetti: ConfettiHero, summit: SummitHero, campus: CampusHero,
   atlas: AtlasHero,
   nikoh: NikohHero,
+  frost: FrostHero,
 };
 
 /**
@@ -25,8 +27,8 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
  * fills its frame (catalogue card, builder preview) with no motion and no 100svh.
  */
 export default function TemplateHero(props: HeroProps) {
-  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) summit (Manrope) atlas (Oranienbaum) and nikoh (Comforter, Oranienbaum) have no U+02BB glyph.
-  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "atlas" || props.template.id === "nikoh" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
+  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) summit (Manrope) atlas (Oranienbaum) nikoh (Comforter, Oranienbaum) and frost (Tenor Sans) have no U+02BB glyph.
+  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "atlas" || props.template.id === "nikoh" || props.template.id === "frost" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
   const Hero = heroes[props.template.id];
   return (
     <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>

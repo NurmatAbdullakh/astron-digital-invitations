@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter, Tenor_Sans } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -76,4 +76,9 @@ export const oranienbaum = Oranienbaum({
   subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-oranienbaum", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable].join(" ");
+// Frost: a crisp humanist display for names and headings (Latin and Cyrillic; no U+02BB).
+export const tenorSans = Tenor_Sans({
+  subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-tenor", display: "swap", preload: false,
+});
+
+export const templateFontVariables = [tenorSans.variable, oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable].join(" ");
