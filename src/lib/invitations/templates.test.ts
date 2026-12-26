@@ -38,7 +38,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
-  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "neon"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
   assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
 });
@@ -167,6 +167,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["neon amber on marquee", "#FFE7B0", "#1B0C30", 4.5],
     ["neon muted on marquee", "#C8B5DD", "#1B0C30", 4.5],
     ["neon seal initials", "#FFF3FA", "#140822", 4.5],
+    // carnival: cream on the teal ribbon and the red date badge, the yellow ticket, links on the soft footer
+    ["carnival cream on teal", "#FFF6E0", "#0B5652", 4.5],
+    ["carnival cream on red", "#FFF6E0", "#B3251E", 4.5],
+    ["carnival ink on the yellow ticket", "#17313B", "#F7BE35", 4.5],
+    ["carnival ink on the ticket seal", "#17313B", "#F2B21B", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

@@ -1401,3 +1401,32 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 9 | 9 | 9 | 8 | 8 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/neon/`.
+
+### 10.22 `carnival`: «The big top» (Karnaval / Карнавал) — TASK-ASTRON-TEMPLATE-CARNIVAL-001
+
+| | |
+|---|---|
+| Mood | A children's birthday at a travelling circus: joyful, loud, crafted like a printed poster. |
+| Concept | A vintage circus poster on aged stock. Unlike `confetti` (flat cut paper), `editorial` (magazine) and `cake` (one dessert), this is a scene: tent, curtains, bunting and a carousel horse. |
+| Signature moment | The big top's striped curtains are drawn aside from a round rosette ticket, paper stars fall, and the horse starts to ride its brass pole. |
+| Age | Optional: on the rosette beside the horse; a star without one. |
+| Composition, 390 px | Canopy, valance and bunting → kicker ribbon, name, title → horse with balloons, popcorn and rosette → admission ticket with date, time and venue. |
+| Composition, 1280 px | Two columns: name and ticket left, carousel right; curtains widen. |
+| Envelope | Two striped drapes under a pelmet, the initial on a rosette. |
+| Ambient motion | The horse rises and falls, balloons sway; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast on stock `#FBF0D5`): ink `#17313B` 11.9:1 (text), muted `#4A5D60` 6.0:1, circus red `#B3251E` 5.8:1 (names, buttons). Cream `#FFF6E0` on teal `#0B5652` and on red, ink on ticket yellow `#F7BE35`: all AA, covered in `templates.test.ts`. Art only: red `#D8342A`, yellow `#F2B21B`, teal `#12807A`, cream `#FFF4D6`.
+
+**Type:** Lobster (names and headings), Oswald (labels and numerals), Manrope (body); Latin and Cyrillic. ‘ stands in for U+02BB.
+
+**Art:** `docs/design/templates-v2/generate-carnival-art.mjs` → `public/templates/carnival/`, about 96 KB on disk.
+
+**Sections:** message as a playbill with bunting; the day on a large rosette; countdown as four circus drums; place under a striped awning; popcorn and signature at the close; tents and a big wheel in the footer.
+
+**Self-critique** (1 round; intro, every section, long names in uz and ru, 1280, catalogue card): nothing below 8. Weakest: the intro's curtains are flatter than the hero.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/carnival-{390,1280}.jpg`.

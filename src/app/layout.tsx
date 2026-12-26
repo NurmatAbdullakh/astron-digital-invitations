@@ -23,6 +23,7 @@ import "./templates-atlas.css";
 import "./templates-frost.css";
 import "./templates-cake.css";
 import "./templates-neon.css";
+import "./templates-carnival.css";
 import "./telegram.css";
 import "./mobile.css";
 import { templateFontVariables } from "./template-fonts";
