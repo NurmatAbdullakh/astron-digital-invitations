@@ -10,10 +10,14 @@ Use these in ads, posts and messages so the guest lands on the three designs for
 | `/uz/templates?type=wedding&src=ig` | The same, with a source code |
 | `/?type=wedding&src=ig` | Short form: the visitor's saved language, or the language picker, then the five wedding sides |
 | `/uz/templates?view=all&type=birthday` | All designs, birthday ones first |
-| `/uz/templates?type=wedding&subtype=bride` | The bride's-side designs (`subtype`: `guests`, `bride`, `groom`, `bridesmaids`, `groomsmen`) |
+| `/uz/templates?type=wedding&subtype=bride` | Qiz uzatish designs (`subtype`: `guests`, `bride`, `groom`, `bridesmaids`, `groomsmen`) |
 | `/uz/templates?type=newyear` | New Year greeting designs |
 | `/uz/templates?type=genderparty` | Gender reveal designs |
 | `/uz/wedding` | The existing search-engine landing page (unchanged) |
+
+Wedding ids and their names: `guests` Nikoh to‘yi, `bride` Qiz uzatish, `groom` Kelin tushirish, `bridesmaids` Qiz bazmi,
+`groomsmen` Jo‘ralar oshi. The New Year greeting is offered until `NEWYEAR_UNTIL` (default 2027-01-07); later its links open
+the first screen.
 
 `type`: `wedding`, `birthday`, `newyear`, `genderparty`. `subtype`: a wedding side (above); `family`, `corporate` (newyear).
 The older `category=` name still works. `type=wedding` without a subtype asks whose invitation it is first.

@@ -1,4 +1,4 @@
-import { isOffered, parseAge, type InvitationEventType, type InvitationLocale } from "./draft";
+import { isOffered, isValidIsoDate, parseAge, type InvitationEventType, type InvitationLocale } from "./draft";
 import { eventTypeNames } from "./invitation-copy";
 import { getInvitationTemplate, recommendedTemplates, type InvitationTemplateEntry, type InvitationTemplateId } from "./templates";
 
@@ -16,10 +16,11 @@ export const weddingSides: readonly Occasion[] = ["guests", "bride", "groom", "b
 
 export const occasionKey = ({ type, subtype }: Occasion) => (subtype ? `${type}:${subtype}` : type);
 
+// The ceremonies as people call them; the ids stay, so deep links do not change.
 const sideNames: Record<InvitationLocale, Record<string, string>> = {
-  uz: { guests: "Mehmonlar uchun", bride: "Kelin tomonidan", groom: "Kuyov tomonidan", bridesmaids: "Kelin dugonalari uchun", groomsmen: "Kuyov jo‘ralari uchun" },
-  ru: { guests: "Для гостей", bride: "От невесты", groom: "От жениха", bridesmaids: "Для подруг невесты", groomsmen: "Для друзей жениха" },
-  en: { guests: "For the guests", bride: "From the bride’s side", groom: "From the groom’s side", bridesmaids: "For the bridesmaids", groomsmen: "For the groomsmen" },
+  uz: { guests: "Nikoh to‘yi", bride: "Qiz uzatish", groom: "Kelin tushirish", bridesmaids: "Qiz bazmi", groomsmen: "Jo‘ralar oshi" },
+  ru: { guests: "Свадебный той", bride: "Проводы невесты", groom: "Встреча невесты", bridesmaids: "Девичник", groomsmen: "Плов для друзей жениха" },
+  en: { guests: "Wedding", bride: "Bride’s farewell", groom: "Welcoming the bride", bridesmaids: "Bridesmaids’ party", groomsmen: "Groom’s plov" },
 };
 
 export function occasionName({ type, subtype }: Occasion, locale: InvitationLocale) {
@@ -61,9 +62,9 @@ const defaultTitles: Record<InvitationLocale, Record<InvitationEventType, string
 };
 
 const sideTitles: Record<InvitationLocale, Record<string, string>> = {
-  uz: { bride: "Qiz uzatish to‘yi", groom: "O‘g‘limizning to‘yi", bridesmaids: "Qiz bazmi", groomsmen: "Jo‘ralar oshi" },
-  ru: { bride: "Свадьба нашей дочери", groom: "Свадьба нашего сына", bridesmaids: "Девичник", groomsmen: "Ош для друзей жениха" },
-  en: { bride: "Our daughter’s wedding", groom: "Our son’s wedding", bridesmaids: "Bridesmaids’ evening", groomsmen: "Groom’s friends gathering" },
+  uz: { guests: "Nikoh to‘yi", bride: "Qiz uzatish to‘yi", groom: "Kelin tushirish to‘yi", bridesmaids: "Qiz bazmi", groomsmen: "Jo‘ralar oshi" },
+  ru: { bride: "Проводы невесты", groom: "Встреча невесты", bridesmaids: "Девичник", groomsmen: "Плов для друзей жениха" },
+  en: { bride: "Bride’s farewell party", groom: "Welcoming the bride", bridesmaids: "Bridesmaids’ party", groomsmen: "Groom’s plov gathering" },
 };
 
 /** "1 год", "22 года", "30 лет". */
@@ -75,7 +76,7 @@ function russianYears(age: number) {
 function ageTitle(locale: InvitationLocale, age: number, name: string) {
   if (locale === "uz") return name ? `${name} ${age} yoshda!` : `${age} yoshga to‘lish bayrami`;
   // A dash keeps the name in the nominative: arbitrary names cannot be declined safely.
-  if (locale === "ru") return name ? `${name} — ${russianYears(age)}!` : `Нам ${russianYears(age)}!`;
+  if (locale === "ru") return name ? `${name} — ${russianYears(age)}!` : `Мне ${russianYears(age)}!`;
   if (name) return `${name} turns ${age}!`;
   const suffix = age % 100 >= 11 && age % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][age % 10] ?? "th";
   return `${age}${suffix} birthday party`;
@@ -88,4 +89,12 @@ export function autoTitle(type: InvitationEventType, locale: InvitationLocale, {
   const years = type === "birthday" ? parseAge(age) : null;
   if (years !== null) return ageTitle(locale, years, hosts?.trim() ?? "").slice(0, 90);
   return (type === "wedding" && sideTitles[locale][subtype ?? ""]) || defaultTitles[locale][type];
+}
+
+const NEWYEAR_UNTIL = "2027-01-07";
+
+/** The New Year greeting is seasonal: offered up to and including `until`, by the Tashkent calendar. */
+export function newYearOpen(now = new Date(), until = process.env.NEWYEAR_UNTIL) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(now);
+  return today <= (until && isValidIsoDate(until) ? until : NEWYEAR_UNTIL);
 }

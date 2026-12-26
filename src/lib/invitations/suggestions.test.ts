@@ -31,8 +31,10 @@ test("every occasion has ready answers in every language, within the field limit
 
 test("each wedding side speaks for itself", () => {
   const ask = (subtype: string) => hostsQuestion({ type: "wedding", subtype }, "uz");
-  assert.equal(new Set(weddingSides.map(({ subtype }) => ask(subtype!))).size, 5);
-  assert.match(ask("bride"), /ota-onasining/);
+  // One field, one answer: the couple for the three wedding invitations, one name for the two parties.
+  assert.equal(new Set(weddingSides.map(({ subtype }) => ask(subtype!))).size, 3);
+  assert.equal(ask("bride"), "Kelin va kuyovning ismlari?");
+  assert.doesNotMatch(weddingSides.flatMap((side) => titleSuggestions(side, "uz")).join(" "), /Fotiha/);
   assert.equal(new Set(weddingSides.flatMap((side) => messageSuggestions(side, "uz"))).size, 15);
   assert.equal(titleSuggestions({ type: "wedding", subtype: "bridesmaids" }, "uz")[0], "Qiz bazmi");
   assert.equal(titleSuggestions({ type: "wedding", subtype: "groomsmen" }, "uz")[0], "Jo‘ralar oshi");
@@ -61,7 +63,7 @@ test("a ready headline follows the answers, a typed one is kept", () => {
   assert.equal(followingTitle("", before, after, "uz"), "Aziza 30 yoshda!");
   assert.equal(followingTitle("Bizning bayram", before, after, "uz"), "Bizning bayram");
   // The second suggestion stays the second one after a change of occasion.
-  assert.equal(followingTitle("Yubiley oqshomi", before, { type: "wedding" }, "uz"), "Nikoh to‘yi");
+  assert.equal(followingTitle("Yubiley oqshomi", before, { type: "wedding" }, "uz"), "Visol oqshomi");
 });
 
 test("recent venues: newest first, no repeats, three at most, broken storage ignored", () => {

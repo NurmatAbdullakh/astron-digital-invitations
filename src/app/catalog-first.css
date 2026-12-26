@@ -202,7 +202,16 @@ body:has(.template-detail-page){background:#0d0b0a}
 .guided-preview-stage{display:flex;justify-content:center;width:100%}
 .guided-preview-stage .guided-preview-scroll{width:min(100%,390px);height:min(65vh,720px);--tpl-hero-h:min(65vh,720px);-webkit-overflow-scrolling:touch}
 .guided-preview-caption{font-size:9px;color:#92978e;margin:14px 0 0;letter-spacing:.12em}
-.guided-review-fields{margin-top:16px}
+.guided-review-fields{margin-top:4px}
+.guided-review{display:flex;flex-direction:column;gap:12px;max-width:540px}
+.guided-review-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guided-review-bar .guided-price{display:flex;align-items:baseline;gap:8px}
+.guided-edit{min-height:44px;border:0;background:transparent;padding:0;color:#354032;font:600 14px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* A real phone-sized invitation, zoomed down to sit above the pay button. */
+.tpl-phone.guided-review-scroll{align-self:center;flex:none;zoom:.66;width:375px;height:600px;--tpl-hero-h:600px;-webkit-overflow-scrolling:touch}
+.guided-review-message{margin:0;font:400 14px/1.45 var(--sans);color:#354032;overflow-wrap:anywhere;white-space:pre-line}
+.guided-review-message span{display:block;font-size:11px;color:#8a9085;margin-bottom:4px}
+.guided-chip:disabled{opacity:.45;cursor:default}
 .is-review .guided-step-copy p{display:none}
 .is-review .guided-step-copy{margin:12px 0 18px}
 .guided-fields select{width:100%;border:1px solid #dfe1d8;background:#fffefa;border-radius:2px;padding:15px 12px;font:400 16px var(--sans);color:#20251f}
@@ -301,8 +310,6 @@ body:has(.template-detail-page){background:#0d0b0a}
 
 /* Checkout on the review step (Issue #6, Phase 3) */
 .guided-checkout{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid #e7e8e1}
-/* A greeting has no date or place, so the price follows the name directly. */
-.guided-review-card>div:first-child+.guided-checkout{margin-top:0;border-top:0}
 .guided-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
 .guided-price span{font-size:9px;letter-spacing:.12em;color:#78836f;text-transform:uppercase}
 .guided-price strong{font:500 22px var(--serif)}
@@ -436,3 +443,6 @@ body:has(.template-detail-page){background:#0d0b0a}
 .receipt-text{display:grid;gap:4px;min-width:0}
 .receipt-text strong{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .receipt-text small{font-size:12px;color:#4e554a;line-height:1.4}
+.payment-hint{margin:-4px 0 14px;font:500 14px/1.45 var(--sans);color:#354032}
+.payment-trust{margin:14px 0 0;font:400 12.5px/1.5 var(--sans);color:#6f776b}
+.support-link{color:#354032;font-weight:600;text-decoration:underline;text-underline-offset:2px}

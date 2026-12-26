@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ import { getInvitationTemplate, isInvitationTemplateId, type InvitationTemplateI
 import { dateParts } from "@/lib/invitations/content";
 import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
 import { confirmClosing, getWebApp, onTelegramReady, pushBackHandler } from "@/lib/telegram/webapp";
-import { invitationEventTypes, isSubtypeOf, parseAge, type InvitationDraftInput, type InvitationEventType } from "@/lib/invitations/draft";
+import { invitationEventTypes, isSubtypeOf, needsVenue, parseAge, type InvitationDraftInput, type InvitationEventType } from "@/lib/invitations/draft";
 import { newYearDate, newYearKindNames, occasionKey, occasionName, occasions, weddingSides } from "@/lib/invitations/occasions";
 import { ageSuggestions, dateSuggestions, followingTitle, hostsExample, hostsQuestion, isBadAge, messageSuggestions, timeSuggestions, titleSuggestions } from "@/lib/invitations/suggestions";
 import { readRecentVenues, rememberVenue, type RecentVenue } from "@/lib/invitations/recent-venues";
@@ -30,8 +30,8 @@ const stepsFor = (type: string): StepKey[] => type === "newyear" ? ["hosts", "me
 /** Everything the review step can switch to; a wedding is chosen with its side. */
 const choices = occasions.flatMap((item) => (item.type === "wedding" ? weddingSides : [item]));
 /** A ready answer. It must not steal focus: the keyboard would close under the finger. */
-function Chip({ label, chosen, onPick, wide = false }: { label: string; chosen: boolean; onPick: () => void; wide?: boolean }) {
-  return <button type="button" className={`guided-chip${wide ? " is-wide" : ""}`} aria-pressed={chosen} onPointerDown={keepFocus} onClick={onPick}>{label}</button>;
+function Chip({ label, chosen, onPick, wide, disabled = false }: { label: string; chosen: boolean; onPick: () => void; wide?: boolean; disabled?: boolean }) {
+  return <button type="button" className={`guided-chip${wide ? " is-wide" : ""}`} aria-pressed={chosen} disabled={disabled} onPointerDown={keepFocus} onClick={onPick}>{label}</button>;
 }
 const toType = (value: string): InvitationEventType => invitationEventTypes.find((type) => type === value) ?? "wedding";
 /** The details as they are sent: an empty or unfinished answer is left out. */
@@ -127,7 +127,24 @@ const greetingCopy = {
   en: { eventTypeLabel: "Event type", messageTitle: "Your greeting?", messageLabel: "Greeting text", messagePlaceholder: "Happy New Year!", note: "Happy New Year!", checkoutPaid: "This greeting is already paid.", openPaid: "This greeting is already paid — open it", pending: "This greeting is awaiting payment.", syncLocked: "This greeting can no longer be edited", copy: "Copy greeting link", shareReady: "Your greeting link is ready.", reviewTitle: "Your greeting is ready", titleLabel: "Greeting headline", previewTitle: "Greeting preview", showPreview: "View greeting" },
 } as const;
 
-export default function InvitationBuilder({ locale, initialType, initialSubtype, initialTemplate }: { locale: Locale; initialType: string; initialSubtype?: string; initialTemplate?: string }) {
+const NARROW = "(max-width:900px)";
+const watchNarrow = (onChange: () => void) => {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const reviewCopy = {
+  uz: { edit: "O‘zgartirish", close: "Yopish", venueError: "Joy nomini yozing — mehmonlar qayerga kelishini bilsin." },
+  ru: { edit: "Изменить", close: "Свернуть", venueError: "Укажите место, чтобы гости знали, куда прийти." },
+  en: { edit: "Edit", close: "Close", venueError: "Add the venue so guests know where to come." },
+} as const;
+
+export default function InvitationBuilder({ locale, initialType, initialSubtype, initialTemplate, newYear = true }: { locale: Locale; initialType: string; initialSubtype?: string; initialTemplate?: string; newYear?: boolean }) {
+  // On a phone the review step carries the preview itself; wider screens have it alongside.
+  const narrow = useSyncExternalStore(watchNarrow, () => window.matchMedia(NARROW).matches, () => false);
+  const [editing, setEditing] = useState(false);
+  // A field opened from the review step leads straight back to it.
+  const fromReview = useRef(false);
   // The guest may change the event on the review step, so it is state, not the URL value.
   const [type, setType] = useState<string>(() => toType(initialType));
   const urlSubtype = isSubtypeOf(toType(initialType), initialSubtype) ? initialSubtype : initialType === "wedding" ? "guests" : "";
@@ -260,7 +277,6 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     if (error) document.getElementById("guided-error")?.scrollIntoView({ block: "nearest" });
   }, [error]);
 
-  const dateLabel = useMemo(() => dateParts(form.date, locale)?.full ?? "", [form.date, locale]);
 
   const context = (value: Invitation) => ({ type: toType(value.type), subtype: value.subtype, age: value.age, hosts: value.hosts.trim() });
   function update<K extends keyof Invitation>(key: K, value: Invitation[K]) {
@@ -322,16 +338,25 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   }
   /** A greeting has no date step: detailsOf supplies the date. */
   const hasDate = () => type === "newyear" || validDate(form.date);
+  const venueMissing = () => needsVenue(type) && !form.venue.trim();
+  /** The first step still lacking a required answer, or -1. */
+  const missingStep = () => !form.hosts.trim() ? 0 : !hasDate() ? steps.indexOf("date") : venueMissing() ? steps.indexOf("venue") : -1;
+  function showMissing(index: number) {
+    fromReview.current = false;
+    setStepIndex(index); setError(steps[index] === "venue" ? reviewCopy[locale].venueError : t.required);
+  }
   function validateStep() {
     if (steps[stepIndex] === "hosts" && !form.hosts.trim()) { setError(t.required); return false; }
     if (steps[stepIndex] === "date" && !validDate(form.date)) { setError(t.required); return false; }
+    if (steps[stepIndex] === "venue" && venueMissing()) { setError(reviewCopy[locale].venueError); return false; }
     if (steps[stepIndex] === "age" && isBadAge(form.age)) { setError(t.ageError); return false; }
     setError("");
     return true;
   }
   // Within the same tap: render the new step, then focus its field so the keyboard stays up.
   function showStep(index: number) {
-    flushSync(() => { setStepIndex(index); setPreviewOpen(false); });
+    if (steps[index] === "review") fromReview.current = false;
+    flushSync(() => { setStepIndex(index); setPreviewOpen(false); setEditing(false); });
     if (stepArea.current) stepArea.current.scrollTop = 0;
     // Focused inside the tap, so the keyboard is open without another one (iOS only allows it here).
     // Not on the review step (that is for reading), and not on date/time: focusing those opens a picker.
@@ -339,16 +364,21 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     if (field) field.focus({ preventScroll: true });
     else (document.activeElement as HTMLElement | null)?.blur();
   }
+  const following = () => fromReview.current ? steps.length - 1 : Math.min(stepIndex + 1, steps.length - 1);
+  function editStep(index: number) {
+    fromReview.current = true;
+    showStep(index);
+  }
   function next() {
     if (!validateStep()) return;
     if (step === "venue") { rememberVenue(form.venue, form.address); setRecent(readRecentVenues()); }
     setNotice("");
-    showStep(Math.min(stepIndex + 1, steps.length - 1));
+    showStep(following());
   }
   /** A chip that answers the whole step: no second tap on "Next". */
   function pickAndGo(pick: () => void) {
     pick();
-    showStep(Math.min(stepIndex + 1, steps.length - 1));
+    showStep(following());
   }
   /** Enter on the keyboard means "Next"; Shift+Enter still breaks the line. */
   function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -369,9 +399,8 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     setPreviewOpen((open) => !open);
   }
   function makeShareUrl() {
-    if (!form.hosts.trim() || !hasDate()) {
-      setStepIndex(!form.hosts.trim() ? 0 : steps.indexOf("date")); setError(t.required); return;
-    }
+    const missing = missingStep();
+    if (missing >= 0) { showMissing(missing); return; }
     try {
       const url = new URL(`/${locale}/invite`, window.location.origin);
       url.searchParams.set("data", JSON.stringify({ type, template: templateId, ...detailsOf(form), title: form.title.trim() || titleSuggestions(context(form), locale)[0], hosts: form.hosts.trim() }));
@@ -386,9 +415,8 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
     };
   }
   async function pay() {
-    if (!form.hosts.trim() || !hasDate()) {
-      setStepIndex(!form.hosts.trim() ? 0 : steps.indexOf("date")); setError(t.required); return;
-    }
+    const missing = missingStep();
+    if (missing >= 0) { showMissing(missing); return; }
     setError(""); setNotice(t.paying); setPaying(true); dirty.current = false;
     try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
     const result = await startCheckout(serverRefKey(storageKey), toDraft(form), "manual");
@@ -406,7 +434,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   }
   function resumePayment() {
     setAskPending(false); setDraftLoaded(true);
-    if (form.hosts.trim() && hasDate()) setStepIndex(steps.length - 1);
+    if (missingStep() < 0) setStepIndex(steps.length - 1);
   }
   function startNew() {
     const ref = readServerRef(serverRefKey(storageKey));
@@ -433,7 +461,17 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   // Until the host types, the live preview shows sample names for this event type.
   const hostsValue = form.hosts || sampleDetails(toType(type), locale, form.subtype).hosts;
   const titleValue = form.title || titleSuggestions(answers, locale)[0]!;
-  const isOptional = step === "age" || step === "time" || step === "venue" || step === "message";
+  const isOptional = step === "age" || step === "time" || (step === "venue" && !needsVenue(type)) || step === "message";
+  const readyMessages = messageSuggestions(answers, locale);
+  // A ready text never replaces what the guest wrote.
+  const typedMessage = Boolean(form.message) && !readyMessages.includes(form.message);
+  const price = offer && offer !== "loading" && offer.priceMinor !== null ? formatSum(offer.priceMinor, locale) : "";
+  const inlinePreview = step === "review" && narrow;
+  const preview = (
+    <TemplatePage template={selectedTemplate} locale={locale} eventType={toType(type)} mode="page" embedded still
+      details={{ ...detailsOf(form), hosts: hostsValue, title: titleValue }} />
+  );
+  const stepNames: Partial<Record<StepKey, string>> = { hosts: t.hostsLabel, age: t.ageLabel, date: t.dateLabel, time: t.timeLabel, venue: t.venueLabel, message: t.messageLabel };
   const current = occasionKey({ type: toType(type), subtype: type === "wedding" ? form.subtype || "guests" : undefined });
   const stepHeading = { hosts: hostsQuestion(answers, locale), age: t.ageTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
 
@@ -446,10 +484,10 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           <div className="guided-progress-track"><span style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} /></div>
         </div>
         <Link className="guided-exit" href={`/${locale}/templates?type=${type}${form.subtype ? `&subtype=${form.subtype}` : ""}`}>← {t.back}</Link>
-        <button type="button" className="guided-preview-chip" aria-label={previewOpen ? t.hidePreview : t.showPreview} aria-pressed={previewOpen} onClick={togglePreview}>
+        {step !== "review" && <button type="button" className="guided-preview-chip" aria-label={previewOpen ? t.hidePreview : t.showPreview} aria-pressed={previewOpen} onClick={togglePreview}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
           {previewOpen ? chipCopy[locale].hide : chipCopy[locale].show}
-        </button>
+        </button>}
       </header>
       <div className={`guided-layout ${previewOpen ? "is-preview-open" : ""}`}>
         <section className="guided-form-panel" aria-labelledby="guided-step-title">
@@ -472,7 +510,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           </div>}
           {step === "date" && <div className="guided-fields">
             <label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label>
-            {today && <div className="guided-chips">{dateSuggestions(today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${date.weekday.charAt(0).toUpperCase()}${date.weekday.slice(1)}, ${day}`} chosen={form.date === value} onPick={() => pickAndGo(() => update("date", value))} />; })}</div>}
+            {today && type !== "wedding" && <div className="guided-chips">{dateSuggestions(today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${day}, ${date.weekday}`} chosen={form.date === value} onPick={() => pickAndGo(() => update("date", value))} />; })}</div>}
             <input id="invitation-date" type="date" min={today || undefined} value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
           </div>}
           {step === "time" && <div className="guided-fields">
@@ -481,34 +519,36 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
             <input id="invitation-time" enterKeyHint="next" type="time" value={form.time} onChange={(e) => update("time", e.target.value)} />
           </div>}
           {step === "venue" && <div className="guided-fields guided-related-fields">
-            <label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" enterKeyHint="next" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" enterKeyHint="next" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} />
+            <label htmlFor="invitation-venue">{t.venueLabel}{needsVenue(type) && <span className="guided-required">*</span>}</label><input id="invitation-venue" enterKeyHint="next" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" enterKeyHint="next" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} />
             {recent.length > 0 && <><span className="guided-chips-label">{t.recentLabel}</span><div className="guided-chips">{recent.map((item) => <Chip key={item.venue} label={item.venue} chosen={form.venue === item.venue} onPick={() => pickAndGo(() => { update("venue", item.venue); update("address", item.address); })} />)}</div></>}
           </div>}
           {step === "message" && <div className="guided-fields">
             <label htmlFor="invitation-message">{t.messageLabel} <span className="guided-optional">· {t.optional}</span></label>
             <textarea id="invitation-message" autoFocus enterKeyHint="next" value={form.message} onChange={(e) => update("message", e.target.value)} onKeyDown={submitOnEnter} placeholder={t.messagePlaceholder} maxLength={220} rows={3} />
             <span className="guided-chips-label">{t.readyLabel}</span>
-            <div className="guided-chips">{messageSuggestions(answers, locale).map((text) => <Chip key={text} wide label={text} chosen={form.message === text} onPick={() => pickAndGo(() => update("message", text))} />)}</div>
+            <div className="guided-chips">{readyMessages.map((text) => <Chip key={text} wide label={text} chosen={form.message === text} disabled={typedMessage} onPick={() => update("message", text)} />)}</div>
           </div>}
-          {step === "review" && <div className="guided-review-card">
-            <div><span>{selectedTemplate.name[locale]}</span><strong>{form.hosts}</strong></div>
-            {type !== "newyear" && <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>}
-            {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
-              <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
-              {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
-            </div>}
+          {step === "review" && <div className="guided-review">
+            <div className="guided-review-bar">
+              <div className="guided-price">{price && <><span>{t.priceLabel}</span><strong>{price}</strong></>}</div>
+              <button type="button" className="guided-edit" aria-expanded={editing} onClick={() => setEditing((open) => !open)}>{editing ? reviewCopy[locale].close : reviewCopy[locale].edit}</button>
+            </div>
+            {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
             {shareUrl && <p className="guided-success" role="status">{notice}</p>}
             {shareUrl && <div className="guided-share-url"><input readOnly aria-label={t.copy} value={shareUrl} onFocus={(e) => e.currentTarget.select()} /><button type="button" onClick={() => void copyLink()}>{t.copy}</button></div>}
-          </div>}
-          {step === "review" && <div className="guided-fields guided-review-fields">
-            <label htmlFor="invitation-type">{t.eventTypeLabel}</label>
-            <select id="invitation-type" value={current} onChange={(e) => changeType(e.target.value)}>
-              {!choices.some((item) => occasionKey(item) === current) && <option value={current}>{occasionName({ type: toType(type) }, locale)}</option>}
-              {choices.map((item) => <option key={occasionKey(item)} value={occasionKey(item)}>{item.type === "wedding" ? `${occasionName({ type: item.type }, locale)} · ${occasionName(item, locale)}` : occasionName(item, locale)}</option>)}
-            </select>
-            <label htmlFor="invitation-title">{t.titleLabel}</label>
-            <div className="guided-chips">{titleSuggestions(answers, locale).map((title) => <Chip key={title} label={title} chosen={form.title === title} onPick={() => update("title", title)} />)}</div>
-            <input id="invitation-title" enterKeyHint="done" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={titleSuggestions(answers, locale)[0]} maxLength={90} />
+            {editing && <div className="guided-fields guided-review-fields">
+              <div className="guided-chips">{steps.map((key, index) => stepNames[key] && <button key={key} type="button" className="guided-chip" onClick={() => editStep(index)}>{stepNames[key]}</button>)}</div>
+              <label htmlFor="invitation-type">{t.eventTypeLabel}</label>
+              <select id="invitation-type" value={current} onChange={(e) => changeType(e.target.value)}>
+                {!choices.some((item) => occasionKey(item) === current) && <option value={current}>{occasionName({ type: toType(type) }, locale)}</option>}
+                {choices.filter((item) => newYear || item.type !== "newyear" || type === "newyear").map((item) => <option key={occasionKey(item)} value={occasionKey(item)}>{occasionName(item, locale)}</option>)}
+              </select>
+              <label htmlFor="invitation-title">{t.titleLabel}</label>
+              <div className="guided-chips">{titleSuggestions(answers, locale).map((title) => <Chip key={title} label={title} chosen={form.title === title} onPick={() => update("title", title)} />)}</div>
+              <input id="invitation-title" enterKeyHint="done" value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={titleSuggestions(answers, locale)[0]} maxLength={90} />
+            </div>}
+            {inlinePreview && <div className="tpl-phone guided-review-scroll" role="region" aria-label={t.previewTitle} tabIndex={0}>{preview}</div>}
+            {form.message && <p className="guided-review-message"><span>{t.messageLabel}</span>{form.message}</p>}
           </div>}
           {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
           {notice && !shareUrl && <p className="guided-notice" role="status">{notice}</p>}
@@ -533,10 +573,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
           <div className="guided-preview-heading"><span>{t.preview}</span><span>✦ ASTRON</span></div>
           <div className="guided-preview-stage">
             {/* The invitation exactly as guests see it (without the envelope), scrolling inside the frame. */}
-            <div className="tpl-phone guided-preview-scroll" role="region" aria-label={t.previewTitle} tabIndex={0}>
-              <TemplatePage template={selectedTemplate} locale={locale} eventType={toType(type)} mode="page" embedded still
-                details={{ ...detailsOf(form), hosts: hostsValue, title: titleValue }} />
-            </div>
+            {!inlinePreview && <div className="tpl-phone guided-preview-scroll" role="region" aria-label={t.previewTitle} tabIndex={0}>{preview}</div>}
           </div>
           <p className="guided-preview-caption">{t.previewTitle}</p>
         </aside>

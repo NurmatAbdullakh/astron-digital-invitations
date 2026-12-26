@@ -22,6 +22,10 @@ Phase P1 of `docs/product/ROADMAP-OCCASIONS-SERVICE.md`: more occasions, and a f
 - [x] New Year is a greeting: from whom and the text only; no day or place asked or shown; family / company sender.
 - [x] Gender reveal party is a new event type.
 - [x] Family, corporate and graduation are hidden but still valid for existing drafts and published invitations.
+- [x] Sales-path audit 2 (`docs/product/CATALOG-SALES-PATH-AUDIT-2.md`): ceremony names; the invitation itself on the
+      review step with fields behind «O‘zgartirish»; ready texts never replace typed text; no date shortcuts for
+      weddings; venue required for wedding and gender reveal; trust lines on the card transfer; New Year tile ends
+      after 7 January. Not in this task: Telegram status messages, analytics events and `src` storage.
 - [x] Optional birthday age 1–120, big numeral in Confetti and Editorial.
 - [x] Headline with age in uz / ru / en.
 - [x] Every builder step has ready answers (at most 4); the input is focused on step change; Enter = next;
@@ -40,6 +44,9 @@ Phase P1 of `docs/product/ROADMAP-OCCASIONS-SERVICE.md`: more occasions, and a f
 
 - Help text kept where it is the only way back or an error: payment failed or slow, an order opened in another
   browser. The catalogue's "How it works" section and search stay; search is reachable from the desktop header only.
+
+- **The refund promise** («24 soat ichida») and the review hours are now shown to buyers: operations must keep them.
+- `TELEGRAM_BOT_USERNAME` must be set for the support link to appear.
 
 ## Not verified
 - A real phone: whether the keyboard opens by itself. iOS opens it only after a tap, so it cannot open on the very

@@ -4,12 +4,15 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import Confetti from "@/components/motion/Confetti";
+import SupportLink from "./SupportLink";
 import ManualPayment, { type ManualCard } from "./ManualPayment";
 import { getWebApp, onTelegramReady, telegramShareUrl } from "@/lib/telegram/webapp";
 import { formatSum, loadGuestStatus, readAccessToken, type GuestStatus } from "@/lib/invitations/draft-sync";
 import { publicInvitationUrl } from "@/lib/invitations/share-url";
 
 type Locale = "uz" | "ru" | "en";
+
+const supportLead = { uz: "Savol bo‘lsa, buyurtma raqami bilan yozing:", ru: "Есть вопрос — напишите с номером заказа:", en: "Questions? Write with your order number:" } as const;
 
 /** A greeting is never called an invitation. */
 const greetingCopy = {
@@ -142,7 +145,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
       <div><dt>{t.order}</dt><dd>{status.order.orderNumber}</dd></div>
       <div><dt>{t.amount}</dt><dd>{formatSum(status.order.amountMinor, locale)}</dd></div>
     </dl>
-    <p className="order-support">{t.support}</p>
+    <p className="order-support">{botName ? <>{supportLead[locale]} <SupportLink botName={botName} /></> : t.support}</p>
   </>;
 
   // A manual card transfer runs in the builder's step frame, up to and including the result.
@@ -150,7 +153,7 @@ export default function OrderStatus({ locale, invitationId, botName, manual }: {
     return (
       <>
         <Confetti fire={Boolean(publicUrl)} />
-        <ManualPayment locale={locale} invitationId={invitationId} card={manual.card} onChanged={refresh}
+        <ManualPayment botName={botName} locale={locale} invitationId={invitationId} card={manual.card} onChanged={refresh}
           result={publicUrl ? { title: t.publishedTitle, content: <div className="payment-result">{published(false)}{meta}</div> } : null}
           offline={offline ? t.offline : ""} />
       </>

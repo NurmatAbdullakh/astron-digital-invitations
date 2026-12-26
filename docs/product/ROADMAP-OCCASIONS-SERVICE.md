@@ -23,16 +23,17 @@ PO qarori (2026-12-26): «To‘y, Tug‘ilgan kun, Yangi yil tabrigi, Gender par
 
 | Tadbir (`eventType`) | Kichik tur (`subtype`) | Nima so‘raladi | Tavsiya dizaynlar |
 |---|---|---|---|
-| To‘y (`wedding`) | `guests` — Mehmonlar uchun | ism, sana, vaqt, joy, matn | atlas, botanical, heritage |
-| | `bride` — Kelin tomonidan | shu | nikoh, botanical, atlas |
-| | `groom` — Kuyov tomonidan | shu | heritage, atlas, night |
-| | `bridesmaids` — Kelin dugonalari uchun (qiz bazmi) | shu | botanical, nikoh, minimal |
-| | `groomsmen` — Kuyov jo‘ralari uchun (jo‘ralar oshi) | shu | heritage, night, minimal |
+| To‘y (`wedding`) | `guests` — Nikoh to‘yi | ism, sana, vaqt, joy, matn | atlas, botanical, heritage |
+| | `bride` — Qiz uzatish | shu | nikoh, botanical, atlas |
+| | `groom` — Kelin tushirish | shu | heritage, atlas, night |
+| | `bridesmaids` — Qiz bazmi | shu | botanical, nikoh, minimal |
+| | `groomsmen` — Jo‘ralar oshi | shu | heritage, night, minimal |
 | Tug‘ilgan kun (`birthday`) | — | ism, yosh (ixtiyoriy, 1–120), sana, vaqt, joy, matn | confetti, night, editorial |
 | Yangi yil tabrigi (`newyear`) | `family` — Oiladan, `corporate` — Kompaniyadan | **faqat** kimdan va tabrik matni (sana va joy so‘ralmaydi, ko‘rsatilmaydi) | night, confetti, editorial |
 | Gender party (`genderparty`) | — | ota-ona ismlari, sana, vaqt, joy, matn | confetti, minimal, botanical |
 
 `family`, `corporate`, `graduation` turlari endi taklif qilinmaydi (ekranda, havolada, tavsiyalarda yo‘q), lekin bazada va renderda qoladi: eski qoralama va e’lon qilingan taklifnomalar ishlayveradi.
+To‘y va Gender party’da joy nomi to‘lovdan oldin majburiy. Yangi yil tabrigi plitkasi Toshkent vaqti bilan 7-yanvardan keyin yashirinadi (`NEWYEAR_UNTIL`). Keyinga qoldirildi: Telegram holat xabarlari, analitika hodisalari va `src` ni saqlash (`CATALOG-SALES-PATH-AUDIT-2.md`).
 
 ## Bosqichlar (S ≈ 1–2 kun, M ≈ 3–5 kun, L ≈ 1–2 hafta)
 

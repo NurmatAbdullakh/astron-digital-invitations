@@ -6,6 +6,7 @@ import { useKeyboardViewport } from "@/components/mobile/useKeyboardViewport";
 import type { InvitationLocale } from "@/lib/invitations/draft";
 import { formatSum, readAccessToken } from "@/lib/invitations/draft-sync";
 import { pushBackHandler } from "@/lib/telegram/webapp";
+import SupportLink from "./SupportLink";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const POLL_MS = 20_000;
@@ -40,6 +41,12 @@ const copy = {
     rejected: "Receipt rejected", tooLarge: "The file is larger than 5 MB.", type: "Only JPG, PNG or WebP images.", limit: "Too many attempts. Try again later.", failed: "Upload failed. Please try again." },
 } as const;
 
+const trust = {
+  uz: { sum: "Aynan shu summani o‘tkazing.", transfer: (sum: string) => `Bank ilovangizda aniq ${sum} o‘tkazing va chek skrinshotini saqlang.`, receipt: "Chekda summa va o‘tkazilgan vaqt ko‘rinsin.", review: "Odatda 15–30 daqiqada tekshiramiz, 09:00–23:00.", refund: "Tasdiqlanmasa, 24 soat ichida pulni qaytaramiz.", support: "Savol bo‘lsa:" },
+  ru: { sum: "Переведите ровно эту сумму.", transfer: (sum: string) => `Переведите в банковском приложении ровно ${sum} и сохраните скриншот чека.`, receipt: "На чеке должны быть видны сумма и время перевода.", review: "Обычно проверяем за 15–30 минут, с 09:00 до 23:00.", refund: "Если не подтвердим, вернём деньги в течение 24 часов.", support: "Есть вопрос:" },
+  en: { sum: "Transfer exactly this amount.", transfer: (sum: string) => `In your bank app, transfer exactly ${sum} and keep a screenshot of the receipt.`, receipt: "The receipt should show the amount and the time.", review: "We usually check within 15–30 minutes, 09:00–23:00.", refund: "If we cannot confirm it, we refund you within 24 hours.", support: "Questions:" },
+} as const;
+
 export type ManualCard = { cardNumber: string; cardHolder: string; bank: string | null; orderNumber: string; amountMinor: number; testMode: boolean };
 type View = { status: string; reason: string | null; cardNumberCopied?: boolean };
 type Result = { title: string; content: ReactNode };
@@ -47,10 +54,10 @@ type Result = { title: string; content: ReactNode };
 const isOpen = (status: string) => status === "pending_payment" || status === "rejected";
 const resumeStep = (view: View) => (!isOpen(view.status) || view.status === "rejected" ? 4 : view.cardNumberCopied ? 2 : 1);
 
-type Props = { locale: InvitationLocale; invitationId: string; card: ManualCard | null; result: Result | null; offline: string; onChanged: () => void };
+type Props = { locale: InvitationLocale; invitationId: string; card: ManualCard | null; result: Result | null; offline: string; onChanged: () => void; botName: string };
 
 /** The card transfer as builder-like steps: card → transfer → receipt → result. */
-export default function ManualPayment({ locale, invitationId, card, result, offline, onChanged }: Props) {
+export default function ManualPayment({ locale, invitationId, card, result, offline, onChanged, botName }: Props) {
   const t = copy[locale];
   const [view, setView] = useState<View | null>(null);
   const [chosen, setChosen] = useState(1);
@@ -160,6 +167,10 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
     : step === 1 ? t.cardTitle : step === 2 ? t.transferTitle : step === 3 ? t.receiptTitle
     : rejected ? t.rejected : testMode ? t.preparingTitle : t.reviewTitle;
   const percent = (step / TOTAL) * 100;
+  // Test mode delivers at once, so no review time is promised there.
+  const hint = result || !view || !card ? ""
+    : step === 1 ? trust[locale].sum : step === 2 ? trust[locale].transfer(formatSum(card.amountMinor, locale))
+    : step === 3 ? trust[locale].receipt : !rejected && !testMode ? trust[locale].review : "";
   const cardNumber = card?.cardNumber.replace(/(.{4})(?=.)/g, "$1 ");
 
   return (
@@ -178,12 +189,13 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
             <div className="guided-step-area" ref={stepArea}>
               <div className="guided-step-meta"><span>ASTRON STUDIO</span><span>0{step} / 0{TOTAL}</span></div>
               <div className="guided-step-copy" key={step} aria-live="polite"><h1 id="guided-step-title">{heading}</h1></div>
+              {hint && <p className="payment-hint">{hint}</p>}
               {result?.content}
               {!result && view && card && (step === 1 || step === 2) && <div className="guided-review-card">
                 <div><span>{t.amount}</span><strong>{formatSum(card.amountMinor, locale)}</strong></div>
                 <dl>
                   <div className="payment-card-number"><dt>{t.card}</dt><dd>{cardNumber}</dd></div>
-                  <div><dt>{t.holder}</dt><dd>{card.cardHolder}</dd></div>
+                  <div><dt>{t.holder}</dt><dd>{card.cardHolder} · Astron</dd></div>
                   {card.bank && <div><dt>{t.bank}</dt><dd>{card.bank}</dd></div>}
                   <div><dt>{t.order}</dt><dd>{card.orderNumber}</dd></div>
                 </dl>
@@ -212,6 +224,7 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
               {!result && (!view || (step === 4 && !rejected)) && <div className="order-spinner" aria-hidden="true" />}
               {error && <p className="guided-error" id="guided-error" role="alert">{error}</p>}
               {offline && <p className="guided-notice" role="status">{offline}</p>}
+              {!result && view && <p className="payment-trust">{trust[locale].refund}{botName && <> {trust[locale].support} <SupportLink botName={botName} /></>}</p>}
             </div>
             {open && <div className="guided-step-footer">
               <div className="guided-footer-left" />

@@ -19,11 +19,11 @@ function keyOf({ type, subtype }: SuggestionContext): Key {
 }
 
 const titles: Record<Key, Record<InvitationLocale, [string, string]>> = {
-  "wedding:guests": { uz: ["Nikoh to‘yi", "Visol oqshomi"], ru: ["Свадебный вечер", "Мы женимся!"], en: ["We’re getting married", "Wedding celebration"] },
-  "wedding:bride": { uz: ["Qizimizning to‘yi", "Fotiha to‘yi"], ru: ["Проводы невесты", "Наша дочь выходит замуж"], en: ["Our bride’s farewell", "Our daughter is getting married"] },
-  "wedding:groom": { uz: ["Nikoh to‘yi", "Kelin tushirish to‘yi"], ru: ["Наш сын женится", "Встречаем невестку"], en: ["Our son is getting married", "Welcoming the bride"] },
-  "wedding:bridesmaids": { uz: ["Dugonalar bazmi", "Kelin bilan bir oqshom"], ru: ["Вечер подруг невесты", "Прощаемся с девичеством"], en: ["Bachelorette party", "An evening with the bride"] },
-  "wedding:groomsmen": { uz: ["Kuyov jo‘ralari bazmi", "Jo‘ralar davrasi"], ru: ["Мальчишник", "Вечер друзей жениха"], en: ["Bachelor party", "An evening with the groom"] },
+  "wedding:guests": { uz: ["Visol oqshomi", "Bizning to‘yimiz"], ru: ["Свадебный вечер", "Мы женимся!"], en: ["We’re getting married", "Wedding celebration"] },
+  "wedding:bride": { uz: ["Qiz uzatish oqshomi", "Qizimizning to‘yi"], ru: ["Свадьба нашей дочери", "Наша дочь выходит замуж"], en: ["Our daughter’s wedding", "Our daughter is getting married"] },
+  "wedding:groom": { uz: ["Nikoh to‘yi", "O‘g‘limizning to‘yi"], ru: ["Свадьба нашего сына", "Наш сын женится"], en: ["Our son’s wedding", "Our son is getting married"] },
+  "wedding:bridesmaids": { uz: ["Dugonalar bazmi", "Kelin bilan bir oqshom"], ru: ["Вечер с подругами невесты", "Перед свадьбой"], en: ["Hen party", "An evening with the bride"] },
+  "wedding:groomsmen": { uz: ["Jo‘ralar bazmi", "Jo‘ralar davrasi"], ru: ["Мальчишник", "Вечер друзей жениха"], en: ["Bachelor party", "An evening with the groom"] },
   birthday: { uz: ["Yubiley oqshomi", "Bayram dasturxoni"], ru: ["Юбилейный вечер", "Праздничный ужин"], en: ["Birthday dinner", "An evening to celebrate"] },
   "newyear:family": { uz: ["Baxtli yillar tilaymiz!", "Yangi baxt, yangi yil!"], ru: ["Счастья в новом году!", "Новых радостей и чудес!"], en: ["All the best in the New Year!", "New year, new joys!"] },
   "newyear:corporate": { uz: ["Jamoamizdan tabrik", "Yangi yutuqlar tilaymiz!"], ru: ["Поздравление от команды", "Новых успехов!"], en: ["Greetings from our team", "Here’s to new wins!"] },
@@ -73,7 +73,7 @@ export function dateSuggestions(today: string): string[] {
   return [isoDay(first), isoDay(addDays(first, 7))];
 }
 
-export const ageSuggestions: readonly string[] = ["5", "18", "30", "50"];
+export const ageSuggestions: readonly string[] = ["1", "18", "30", "60"];
 
 const messages: Record<Key, Record<InvitationLocale, [string, string, string]>> = {
   "wedding:guests": {
@@ -130,8 +130,8 @@ const messages: Record<Key, Record<InvitationLocale, [string, string, string]>> 
   "wedding:bridesmaids": {
     uz: [
       "Qizlar, qiz bazmida birga kulib, birga raqsga tushamiz!",
-      "Aziz dugonam, eng shirin oqshomimda yonimda bo‘l.",
-      "Turmushga chiqishimdan oldin dugonalarim bilan bir yayraylik.",
+      "Aziz dugonam, shu unutilmas oqshomda yonimda bo‘l.",
+      "To‘y oldidan dugonalar davrasida bir yayraylik!",
     ],
     ru: [
       "Девочки, ждём вас: будем смеяться и танцевать вместе!",
@@ -146,12 +146,12 @@ const messages: Record<Key, Record<InvitationLocale, [string, string, string]>> 
   },
   "wedding:groomsmen": {
     uz: [
-      "Jo‘ralar, oshga marhamat! Suhbat va duolar bizdan qolmasin.",
-      "Aziz do‘stim, to‘y oldidan jo‘ralar davrasida ko‘rishaylik.",
-      "Kuyovlik oldidan bir yayraylik — albatta kel!",
+      "Jo‘ralar, oshga marhamat! Bir davrada suhbatlashamiz.",
+      "Aziz do‘stim, jo‘ralar davrasida seni kutaman.",
+      "To‘y oldidan bir yayraylik — albatta kel!",
     ],
     ru: [
-      "Друзья, приходите на ош! Посидим и поговорим по душам.",
+      "Друзья, приходите на плов! Посидим и поговорим по душам.",
       "Дорогой друг, увидимся в кругу друзей перед свадьбой.",
       "Отметим последние холостые дни — обязательно приходи!",
     ],
@@ -220,7 +220,7 @@ const messages: Record<Key, Record<InvitationLocale, [string, string, string]>> 
     ],
     ru: [
       "Девочка или мальчик? Узнаем вместе!",
-      "Хотим разделить с вами самую нежную новость нашей семьи.",
+      "Хотим разделить с вами самую трогательную новость нашей семьи.",
       "Розовый или голубой? Приходите со своей догадкой!",
     ],
     en: [
@@ -284,10 +284,12 @@ const messages: Record<Key, Record<InvitationLocale, [string, string, string]>> 
 
 export const messageSuggestions = (context: SuggestionContext, locale: InvitationLocale): readonly string[] => messages[keyOf(context)][locale];
 
+const couple = { uz: "Aziz va Malika", ru: "Азиз и Малика", en: "Aziz & Malika" };
+
 const hostsExamples: Record<Key, Record<InvitationLocale, string>> = {
-  "wedding:guests": { uz: "Aziz va Malika", ru: "Азиз и Малика", en: "Aziz & Malika" },
-  "wedding:bride": { uz: "Malika", ru: "Малика", en: "Malika" },
-  "wedding:groom": { uz: "Aziz", ru: "Азиз", en: "Aziz" },
+  "wedding:guests": couple,
+  "wedding:bride": couple,
+  "wedding:groom": couple,
   "wedding:bridesmaids": { uz: "Malika", ru: "Малика", en: "Malika" },
   "wedding:groomsmen": { uz: "Aziz", ru: "Азиз", en: "Aziz" },
   birthday: { uz: "Dilnoza", ru: "Дильноза", en: "Dilnoza" },
@@ -299,10 +301,12 @@ const hostsExamples: Record<Key, Record<InvitationLocale, string>> = {
   graduation: { uz: "11-B sinfi", ru: "11 «Б» класс", en: "Class 11B" },
 };
 
+const coupleQuestion = { uz: "Kelin va kuyovning ismlari?", ru: "Имена жениха и невесты?", en: "The couple’s names?" };
+
 const hostsQuestions: Record<Key, Record<InvitationLocale, string>> = {
-  "wedding:guests": { uz: "Kelin va kuyov kim?", ru: "Кто жених и невеста?", en: "Who is getting married?" },
-  "wedding:bride": { uz: "Kelin yoki ota-onasining ismi?", ru: "Имя невесты или родителей?", en: "The bride’s or her parents’ name?" },
-  "wedding:groom": { uz: "Kuyov yoki ota-onasining ismi?", ru: "Имя жениха или родителей?", en: "The groom’s or his parents’ name?" },
+  "wedding:guests": coupleQuestion,
+  "wedding:bride": coupleQuestion,
+  "wedding:groom": coupleQuestion,
   "wedding:bridesmaids": { uz: "Kelinning ismi?", ru: "Имя невесты?", en: "The bride’s name?" },
   "wedding:groomsmen": { uz: "Kuyovning ismi?", ru: "Имя жениха?", en: "The groom’s name?" },
   birthday: { uz: "Kimning tug‘ilgan kuni?", ru: "Чей день рождения?", en: "Whose birthday?" },

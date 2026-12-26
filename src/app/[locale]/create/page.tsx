@@ -1,3 +1,4 @@
+import { newYearOpen } from "@/lib/invitations/occasions";
 import type { Metadata, Viewport } from "next";
 import { notFound, redirect } from "next/navigation";
 import InvitationBuilder from "./InvitationBuilder";
@@ -37,5 +38,5 @@ export default async function CreateInvitationPage({
   if (!isInvitationTemplateId(query.template)) redirect(`/${locale}/templates${queryString({ type, src })}`);
   // No event in the link: ask, instead of guessing the headline.
   if (!type) redirect(`/${locale}/templates${queryString({ pick: query.template, src })}`);
-  return <InvitationBuilder locale={locale as (typeof locales)[number]} initialType={type} initialSubtype={toSubtype(type, query.subtype)} initialTemplate={query.template} />;
+  return <InvitationBuilder newYear={newYearOpen()} locale={locale as (typeof locales)[number]} initialType={type} initialSubtype={toSubtype(type, query.subtype)} initialTemplate={query.template} />;
 }

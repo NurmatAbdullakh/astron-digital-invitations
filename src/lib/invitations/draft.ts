@@ -127,7 +127,10 @@ export function validateInvitationDraft(raw: unknown): DraftValidationResult {
   };
 }
 
+/** Guests of these have to know where to come. */
+export const needsVenue = (eventType?: string) => eventType === "wedding" || eventType === "genderparty";
+
 /** A draft is ready to be ordered/published once the required fields are present. */
-export function isInvitationComplete(details: InvitationDetails) {
-  return details.hosts.trim().length > 0 && isValidIsoDate(details.date);
+export function isInvitationComplete(details: InvitationDetails, eventType?: string) {
+  return details.hosts.trim().length > 0 && isValidIsoDate(details.date) && (!needsVenue(eventType) || details.venue.trim().length > 0);
 }

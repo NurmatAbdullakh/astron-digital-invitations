@@ -107,10 +107,10 @@ const sampleAddress: Record<InvitationLocale, string> = {
 };
 
 const sampleWeddingSides: Record<string, Record<InvitationLocale, [string, string]>> = {
-  bride: { uz: ["Malika", "Qiz uzatish to‘yi"], ru: ["Малика", "Свадьба нашей дочери"], en: ["Malika", "Our daughter’s wedding"] },
-  groom: { uz: ["Aziz", "O‘g‘limizning to‘yi"], ru: ["Азиз", "Свадьба нашего сына"], en: ["Aziz", "Our son’s wedding"] },
-  bridesmaids: { uz: ["Malika", "Qiz bazmi"], ru: ["Малика", "Девичник"], en: ["Malika", "Bridesmaids’ evening"] },
-  groomsmen: { uz: ["Aziz", "Jo‘ralar oshi"], ru: ["Азиз", "Ош для друзей жениха"], en: ["Aziz", "Groom’s friends gathering"] },
+  bride: { uz: ["Aziz va Malika", "Qiz uzatish to‘yi"], ru: ["Азиз и Малика", "Проводы невесты"], en: ["Aziz & Malika", "Bride’s farewell party"] },
+  groom: { uz: ["Aziz va Malika", "Kelin tushirish to‘yi"], ru: ["Азиз и Малика", "Встреча невесты"], en: ["Aziz & Malika", "Welcoming the bride"] },
+  bridesmaids: { uz: ["Malika", "Qiz bazmi"], ru: ["Малика", "Девичник"], en: ["Malika", "Bridesmaids’ party"] },
+  groomsmen: { uz: ["Aziz", "Jo‘ralar oshi"], ru: ["Азиз", "Плов для друзей жениха"], en: ["Aziz", "Groom’s plov gathering"] },
 };
 
 /** Sample invitation for the catalogue, the preview page and QA (spec §7). */

@@ -80,3 +80,11 @@ test("New Year and gender reveal are event types; subtypes are checked against t
     assert.ok(validateInvitationDraft({ ...valid, eventType, templateId: "minimal" }).ok, eventType);
   }
 });
+
+test("a wedding and a gender reveal are complete only with a venue", () => {
+  const result = validateInvitationDraft({ ...valid, details: { ...valid.details, venue: "" } });
+  assert.ok(result.ok);
+  assert.equal(isInvitationComplete(result.value.details, "wedding"), false);
+  assert.equal(isInvitationComplete(result.value.details, "genderparty"), false);
+  assert.equal(isInvitationComplete(result.value.details, "birthday"), true);
+});
