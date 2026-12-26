@@ -86,7 +86,7 @@ for (const [name, W, H] of [["garland", 400, 190], ["garland-wide", 1120, 214]])
   const rnd = rng(7);
   const k = W / 400, half = W / 2;
   const used = new Set();
-  const use = (x, y, s, finish, tilt, round) => {
+  const piece = (x, y, s, finish, tilt, round) => {
     const id = `${finish}-${round ? "o" : "b"}`;
     used.add(id);
     return `<use href="#${id}" transform="${place(x, y, s, tilt)}"/>`;
@@ -105,7 +105,7 @@ for (const [name, W, H] of [["garland", 400, 190], ["garland-wide", 1120, 214]])
       const y = Math.max(-6, edge(x) - s * 1.25 - lift + between(rnd, -9, 9));
       const list = side(x);
       const finish = list[Math.floor(rnd() * list.length)], tilt = between(rnd, -34, 34);
-      g += use(x, y, s, finish, tilt, rnd() > .45);
+      g += piece(x, y, s, finish, tilt, rnd() > .45);
     }
     return opacity < 1 ? `<g opacity="${opacity}">${g}</g>` : g;
   };
@@ -115,7 +115,7 @@ for (const [name, W, H] of [["garland", 400, 190], ["garland-wide", 1120, 214]])
   for (let i = 0; i < Math.round(26 * (k > 1 ? k * .9 : 1)); i++) {
     const x = between(rnd, 4, W - 4);
     const y = edge(x) - between(rnd, -3, 30);
-    out += use(x, y, between(rnd, 4, 9), i % 4 === 0 ? "gold" : x < half ? "rose" : "cobalt", between(rnd, -40, 40), true);
+    out += piece(x, y, between(rnd, 4, 9), i % 4 === 0 ? "gold" : x < half ? "rose" : "cobalt", between(rnd, -40, 40), true);
   }
   for (const x of [28, 62, W - 62, W - 26]) out += ribbon(x, edge(x) - 6, between(rnd, 40, 62), between(rnd, 6, 10), "#C9A24A");
   for (let i = 0; i < Math.round(46 * (k > 1 ? k * .8 : 1)); i++) {
