@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ageFromTitle, dateParts, hostLines, longestWord, nameScale, splitHosts, type DateParts, type HostSplit } from "@/lib/invitations/content";
-import type { InvitationDetails, InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
-import { invitationCopy, type InvitationCopy } from "@/lib/invitations/invitation-copy";
+import { parseAge, type InvitationDetails, type InvitationEventType, type InvitationLocale } from "@/lib/invitations/draft";
+import { copyFor, visibleDetails, type InvitationCopy } from "@/lib/invitations/invitation-copy";
 import type { InvitationTemplateEntry } from "@/lib/invitations/templates";
 
 export type HeroMode = "page" | "compact";
@@ -10,7 +10,7 @@ export type HeroProps = {
   template: InvitationTemplateEntry;
   locale: InvitationLocale;
   eventType: InvitationEventType;
-  details: Pick<InvitationDetails, "hosts" | "title" | "date" | "time" | "venue" | "address">;
+  details: Pick<InvitationDetails, "hosts" | "title" | "date" | "time" | "venue" | "address" | "age">;
   mode: HeroMode;
   /** The names are the page's h1 only on a standalone invitation page. */
   headingLevel?: "h1" | "p";
@@ -24,18 +24,22 @@ export type HeroView = {
   title: string; titleScale: "s" | "m" | "l"; titleLength: number;
   date: DateParts | null; time: string; venue: string; address: string;
   age: number | null;
+  /** The age the host entered (birthdays): templates show it as the big numeral. */
+  enteredAge: number | null;
 };
 
-export function heroView({ template, locale, eventType, details, mode, headingLevel }: HeroProps): HeroView {
+export function heroView({ template, locale, eventType, details: entered, mode, headingLevel }: HeroProps): HeroView {
+  const details = visibleDetails(eventType, entered);
   const hosts = details.hosts.trim();
   const title = details.title.trim();
   const split = splitHosts(hosts);
+  const enteredAge = eventType === "birthday" ? parseAge(details.age) : null;
   return {
-    template, locale, eventType, mode, copy: invitationCopy[locale], nameTag: headingLevel ?? (mode === "page" ? "h1" : "p"),
+    template, locale, eventType, mode, copy: copyFor(locale, eventType), nameTag: headingLevel ?? (mode === "page" ? "h1" : "p"),
     hosts, split, scale: nameScale(hostLines(split)), nameLength: longestWord(hosts),
     title, titleScale: nameScale([title]), titleLength: longestWord(title),
     date: dateParts(details.date, locale), time: details.time,
-    venue: details.venue.trim(), address: details.address.trim(), age: ageFromTitle(title),
+    venue: details.venue.trim(), address: details.address.trim(), age: enteredAge ?? ageFromTitle(title), enteredAge,
   };
 }
 

@@ -2,7 +2,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { dateParts, startsAt, withTurnedCommaFallback } from "@/lib/invitations/content";
 import type { InvitationDetails, InvitationEventType, InvitationLocale } from "@/lib/invitations/draft";
 import { sealText } from "@/lib/invitations/initials";
-import { invitationCopy } from "@/lib/invitations/invitation-copy";
+import { copyFor, visibleDetails } from "@/lib/invitations/invitation-copy";
 import { templateStyle, type InvitationTemplateEntry } from "@/lib/invitations/templates";
 import Countdown from "./Countdown";
 import EditorialCover from "./EditorialCover";
@@ -28,8 +28,9 @@ type Props = {
 };
 
 /** The complete one-page invitation site: envelope, hero, blocks 2–6 and the footer (spec §1.1, §3.5). */
-export default function TemplatePage({ template, locale, eventType, details: entered, envelope = false, embedded = false, still = false }: Props) {
-  const copy = invitationCopy[locale];
+export default function TemplatePage({ template, locale, eventType, details: given, envelope = false, embedded = false, still = false }: Props) {
+  const copy = copyFor(locale, eventType);
+  const entered = visibleDetails(eventType, given);
   const id = template.id;
   const details = id === "heritage" || id === "night" || id === "confetti" || id === "summit" || id === "atlas" || id === "nikoh" ? withTurnedCommaFallback(entered) : entered;
   const date = dateParts(details.date, locale);

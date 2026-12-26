@@ -7,7 +7,7 @@ import { FourPointStar, joinParts, Kicker, Names, type HeroView } from "./shared
  * public/templates/confetti, painted as CSS backgrounds (decorative, loaded only here).
  */
 export default function ConfettiHero({ view }: { view: HeroView }) {
-  const { date, venue, age } = view;
+  const { date, venue, age, enteredAge } = view;
   const when = joinParts([date?.weekday ?? "", timePhrase(view.time, view.locale)]);
   // Without hosts (builder only) the title takes the names' place.
   const main = view.hosts ? view : { ...view, hosts: view.title, split: { single: view.title }, nameLength: view.titleLength, scale: view.titleScale, title: "" };
@@ -20,8 +20,9 @@ export default function ConfettiHero({ view }: { view: HeroView }) {
         <i className="co-balloons co-balloons--r" data-depth="0.24"><b /></i>
       </div>
       <div className="co-head">
-        {/* The title already says the age, so the rosette is decorative. */}
-        <span className="co-medal" aria-hidden="true">
+        {/* The title normally says the age, so the rosette is decorative. */}
+        {enteredAge !== null && !view.title.includes(String(enteredAge)) && <span className="sr-only">{enteredAge}</span>}
+        <span className="co-medal" data-hero-age={enteredAge !== null || undefined} aria-hidden="true">
           {age === null ? <FourPointStar className="co-medal-star" /> : <b data-digits={String(age).length}>{age}</b>}
         </span>
         <Kicker view={view} className="co-kicker" />

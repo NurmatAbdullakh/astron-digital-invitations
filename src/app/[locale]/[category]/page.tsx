@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CatalogHeader, catalogCopy, Poster } from "@/components/catalog/parts";
 import Rail from "@/components/catalog/Rail";
 import type { InvitationLocale } from "@/lib/invitations/draft";
@@ -17,21 +17,6 @@ const content = {
     uz: ["Tug‘ilgan kun taklifnomalari", "Yangi yoshingizni o‘zgacha uslubdagi taklifnoma bilan nishonlang.", "Quvnoq va zamonaviy dizaynlar orqali mehmonlaringizga bayram kayfiyatini ulashing."],
     ru: ["Приглашения на день рождения", "Отметьте новый год жизни с приглашением в особенном стиле.", "Яркие и современные дизайны, которые помогут передать настроение вашего праздника."],
     en: ["Birthday invitations", "Celebrate another year with an invitation that feels uniquely yours.", "Fresh, modern designs to share the excitement of your celebration with guests."]
-  },
-  family: {
-    uz: ["Oilaviy bayram taklifnomalari", "Qadrli insonlaringiz bilan unutilmas lahzalarni birga nishonlang.", "Oilaviy yig‘inlar, yubileylar va samimiy uchrashuvlar uchun taklifnomalar."],
-    ru: ["Приглашения на семейные праздники", "Разделите особенные моменты с самыми близкими людьми.", "Приглашения для семейных встреч, юбилеев и тёплых торжеств."],
-    en: ["Family celebration invitations", "Celebrate meaningful moments with the people closest to you.", "Invitations for family gatherings, anniversaries and special get-togethers."]
-  },
-  corporate: {
-    uz: ["Korporativ taklifnomalar", "Hamkasblar va hamkorlarni professional uslubda taklif qiling.", "Kompaniya tadbirlari, konferensiyalar va jamoaviy bayramlar uchun ixcham taklifnomalar."],
-    ru: ["Корпоративные приглашения", "Приглашайте коллег и партнёров в профессиональном стиле.", "Приглашения для мероприятий компании, конференций и командных праздников."],
-    en: ["Corporate invitations", "Invite colleagues and partners with a polished, professional touch.", "Thoughtful invitations for company events, conferences and team celebrations."]
-  },
-  graduation: {
-    uz: ["Bitiruv taklifnomalari", "Yangi bosqich boshlanishini do‘stlar va yaqinlar bilan nishonlang.", "Bitiruv marosimi va tantanali uchrashuvlar uchun esda qolarli taklifnomalar."],
-    ru: ["Приглашения на выпускной", "Отпразднуйте начало нового этапа вместе с друзьями и близкими.", "Запоминающиеся приглашения на выпускные церемонии и торжества."],
-    en: ["Graduation invitations", "Celebrate a new chapter with friends and family.", "Memorable invitations for graduation ceremonies and celebrations."]
   }
 } as const;
 
@@ -61,6 +46,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function EventCategoryPage({ params }: { params: Promise<{ locale: string; category: string }> }) {
   const { locale, category } = await params;
+  // Occasions that are no longer offered: old links and search results land in the catalogue.
+  if (locales.includes(locale as (typeof locales)[number]) && ["family", "corporate", "graduation"].includes(category)) redirect(`/${locale}/templates`);
   if (!locales.includes(locale as (typeof locales)[number]) || !categories.includes(category as keyof typeof content)) notFound();
   const item = content[category as keyof typeof content][locale as keyof typeof content.wedding];
   const catalog = locale === "ru" ? "Создать приглашение" : locale === "en" ? "Create invitation" : "Taklifnoma yaratish";

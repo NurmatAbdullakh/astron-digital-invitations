@@ -30,6 +30,10 @@
 .co-medal{position:relative;width:calc(112 * var(--u));aspect-ratio:160/190;background:url(/templates/confetti/rosette.svg) center/contain no-repeat}
 .co-medal b,.co-medal-star{position:absolute;left:50%;top:42%;translate:-50% -50%;font:900 calc(36 * var(--u))/1 var(--t-font-heading);color:var(--t-ink);font-variant-numeric:lining-nums}
 .co-medal b[data-digits="3"]{font-size:calc(28 * var(--u))}
+/* The host gave the age: it is the hero. */
+.co-medal[data-hero-age]{width:calc(172 * var(--u))}
+.co-medal[data-hero-age] b{font-size:calc(68 * var(--u))}
+.co-medal[data-hero-age] b[data-digits="3"]{font-size:calc(48 * var(--u))}
 .co-medal-star{width:calc(28 * var(--u));height:calc(28 * var(--u))}
 .tpl-hero--confetti .co-head>.co-kicker{margin-top:calc(2 * var(--u));padding:calc(5 * var(--u)) calc(14 * var(--u));border-radius:999px;background:var(--t-ink);color:#FFF4E6;font-weight:700;font-size:calc(10.5 * var(--u));letter-spacing:.24em;box-shadow:var(--co-shadow)}
 .tpl-hero--confetti .tpl-names{--fs-s:66;--fs-m:52;--fs-l:40;--cw:.63;--avail:calc(min(100cqi,520px) - 44 * var(--u));margin-top:calc(18 * var(--u));font-weight:900;line-height:1;letter-spacing:-.01em;color:var(--t-ink);text-shadow:calc(2 * var(--u)) calc(3 * var(--u)) 0 var(--t-deco-3),calc(4 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u)) rgba(58,30,40,.18)}

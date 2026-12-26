@@ -90,8 +90,8 @@ export async function startCheckout(
   db: Queryable,
   input: { invitationId: string; tokenHash: string; contact: CustomerContact; priceMinor: number; currency: string },
 ): Promise<CheckoutResult> {
-  const invitation = await db.query<{ id: string; status: InvitationStatus; event_details: InvitationDetails; locale: InvitationLocale }>(
-    `SELECT i.id, i.status, i.event_details, i.locale FROM invitations i
+  const invitation = await db.query<{ id: string; status: InvitationStatus; event_type: string; event_details: InvitationDetails; locale: InvitationLocale }>(
+    `SELECT i.id, i.status, i.event_type, i.event_details, i.locale FROM invitations i
        JOIN invitation_access_tokens t ON t.invitation_id = i.id AND t.token_sha256 = $2
         AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())
       WHERE i.id = $1 FOR UPDATE OF i`,
@@ -101,7 +101,7 @@ export async function startCheckout(
   if (!row) return { kind: "not_found" };
   if (row.status === "paid" || row.status === "published") return { kind: "already_paid" };
   if (row.status === "cancelled") return { kind: "not_found" };
-  if (!isInvitationComplete(row.event_details)) return { kind: "incomplete" };
+  if (!isInvitationComplete(row.event_details, row.event_type)) return { kind: "incomplete" };
 
   const { name, phone, email } = input.contact;
   await db.query(

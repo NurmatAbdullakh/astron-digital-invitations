@@ -14,9 +14,10 @@ test("matches names in any language, ignoring case", () => {
 });
 
 test("matches event types and shows that event", () => {
-  const hits = searchTemplates("выпускной");
+  const hits = searchTemplates("гендер");
   assert.ok(hits.length > 0);
-  assert.ok(hits.every((hit) => hit.type === "graduation"));
+  assert.ok(hits.every((hit) => hit.type === "genderparty"));
+  assert.deepEqual(ids("выпускной"), []);
 });
 
 test("treats Uzbek apostrophes alike", () => {

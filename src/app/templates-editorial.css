@@ -15,6 +15,7 @@
 .ed-invite::first-letter{text-transform:uppercase}
 .ed-title{max-width:52%;font:800 calc(10 * var(--u))/1.55 var(--t-font-body);letter-spacing:.14em;text-transform:uppercase;text-align:right;overflow-wrap:anywhere}
 .ed-stage{position:relative;flex:1 0 calc(310 * var(--u));min-height:0}
+.ed-age{position:absolute;z-index:1;left:0;top:calc(-6 * var(--u));margin:0;font:900 calc(150 * var(--u))/1 var(--t-font-heading);letter-spacing:-.04em;font-variant-numeric:lining-nums;color:var(--t-accent);text-shadow:0 0 calc(10 * var(--u)) var(--t-hero-bg),0 0 calc(3 * var(--u)) var(--t-hero-bg)}
 .ed-sticker{position:absolute;z-index:1;top:0;right:calc(-4 * var(--u));display:grid;place-items:center;width:calc(94 * var(--u));height:calc(94 * var(--u));isolation:isolate;rotate:-10deg;box-sizing:border-box;padding:calc(10 * var(--u));text-align:center;font-family:var(--t-font-script);font-style:italic;font-weight:700;line-height:1.15;font-size:calc(15 * var(--u));color:var(--t-accent-ink)}
 .ed-sticker::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/templates/editorial/burst.svg) center/contain no-repeat}
 .tpl-hero--editorial .ed-art{position:absolute;inset:0}
