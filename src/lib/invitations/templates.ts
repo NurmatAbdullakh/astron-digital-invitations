@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -25,7 +25,8 @@ export type InvitationTemplate = {
   order: number;
   name: Localized;
   description: Localized;
-  recommendedFor: readonly InvitationEventType[];
+  /** The one event type this design is made for: designs are not shared between occasions (PO 2026-12-26). */
+  occasion: InvitationEventType;
   fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey; script?: TemplateFontKey };
   tokens: TemplateTokens;
   shape: TemplateShape;
@@ -41,7 +42,7 @@ export const invitationTemplates = [
       ru: "Акварельные цветы, эвкалипт и золото — для романтичной свадьбы",
       en: "Watercolour roses, eucalyptus and gold — for a romantic wedding",
     },
-    recommendedFor: ["wedding", "family", "genderparty"],
+    occasion: "wedding",
     fonts: { heading: "cormorant", body: "manrope", script: "greatVibes" },
     // v2 "Garden letter" (spec: v2 art direction). deco-3 is the gold ink for small caps text (checked in the tests); deco-4 is foil only.
     tokens: {
@@ -61,7 +62,7 @@ export const invitationTemplates = [
       ru: "Как обложка журнала: крупный шрифт и строгая сетка",
       en: "Like a magazine cover: big type and a strict grid",
     },
-    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
+    occasion: "birthday",
     fonts: { heading: "playfair", body: "manrope", script: "playfairCut" },
     // v2 «Журнал» (spec §10.8): ink, paper and one vermilion. deco: the brighter vermilion of the art, never small text.
     tokens: {
@@ -81,7 +82,7 @@ export const invitationTemplates = [
       ru: "Хлопковая бумага, тиснёная монограмма, тонкий рисунок и фольга",
       en: "Cotton paper, a blind-embossed monogram, one fine drawing and foil",
     },
-    recommendedFor: ["wedding", "family", "corporate", "graduation", "genderparty"],
+    occasion: "wedding",
     fonts: { heading: "spectral", body: "manrope" },
     // v2 "Letterpress" (spec §10.10): linen desk, cotton sheet, ink, cinnabar stamp. deco: foil gold (art only).
     tokens: {
@@ -102,7 +103,7 @@ export const invitationTemplates = [
       en: "A gold crescent, lanterns and constellations — for an evening celebration",
     },
     // v2 "Lantern sky" (spec §10.9). deco: gold, cream, flame.
-    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
+    occasion: "newyear",
     fonts: { heading: "forum", script: "cormorant", body: "manrope" },
     tokens: {
       bg: "#0C1030", surface: "#141A42", soft: "#1A2150", ink: "#F6EDDA", muted: "#BDBAD4",
@@ -121,7 +122,7 @@ export const invitationTemplates = [
       ru: "Синие изразцовые врата, цветы сюзане и гранат — для свадьбы и семейного торжества",
       en: "A blue tiled gate, suzani blooms and pomegranates — for weddings and family feasts",
     },
-    recommendedFor: ["family", "wedding"],
+    occasion: "wedding",
     fonts: { heading: "prata", body: "manrope", script: "elMessiri" },
     // v2 "The blue gate" (spec §10.7). deco: saffron, turquoise, pomegranate, cobalt. Saffron is never text on ivory.
     tokens: {
@@ -141,7 +142,7 @@ export const invitationTemplates = [
       ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
       en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
     },
-    recommendedFor: ["birthday", "graduation", "newyear", "genderparty"],
+    occasion: "birthday",
     fonts: { heading: "nunito", script: "caveat", body: "manrope" },
     // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
     tokens: {
@@ -161,7 +162,7 @@ export const invitationTemplates = [
       ru: "Архитектура, шампанский металл и программа вечера — для события компании",
       en: "Architecture, champagne metal and a programme — for company events",
     },
-    recommendedFor: ["corporate"],
+    occasion: "corporate",
     fonts: { heading: "manrope", script: "notoDisplay", body: "manrope" },
     // v2 "Summit" (spec §10.12): graphite and champagne. deco: champagne, light, deep (art).
     tokens: {
@@ -181,7 +182,7 @@ export const invitationTemplates = [
       ru: "Герб, взлетающие шапочки и свиток диплома — для выпускного",
       en: "A crest, caps in the air and a diploma scroll — for graduation",
     },
-    recommendedFor: ["graduation"],
+    occasion: "graduation",
     fonts: { heading: "ebGaramond", script: "alumni", body: "ebGaramond" },
     // v2 "Campus" (spec §10.13): navy, old gold, parchment and oxblood. deco: gold, light gold, bronze, oxblood.
     tokens: {
@@ -201,7 +202,7 @@ export const invitationTemplates = [
       ru: "Маргиланский хан-атлас, слоновая кость и золото — для современной узбекской свадьбы",
       en: "Margilan khan-atlas silk, ivory and gold — for a modern Uzbek wedding",
     },
-    recommendedFor: ["wedding"],
+    occasion: "wedding",
     fonts: { heading: "oranienbaum", body: "manrope" },
     // v2 "Margilan silk" (spec §10.14). deco: saffron, emerald, gold ink (text on ivory), gold foil (art only).
     tokens: {
@@ -221,7 +222,7 @@ export const invitationTemplates = [
       ru: "Свадебное кружево, жемчуг, золотые кольца и белые цветы — для светлой свадьбы",
       en: "Bridal lace, pearls, gold rings and white blooms — for a classic ivory wedding",
     },
-    recommendedFor: ["wedding"],
+    occasion: "wedding",
     fonts: { heading: "oranienbaum", body: "manrope", script: "comforter" },
     // "Ivory lace" (spec §10.14). accent: dark champagne ink; deco: champagne, lace ivory, gold, white (art only).
     tokens: {
@@ -232,6 +233,126 @@ export const invitationTemplates = [
     },
     shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
     envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
+  },
+  {
+    id: "cloudlet", order: 11,
+    name: { uz: "Bulutcha", ru: "Облачко", en: "Cloudlet" },
+    description: {
+      uz: "Pushti va moviy bulutlar, sharli havo kemasi va jajji pinetkalar — qiz yoki o‘g‘il sirini ochish uchun",
+      ru: "Розовые и голубые облака, воздушный шар и крошечные пинетки — чтобы раскрыть, девочка или мальчик",
+      en: "Pink and blue clouds, a hot-air balloon and tiny booties — to reveal girl or boy",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "cormorantInfant", body: "manrope", script: "marckScript" },
+    // "Two skies" (spec §10.16). accent: lavender, the meeting of the two colours; deco: pink, blue, gold (art), pink ink, blue ink.
+    tokens: {
+      bg: "#FBF8FD", surface: "#FFFFFF", soft: "#F3EFFA", ink: "#38335E", muted: "#605C80",
+      accent: "#6A5396", accentInk: "#FFFFFF", line: "#E6DFF1",
+      heroBg: "#FCFAFE", heroInk: "#38335E", heroAccent: "#6A5396",
+      deco: ["#F0A3BC", "#98C0EA", "#C9A45C", "#A63A62", "#336395"],
+    },
+    shape: { radius: "30px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -32px rgba(96,74,140,.45)" },
+    envelope: { paper: "#FFFFFF", paperDeep: "#F3EFFA", flap: "#F9F6FD", seal: "#FFFFFF", sealDeep: "#E9E2F6", sealInk: "#6A5396", sealShape: "round" },
+  },
+  {
+    id: "balloons", order: 12,
+    name: { uz: "Sharlar", ru: "Шары", en: "Balloons" },
+    description: {
+      uz: "Sirli katta shar, pushti va ko‘k sharlar hamda konfetti — gender party uchun",
+      ru: "Большой шар с секретом, розовые и голубые шары и конфетти — для гендер-пати",
+      en: "A big reveal balloon, pink and blue balloons and a burst of confetti — for a gender reveal",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "unbounded", body: "manrope" },
+    // "The big reveal" (spec §10.16). accent: violet, between pink and blue; deco: pink, blue, gold, violet (art).
+    tokens: {
+      bg: "#FBF6F8", surface: "#FFFFFF", soft: "#F3ECF7", ink: "#231F4E", muted: "#5C5878",
+      accent: "#5B3FA0", accentInk: "#FFFFFF", line: "#E8DEEC",
+      heroBg: "#FBF6F8", heroInk: "#231F4E", heroAccent: "#5B3FA0",
+      deco: ["#F06AA0", "#5C9BE6", "#C9A24A", "#5B3FA0"],
+    },
+    shape: { radius: "28px", controlRadius: "999px", border: "0", shadow: "0 22px 44px -26px rgba(60,35,90,.45)" },
+    envelope: { paper: "#231F4E", paperDeep: "#191640", flap: "#342D6B", seal: "#F5EEF2", sealDeep: "#CBBCCB", sealInk: "#231F4E", sealShape: "round" },
+  },
+  {
+    id: "lullaby", order: 13,
+    name: { uz: "Alla", ru: "Колыбельная", en: "Lullaby" },
+    description: {
+      uz: "Hilol oy, laylak va beshik — farzand jinsini oshkor qilish bazmi uchun",
+      ru: "Месяц, аист и колыбель — для гендер-пати под звёздами",
+      en: "A crescent moon, a stork and a cradle — for a gender reveal under the stars",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "cormorant", body: "manrope" },
+    // "Night nursery" (spec §10.16). deco: blush, sky, moon gold, cream.
+    tokens: {
+      bg: "#101634", surface: "#192148", soft: "#151C3F", ink: "#F6F0E6", muted: "#BEC2DC",
+      accent: "#F2B8C6", accentInk: "#161B3A", line: "#333C6E",
+      heroBg: "#0E1430", heroInk: "#F8F2E7", heroAccent: "#EBCF93",
+      deco: ["#F2B8C6", "#A9CFF0", "#EBCF93", "#FFF6E4"],
+    },
+    shape: { radius: "22px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -30px rgba(0,0,0,.65)" },
+    envelope: { paper: "#192148", paperDeep: "#101634", flap: "#242E5E", seal: "#F3DFB0", sealDeep: "#C7A25E", sealInk: "#161B3A", sealShape: "round" },
+  },
+  {
+    id: "frost", order: 14,
+    name: { uz: "Qirov", ru: "Иней", en: "Frost" },
+    description: {
+      uz: "Kumush qor uchqunlari, derazadagi qirov va muz rangli osmon — Yangi yil tabrigi uchun",
+      ru: "Серебряные снежинки, морозные узоры на стекле и ледяное небо — для новогоднего поздравления",
+      en: "Silver snowflakes, window frost and an ice-blue sky — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "tenorSans", script: "cormorant", body: "manrope" },
+    // "First frost" (spec §10.16). accent: deep ice ink; deco: silver, ice, steel, white (art only).
+    tokens: {
+      bg: "#EEF4F9", surface: "#FFFFFF", soft: "#E2ECF4", ink: "#122A45", muted: "#4A5E74",
+      accent: "#24557F", accentInk: "#FFFFFF", line: "#C9D8E6",
+      heroBg: "#D9E7F3", heroInk: "#122A45", heroAccent: "#24557F",
+      deco: ["#9FB4C8", "#CFE3F2", "#5B86AE", "#FFFFFF"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -34px rgba(22,56,94,.55)" },
+    envelope: { paper: "#EEF4F9", paperDeep: "#D9E7F3", flap: "#E2ECF4", seal: "#2E5882", sealDeep: "#1B395C", sealInk: "#FFFFFF", sealShape: "round" },
+  },
+  {
+    id: "archa", order: 15,
+    name: { uz: "Archa", ru: "Ёлка", en: "Fir tree" },
+    description: {
+      uz: "Archa shoxlari, shisha o‘yinchoqlar va oltin chiroqlar — iliq Yangi yil tabrigi",
+      ru: "Еловые ветви, стеклянные шары и золотые огни — тёплое новогоднее поздравление",
+      en: "Fir boughs, glass baubles and golden lights — a warm New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "yeseva", body: "manrope", script: "greatVibes" },
+    // "New Year by the fir" (spec §10.16). deco: gold, red, jade, snow (art only).
+    tokens: {
+      bg: "#0F2B21", surface: "#163627", soft: "#0B231A", ink: "#FBF0D8", muted: "#C3CBB4",
+      accent: "#F0C46A", accentInk: "#2A1A05", line: "#3D5A41",
+      heroBg: "#0C241B", heroInk: "#FBF0D8", heroAccent: "#F0C46A",
+      deco: ["#F0C46A", "#B4232C", "#1F7A5A", "#FFF8E6"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -30px rgba(0,0,0,.8)" },
+    envelope: { paper: "#0C241B", paperDeep: "#061610", flap: "#163627", seal: "#B4232C", sealDeep: "#5C0A12", sealInk: "#FFF3D0", sealShape: "round" },
+  },
+  {
+    id: "cake", order: 16,
+    name: { uz: "Tort", ru: "Торт", en: "Celebration Cake" },
+    description: {
+      uz: "Qavatli shirin tort, shamlar, lentalar va malina — tug‘ilgan kun uchun",
+      ru: "Многоярусный торт со свечами, лентами и малиной — для дня рождения",
+      en: "A tiered cake with candles, ribbons and raspberries — for a birthday party",
+    },
+    occasion: "birthday",
+    fonts: { heading: "yeseva", body: "manrope" },
+    // "Make a wish" (spec §10.21): peach, cream and raspberry. deco: raspberry, gold, pistachio, peach (art and sprinkles).
+    tokens: {
+      bg: "#FFF3E6", surface: "#FFFCF7", soft: "#FFE6DA", ink: "#4A1A2C", muted: "#7A4F5C",
+      accent: "#A81E50", accentInk: "#FFF8F0", line: "#F2D3C2",
+      heroBg: "#FFEBDD", heroInk: "#4A1A2C", heroAccent: "#A81E50",
+      deco: ["#B8245A", "#D9A441", "#9CC3AB", "#F6A98B"],
+    },
+    shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 40px -28px rgba(126,20,64,.45)" },
+    envelope: { paper: "#FFD6C4", paperDeep: "#FBC3AB", flap: "#FFE6DA", seal: "#FFFCF7", sealDeep: "#F2D3C2", sealInk: "#A81E50", sealShape: "round" },
   },
 ] as const satisfies readonly InvitationTemplate[];
 
@@ -247,32 +368,33 @@ export function getInvitationTemplate(id: string | undefined): InvitationTemplat
   return invitationTemplates.find((template) => template.id === id) ?? invitationTemplates[0];
 }
 
-/** The registry in catalogue order, filtered by recommended event type. */
+/** The registry in catalogue order: every design, or only the designs made for one event type. */
 export function templatesFor(eventType: InvitationEventType | "all"): InvitationTemplateEntry[] {
   return [...invitationTemplates]
-    .filter((template) => eventType === "all" || (template.recommendedFor as readonly InvitationEventType[]).includes(eventType))
+    .filter((template) => eventType === "all" || template.occasion === eventType)
     .sort((a, b) => a.order - b.order);
 }
 
 /** The three designs shown first for each event ("Tavsiya etamiz"), in the order the Product Owner chose. */
 export const recommendedOrder: Readonly<Record<InvitationEventType, readonly InvitationTemplateId[]>> = {
   wedding: ["atlas", "botanical", "heritage"],
-  birthday: ["confetti", "night", "editorial"],
+  birthday: ["confetti", "editorial", "cake"],
+  // Hidden types are no longer offered; old drafts of them keep these designs.
   family: ["heritage", "botanical", "minimal"],
-  corporate: ["summit", "minimal", "editorial"],
-  graduation: ["campus", "confetti", "minimal"],
-  newyear: ["night", "confetti", "editorial"],
-  genderparty: ["confetti", "minimal", "botanical"],
+  corporate: ["summit"],
+  graduation: ["campus"],
+  newyear: ["night", "archa", "frost"],
+  genderparty: ["balloons", "cloudlet", "lullaby"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
   return recommendedOrder[eventType].map(getInvitationTemplate);
 }
 
-/** Every design once; the recommended ones for the event come first. */
+/** The designs of one event type, recommended first; without a type, every design. */
 export function catalogueOrder(eventType?: InvitationEventType): InvitationTemplateEntry[] {
-  const first = eventType ? recommendedTemplates(eventType) : [];
-  return [...first, ...templatesFor("all").filter((template) => !first.includes(template))];
+  const first = eventType ? recommendedTemplates(eventType).filter((template) => template.occasion === eventType) : [];
+  return [...first, ...templatesFor(eventType ?? "all").filter((template) => !first.includes(template))];
 }
 
 const fontStacks: Record<TemplateFontKey, string> = {
@@ -290,8 +412,13 @@ const fontStacks: Record<TemplateFontKey, string> = {
   nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
   comforter: 'var(--font-comforter), "Comforter", var(--font-cormorant), Georgia, cursive',
+  yeseva: 'var(--font-yeseva), "Yeseva One", Georgia, "Times New Roman", serif',
   oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
+  cormorantInfant: 'var(--font-cormorant-infant), "Cormorant Infant", Georgia, "Times New Roman", serif',
+  marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
+  tenorSans: 'var(--font-tenor), "Tenor Sans", "Optima", system-ui, sans-serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
+  unbounded: 'var(--font-unbounded), "Unbounded", var(--font-sans), system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
 

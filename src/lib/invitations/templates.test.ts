@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { invitationEventTypes, invitationLocales } from "./draft";
+import { invitationEventTypes, invitationLocales, offeredEventTypes } from "./draft";
 import { catalogueOrder, getInvitationTemplate, invitationTemplates, isInvitationTemplateId, recommendedOrder, templatesFor, templateStyle } from "./templates";
 
 // WCAG 2.x relative luminance and contrast ratio.
@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 10 templates in catalogue order", () => {
+test("the registry holds the 16 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 10);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -27,17 +27,20 @@ test("every template has names and descriptions in uz, ru and en and recommended
       assert.ok(template.name[locale].trim(), `${template.id} name.${locale}`);
       assert.ok(template.description[locale].trim(), `${template.id} description.${locale}`);
     }
-    assert.ok(template.recommendedFor.length > 0, `${template.id} recommendedFor`);
+    assert.ok(invitationEventTypes.includes(template.occasion), `${template.id} occasion`);
   }
 });
 
-test("every event type is recommended by at least 2 templates (the catalogue filter shows ≥ 3 in practice)", () => {
-  for (const type of invitationEventTypes) {
-    assert.ok(templatesFor(type).length >= 2, type);
-  }
-  assert.equal(templatesFor("corporate").length, 4);
-  assert.equal(templatesFor("all").length, 10);
-  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
+test("designs are not shared: each belongs to exactly one event type", () => {
+  const owned = invitationEventTypes.flatMap((type) => templatesFor(type).map((template) => template.id));
+  assert.equal(owned.length, invitationTemplates.length);
+  assert.equal(new Set(owned).size, invitationTemplates.length);
+  assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
+  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
+  assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -124,10 +127,40 @@ test("other text pairs used by the templates meet AA", () => {
     ["atlas sand on footer", "#E9D6A6", "#4A0C1A", 4.5],
     ["atlas saffron link on footer", "#F6C85A", "#4A0C1A", 4.5],
     ["atlas seal initials", "#3A0812", "#E8A21E", 4.5],
+    // frost: kicker and names on the sky behind them, seal initials, window hint
+    ["frost ice ink on the sky", "#24557F", "#C6DAEC", 4.5],
+    ["frost names on the sky", "#122A45", "#C6DAEC", 4.5],
+    ["frost seal initials", "#FFFFFF", "#2E5882", 4.5],
+    ["frost hint on the pane", "#12304F", "#96B8D6", 4.5],
     // nikoh: champagne ink on the lace white and the seal
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
     ["nikoh champagne ink on seal edge", "#775C2B", "#E9DCBE", 4.5],
+    // cloudlet: pink and blue inks on the white cards and washes, "?" seal
+    ["cloudlet pink ink on white", "#A63A62", "#FFFFFF", 4.5],
+    ["cloudlet blue ink on white", "#336395", "#FFFFFF", 4.5],
+    ["cloudlet pink ink on pink wash", "#A63A62", "#FBE3EA", 4.5],
+    ["cloudlet blue ink on blue wash", "#336395", "#E0EEFC", 4.5],
+    ["cloudlet ink on pink cloud", "#38335E", "#F0A3BC", 4.5],
+    ["cloudlet ink on blue cloud", "#38335E", "#98C0EA", 4.5],
+    // balloons: the two ends of the pink-to-blue gradient, the footer and the intro hint
+    ["balloons pink ink on bg", "#A82664", "#FBF6F8", 4.5],
+    ["balloons blue ink on bg", "#1F579E", "#FBF6F8", 4.5],
+    ["balloons footer link", "#FFC7DB", "#231F4E", 4.5],
+    // lullaby: countdown moons, the map button's three stops, the seal and the hint
+    ["lullaby ink on blush moon", "#161B3A", "#D98CA5", 4.5],
+    ["lullaby ink on sky moon", "#161B3A", "#7FAEDB", 4.5],
+    ["lullaby ink on map button", "#161B3A", "#F6C3CF", 4.5],
+    ["lullaby seal initials", "#161B3A", "#F3DFB0", 4.5],
+    ["lullaby muted on window", "#BEC2DC", "#2A3470", 4.5],
+    // archa: the greeting card is cream with its own dark inks; seal initials on the red bauble
+    ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
+    ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
+    ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
+    // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
+    ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
+    ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],
+    ["cake raspberry on soft", "#A81E50", "#FFE6DA", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
@@ -166,12 +199,12 @@ test("templateStyle exposes the token contract as CSS custom properties", () => 
   assert.equal(style["--t-env-seal-ink"], "#17233F");
 });
 
-test("each event type has 3 distinct recommended designs made for it", () => {
-  for (const type of invitationEventTypes) {
+test("each offered event type has 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
+  for (const type of offeredEventTypes) {
     const ids = recommendedOrder[type];
     assert.equal(new Set(ids).size, 3, type);
-    for (const id of ids) assert.ok(templatesFor(type).some((template) => template.id === id), `${type}: ${id}`);
+    for (const id of ids) assert.equal(getInvitationTemplate(id).occasion, type, `${type}: ${id}`);
     assert.deepEqual(catalogueOrder(type).slice(0, 3).map((template) => template.id), ids);
-    assert.equal(new Set(catalogueOrder(type)).size, invitationTemplates.length);
+    assert.ok(catalogueOrder(type).every((template) => template.occasion === type), type);
   }
 });

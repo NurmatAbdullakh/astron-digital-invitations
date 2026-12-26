@@ -1210,3 +1210,165 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
 | 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
+
+### 10.16 `cloudlet`: «Two skies» (Bulutcha / Облачко) — TASK-ASTRON-TEMPLATE-CLOUDLET-001
+
+**Concept.** A gender reveal as a soft paper sky: pink on the left, blue on the right, neither winning. A hot-air balloon with both colours carries a "?" medallion, a nursery mobile of stars, hearts and a gold moon hangs above, and layered paper clouds fill the bottom. Tender and airy; no answer is shown anywhere.
+
+**Palette.** page `#FBF8FD`, white cards, ink `#38335E`, muted `#605C80`, accent lavender `#6A5396` (where the two colours meet), pink ink `#A63A62` and blue ink `#336395` (both ≥ 4.5:1 on white and on their washes), art pink `#F0A3BC`, blue `#98C0EA`, gold `#C9A45C`.
+
+**Type.** Cormorant Infant (question, headings, numerals; Latin, Cyrillic incl. Ў Қ Ғ Ҳ, U+02BB) and Marck Script (parents' names; Latin and Cyrillic, no U+02BB so ‘ is shown; Қ Ғ Ҳ fall back to Cormorant Infant), with Manrope for small labels.
+
+**Hero.** 390 px: mobile, balloon, kicker, the question in a pink-to-blue gradient, names, pink month · large day · blue year, weekday, time and venue, cloud bank. 1280 px: the same column sized by screen height, wider mobile and side clouds.
+
+**Intro (signature moment).** A pink and a blue cloud bank cover the screen around a "?" seal; they drift apart and pink and blue dots fall.
+
+**Motion.** The balloon rises and floats, the mobile sways, side clouds drift, gold glints twinkle; paused off screen, all off with `prefers-reduced-motion`.
+
+**Sections.** White cards crowned with puffs (message, place); the day in a ring of little clouds; countdown in pink and blue clouds; closing with a pink and a blue bootie and the initials; a garland of stars and hearts as divider; the cloud bank in the footer.
+
+**Art.** `docs/design/templates-v2/generate-cloudlet-art.mjs` → `public/templates/cloudlet/` (≈ 94 KB raw).
+
+**Self-critique** (2 rounds; 390, 360, 1280): 1 — visible bar under the card crowns, grid-like intro curtains, pom-pom date ring, small question; 2 — fixed.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotion | 9 |
+| Typography | 8 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/cloudlet-{390,1280}.jpg`.
+
+### 10.17 `balloons`: "The big reveal" (Sharlar / Шары) — TASK-ASTRON-TEMPLATE-BALLOONS-001
+
+**Occasion.** Gender reveal party only.
+
+**Concept.** A studio set for the reveal: glossy latex balloons, pink on the left and blue on the right, and one giant pearl balloon that keeps the secret behind a gold foil question mark. Bold modern type, no babies, storks or clip-art. Unlike `confetti` (flat cut paper, cream and coral) everything here is glossy, dimensional and built on the pink–blue duet.
+
+**Palette.** pearl `#FBF6F8` (page), white `#FFFFFF` (cards), soft `#F3ECF7`, ink `#231F4E`, muted `#5C5878`, violet `#5B3FA0` (accent, neutral between the two sides; all ≥ 4.5:1). The title and date numeral run a gradient `#A82664` → `#5B3FA0` → `#1F579E` (both ends ≥ 4.5:1 on the page). Pink `#F06AA0`, blue `#5C9BE6` and gold `#C9A24A` are art only.
+
+**Type.** Unbounded (names, headings, numerals) with Manrope (details). Both Latin and Cyrillic; the Uzbek turned comma falls back to U+2018.
+
+**Hero.** 390 px: balloon garland across the top, kicker, the reveal balloon in a ring of confetti, parents' names, title, date pill, time and venue, balloon clusters in the lower corners. 1280 px: a wide garland drawn separately (no tiling seams), the same centred column sized by screen height, large clusters at both sides.
+
+**Intro (signature moment).** In a deep indigo evening the reveal balloon breathes; on tap (or after 2.8 s) it swells, pops into pink and blue confetti and the night fades to the invitation.
+
+**Motion.** Garland drops, clusters rise, the balloon springs in and floats (paused off screen); blocks bounce in. All off with `prefers-reduced-motion`.
+
+**Sections.** Message card under three balloons; giant gradient day; countdown in pink, blue and pearl balloons; place card; two balloons tied with a gold bow at the close; curling-ribbon dividers; indigo confetti footer.
+
+**Art.** `docs/design/templates-v2/generate-balloons-art.mjs` → `public/templates/balloons/` (about 111 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Confetti burst crossed the kicker and crowded the names; lower clusters too small | — |
+| 2 | Phone garland tiled with seams on desktop: added a wide drawing | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/balloons-{390,1280}.jpg`.
+
+### 10.18 `lullaby`: "Night nursery" (Alla / Колыбельная / Lullaby) — gender reveal
+
+**Concept.** The quiet night before the secret is out: a stork crosses a crescent moon carrying a bundle that is half blush, half sky, with a question mark. Stars hang from threads like a cot mobile and a cradle rocks on the clouds. Calm and premium, not a balloon party.
+
+**Palette.** night `#101634` (page), card `#192148`, ink `#F6F0E6`, muted `#BEC2DC`, blush `#F2B8C6` (accent), sky `#A9CFF0`, moon gold `#EBCF93`, hero `#0E1430`. Ink on night ≈ 15:1, muted ≈ 10:1, blush ≈ 10:1; `#161B3A` on the blush and sky countdown moons ≥ 7:1.
+
+**Type.** Cormorant Garamond (italic names and headings, title in a blush-to-sky gradient), Manrope (labels). Latin and Cyrillic; Manrope lacks U+02BB, so it falls back to U+2018.
+
+**Hero.** 390 px: mobile of stars, moon with the stork, kicker, names, title, date between hairlines, time and venue, then cloud banks and the cradle. 1280 px: the same column, sized by screen height.
+
+**Intro (signature moment).** A blush cloud and a sky cloud meet around a full-moon seal; they part and blush, sky and gold stars fall.
+
+**Motion.** The stork flies in and then glides, the cradle rocks, the mobile sways, stars twinkle (paused off screen). All off with `prefers-reduced-motion`.
+
+**Sections.** Message in an arched nursery window under the moon; date card; countdown in blush and sky moons; place card with a two-colour map button; the cradle above the signature; strings of stars as dividers; clouds in the footer.
+
+**Art.** `docs/design/templates-v2/generate-lullaby-art.mjs` → `public/templates/lullaby/` (about 49 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800, ru and uz, two rounds). Round 1: clipped cloud tops and footer clouds, a grey halo in the crescent. Round 2: intro curtain edge read as a column of beads, stork crowded the catalogue thumb. All fixed. Scores: richness 8.5, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8, mobile 9.
+
+
+### 10.19 `frost`: "First frost" (Qirov / Иней) — TASK-ASTRON-TEMPLATE-FROST-001
+
+**Concept.** A New Year greeting seen through a winter window: layered six-fold snowflakes, silver-white on an ice-blue sky, hoarfrost growing from the corners, frosted firs in the snow. Quiet luxury: no red, no toys. Unlike `night` it is light, crisp and daytime. A greeting shows only the sender and the text: no date, time or venue.
+
+**Palette** (contrast in `templates.test.ts`): page `#EEF4F9`, card `#FFFFFF`, soft `#E2ECF4`, ink `#122A45`, muted `#4A5E74`, deep ice `#24557F` (small caps, title), line `#C9D8E6`; silver `#9FB4C8`, ice `#CFE3F2`, steel `#5B86AE` (art only).
+
+**Type.** Tenor Sans (names, headings; Latin and Cyrillic; no U+02BB, so ‘ is shown), Cormorant italic (title, message), Manrope (labels).
+
+**Hero.** 390 px: ferns of hoarfrost in both top corners, flakes on silver threads, one great crystal, kicker, names, title, firs in drifts. 1280 px: the same centred column with wider ferns, threads and horizon.
+
+**Intro (signature moment).** A frosted window pane lies over the greeting under a crystal seal with the initials; a warm "breath" melts a round hole until the whole greeting is clear.
+
+**Motion.** The crystal forms and then turns very slowly, the frost creeps in from the corners, threads sway, flakes fall; blocks come into focus on scroll. Paused off screen; all off with `prefers-reduced-motion`.
+
+**Sections.** Frosted-glass letter with frost in two corners; the crystal in a deep-ice medallion at the close; crystal dividers; snowfield footer.
+
+**Art.** `docs/design/templates-v2/generate-frost-art.mjs` → `public/templates/frost/` (about 71 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800; ru, uz long names).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Invalid crystal SVG (great flake missing) | Richness 8, Originality 8, Emotion 8, Typography 8, Composition 7, Craft 8, Mobile 8 |
+| 2 | Deeper sky and crystal edge; taller, denser firs; footer seam | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/frost-{390,1280}.jpg`.
+
+### 10.20 `archa`: "New Year by the fir" (Archa / Ёлка / Fir tree)
+
+**Concept.** A warm family New Year card: fir boughs heavy with glass baubles, a gold garland of lights, pine cones, rowan berries and wrapped gifts in a snow drift. It is a greeting (`newyear` only): sender and text, no date or venue. Unlike `night` (a sky with lanterns) it is indoors, close and tactile.
+
+**Palette.** fir `#0F2B21` (page), surface `#163627`, soft `#0B231A`, cream text `#FBF0D8`, muted `#C3CBB4`, gold `#F0C46A`, bauble red `#B4232C`, jade `#1F7A5A`. The message card is cream `#FBF1DC` with ink `#3A1A12` (13:1) and red `#8E1B22` (≥ 4.5:1). Token pairs are covered by the contrast test.
+
+**Type.** Yeseva One (the wish, message and closing line), Great Vibes (sender names), Manrope (labels). All Latin and Cyrillic. The turned comma U+02BB falls back to U+2018.
+
+**Hero.** The wish (title) is the headline and the sender signs under it. 390 px: the fir swag with hanging baubles and lights on top, the wish in gold foil, the signature, then boughs and gifts. 1280 px: the swag repeats across the width, with corner boughs at both sides of the gifts. Short screens scale the whole column by height.
+
+**Intro (signature moment).** A dark evening: the glow comes up around a red glass bauble with the sender's initial, swaying on its thread. It is drawn up and the warm room appears while snow and gold flecks fall.
+
+**Motion.** The swag drops in, the text rises line by line, the two light layers twinkle in turn and pause off screen. All off with `prefers-reduced-motion`.
+
+**Sections.** A cream greeting card with a gold double frame, a bauble and a fir bough; sprig dividers; the monogram in a fir wreath with a red bow; three baubles in the footer. Date, countdown and place never render for a greeting.
+
+**Art.** `docs/design/templates-v2/generate-archa-art.mjs` → `public/templates/archa/`.
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Wish too small for a headline; short screens cut the gifts; the bough crowded the message | — |
+| 2 | Mirrored corners had baubles hanging upwards; the gift bed had hard edges on desktop | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+### 10.21 `cake` — «Celebration Cake» (Tort / Торт) — TASK-ASTRON-TEMPLATE-CAKE-001
+
+| | |
+|---|---|
+| Mood | A birthday party from a good patisserie: cheerful, glossy, for children and adults. |
+| Concept | Unlike `confetti` (flat cut paper, balloons) this is one tall, dimensional cake with buttercream, glaze, piping, raspberries and satin. |
+| Signature moment | A striped cake box tied with a raspberry bow: the bow comes off, the ribbons slide away, the lid lifts and sprinkles fall. Then the four tiers stack and the candles light. |
+| Age | An entered age (or one found in the title) stands on the cake as number candles; without it, five striped candles. |
+| Composition, 390 px | Raspberry frosting from the top edge → kicker, name, title → cake with side ribbons → date pill, weekday and time, venue. |
+| Composition, 1280 px | Two columns: name and facts left, cake right; sized by screen height. |
+| Ambient motion | Flickering flames; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): peach `#FFEBDD` / cream `#FFFCF7`, raspberry `#A81E50` (names, accent), ink `#4A1A2C`, muted `#7A4F5C`; gold `#D9A441`, pistachio `#9CC3AB`, peach `#F6A98B` (art only).
+
+**Type:** Yeseva One (name, headings, numerals; Latin and Cyrillic; ‘ stands in for U+02BB) with Manrope.
+
+**Art:** `docs/design/templates-v2/generate-cake-art.mjs` → `public/templates/cake/`, about 98 KB raw.
+
+**Sections:** message on an iced card with a bow; the day on a scalloped doily; countdown as four little iced cakes with candles; place card as a gift box; a slice and the signature at the close; berries and sprinkles in the footer.
+
+**Self-critique** (2 rounds; 390, 1280, catalogue card): 1 — side streamers read as crossed wires, the number candle's flame touched the title; 2 — satin ribbons, more space over the cake, dividers made visible, intro bow moved clear of the seal.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 8 | 9 | 8 | 9 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/cake/`.

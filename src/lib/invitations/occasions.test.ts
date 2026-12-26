@@ -18,7 +18,7 @@ test("every occasion has a name in every language and 3 distinct designs", () =>
     for (const locale of invitationLocales) assert.ok(occasionName(occasion, locale).trim());
     assert.equal(new Set(occasionTemplates(occasion).map((template) => template.id)).size, 3, occasionKey(occasion));
     for (const template of occasionTemplates(occasion)) {
-      assert.ok((template.recommendedFor as readonly string[]).includes(occasion.type), `${occasionKey(occasion)}: ${template.id}`);
+      assert.equal(template.occasion, occasion.type, `${occasionKey(occasion)}: ${template.id}`);
     }
   }
   assert.deepEqual(occasions.map((item) => occasionName(item, "uz")), ["To‘y", "Tug‘ilgan kun", "Yangi yil tabrigi", "Gender party"]);

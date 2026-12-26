@@ -45,9 +45,10 @@ export default async function TemplatePreviewPage({
   if (!isLocale(locale) || !isInvitationTemplateId(template)) notFound();
   const t = labels[locale];
   const selected = getInvitationTemplate(template);
-  const recommended = (selected.recommendedFor as readonly InvitationEventType[]).filter((item) => isOffered(item) && (item !== "newyear" || newYearOpen()));
-  // The event the guest chose (`category` is the older name). Without one the sample uses the first recommended event.
-  const chosen = toEventType(query.type ?? query.category);
+  const recommended = [selected.occasion].filter((item) => isOffered(item) && (item !== "newyear" || newYearOpen()));
+  // The event the guest chose (`category` is the older name). A design is made for one event, so another type is ignored.
+  const asked = toEventType(query.type ?? query.category);
+  const chosen = asked === selected.occasion ? asked : undefined;
   const category = chosen ?? showcaseType(selected);
   const subtype = toSubtype(chosen, query.subtype);
   const src = toSourceCode(query.src);
@@ -69,7 +70,7 @@ export default async function TemplatePreviewPage({
           <ul className="template-chips" aria-label={recommendedLabel[locale]}>
             {recommended.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventTypeNames[locale][type]}</li>)}
           </ul>
-          <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen, src, subtype)}>{t.use} <span aria-hidden="true">↗</span></Link>
+          <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen ?? recommended[0], src, subtype)}>{t.use} <span aria-hidden="true">↗</span></Link>
           <Link className="template-detail-secondary" href={back}>{t.back}</Link>
         </div>
       </section>
