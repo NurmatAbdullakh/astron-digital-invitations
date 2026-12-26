@@ -1150,3 +1150,63 @@ Supersedes §4.8.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/campus-{390,1280,intro-390}.jpg`.
+
+### 10.14 `atlas` — «Atlas» (Margilan silk)
+
+A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level as the v2 set.
+
+| | |
+|---|---|
+| Mood | A modern Uzbek wedding: festive silk, calm ivory card, gold hairlines. Celebratory, not kitsch. |
+| References in words (nothing copied) | Margilan khan-atlas and adras: warp-dyed silk whose edges blur along the thread; ram's-horn, comb and almond-lozenge motifs; silk tassels. Every motif is drawn from scratch. |
+| Signature moment | Six lengths of ikat silk cover the screen around a gold diamond seal with the initials; they part like warp threads, alternately up and down. |
+| Composition, 390 px | Full-bleed silk → ivory card (306 design px) whose top and bottom run out into threads → ikat medallion → kicker, names, title, composed date, time and venue → two tassels. A wine halo keeps the silk quiet around the card. |
+| Composition, 1280 px | The same card at 380 design px; the silk sinks into shadow towards the sides. |
+| Ambient motion | A slow sheen across the silk and swaying tassels; paused off screen. |
+
+**Palette** (contrast in `templates.test.ts`): pomegranate `#8E1830` (accent), deep wine `#4E0E1E` (names), ink `#2A1418`, muted `#6A5450`, ivory `#F8F1E4` / card `#FFFAF0`, emerald `#0F6B4F` (title, time) and `#0C4334` (countdown), saffron `#E8A21E` (silk, seal), gold ink `#7A5A1E` (small caps).
+
+**Type:** Oranienbaum (names, headings, numerals; Latin and Cyrillic with Ў Қ Ғ Ҳ; no U+02BB, so ‘ is shown) with Manrope.
+
+**Art:** `docs/design/templates-v2/generate-atlas-art.mjs` → `public/templates/atlas/` (silk, band, fray, medallion, rule, tassel, paper): ≈ 64 KB raw. The ikat effect is built thread by thread: each warp column has its own slip and bleeding tips.
+
+**Sections:** message between two silk ribbons; large date numeral; countdown in gold diamonds on emerald silk; place under a ribbon; initials in a woven diamond; pomegranate footer.
+
+**Self-critique** (3 rounds; 390, 360, 1280): 1 — the silk competed with the card, small monogram; 2 — a hairline above the card (tile wrap), abrupt intro with a blank page behind it; 3 — fixed, confirmed on screenshots.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotion | 9 |
+| Typography (hierarchy, readability) | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/atlas/`.
+
+### 10.15 `nikoh`: "Ivory lace" (Nikoh / Никох) — TASK-ASTRON-TEMPLATE-NIKOH-001
+
+**Concept.** A classic ivory wedding drawn as fine linework: the bride's lace, strung pearls, two champagne-gold rings, white peonies and jasmine. Much white space, no religious text. Unlike `botanical` there is no watercolour and no letter card; unlike `minimal` there is ornament and material.
+
+**Palette.** ivory `#F8F4EC` (page), lace white `#FFFDF8` (cards), ink `#3A3228`, muted `#675D4E`, champagne ink `#775C2B` (≥ 4.5:1 on ivory, lace white and soft `#F1EADB`), champagne thread `#CBB284` (art only). Large names and numerals use a foil gradient between `#6B5122` and `#A38444` (≥ 3:1).
+
+**Type.** Comforter (script, names and headings), Oranienbaum (numerals, caps, message), Manrope (small labels). All Latin and Cyrillic. Neither display face has U+02BB (the turned comma falls back to U+2018) or Uzbek Қ Ғ Ҳ (the browser takes them from Cormorant Garamond).
+
+**Hero.** 390 px: a scalloped lace edging hangs from the top; rings, kicker, names, title, month over a large day, time and venue; jasmine trails at both sides and a peony garland below. 1280 px: the same column, sized by screen height, with corner sprays added.
+
+**Intro (signature moment).** A tulle veil with a lace hem covers the invitation under a pearl-ringed monogram; it lifts away upwards and jasmine blossoms fall.
+
+**Motion.** The lace drapes down, the text rises line by line, the garland blooms in; small glints twinkle on the hero and pause off screen. All off with `prefers-reduced-motion`.
+
+**Sections.** Lace-edged letter with a white spray; the day inside a lace medallion; countdown in lace rounds; place card under a pearl swag; monogram medallion at the close; pearl swags as dividers.
+
+**Art.** `docs/design/templates-v2/generate-nikoh-art.mjs` → `public/templates/nikoh/` (about 158 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
+| 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
