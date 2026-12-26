@@ -1372,3 +1372,32 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 9 | 8 | 9 | 8 | 9 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/cake/`.
+
+### 10.22 `neon` — «Neon Night» (Neon / Неон) — TASK-ASTRON-TEMPLATE-NEON-001
+
+| | |
+|---|---|
+| Mood | A grown-up birthday night: neon tubes on a dark brick wall, a mirror ball, coloured light. |
+| Concept | Unlike `confetti` (cut paper), `editorial` (a magazine) and `cake` (patisserie), this is a lit night wall where every element is a sign. |
+| Signature moment | A dark room: a tube sign flickers on around the initials; on opening it surges, the view walks through it and coloured spots fall. |
+| Age | An entered age (or one found in the title) glows inside a ring of bulbs; without it, two cocktails clink. |
+| Composition, 390 px | Mirror ball → neon frame with kicker, name, title → age ring with bolt and heart → marquee with date, time, venue → glossy floor. |
+| Composition, 1280 px | Two columns: sign and marquee left, ball and ring right; sized by screen height. |
+| Envelope | The sign intro above (`EnvelopeIntro` variant `neon`), with a round seal holding the initials. |
+| Ambient motion | Tubes switch on in turn, the ball sways, beams breathe; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast): wall `#140A24`, ink `#FFF3FA` (17.7:1), muted `#C8B5DD` on card `#281346` (8.7:1), accent magenta `#FF6FCB` (7.6:1, also under `#1A0726` button text), cyan `#9EF3FF` on card (13.1:1), amber `#FFE7B0` on marquee `#1B0C30` (15.2:1); `#FF3DBB`, `#38E8FF`, `#FFC247` for tubes.
+
+**Type:** Pacifico (names, headings; Latin and Cyrillic; ‘ stands in for U+02BB), Monoton (digits only), Manrope (body) and Unbounded (labels).
+
+**Art:** `docs/design/templates-v2/generate-neon-art.mjs` → `public/templates/neon/`, about 101 KB raw.
+
+**Sections:** the wish under clinking glasses; a giant neon day; countdown as four coloured tubes; an amber place sign with an arrow; a neon heart and the signature; the dance floor in the footer.
+
+**Self-critique** (2 rounds; 390, 1280, catalogue card): 1 — on desktop the mirror ball crowded the age ring, floor reflections read as blobs; 2 — ball raised, reflections narrowed.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/neon/`.

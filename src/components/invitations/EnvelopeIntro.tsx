@@ -48,17 +48,19 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * glass bauble with the initials, then the bauble is drawn up and the warm room appears.
  * `variant="cakebox"` (cake): a striped patisserie box tied with a satin ribbon; the bow comes off,
  * the ribbons slide away and the lid lifts.
+ * `variant="neon"` (neon): a dark room where a tube sign flickers on around the initials; it surges
+ * and the view walks through it.
  * `variant="loom"` (atlas): six hanging lengths of ikat silk; they slide apart like warp threads
  * on a loom, alternately up and down, around a gold diamond seal.
  * `variant="cover"` (editorial v2): the closed magazine; its front cover (`cover`) flips open on the spine.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper" | "badge" | "scroll" | "loom" | "veil" | "cakebox" | "bauble" | "frost" | "clouds" | "pop" | "moon"; cover?: ReactNode }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper" | "badge" | "scroll" | "loom" | "veil" | "cakebox" | "bauble" | "frost" | "clouds" | "pop" | "moon" | "neon"; cover?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "cakebox" ? { wait: 2400, open: 1800 } : variant === "bauble" ? { wait: 2800, open: 1900 } : variant === "frost" ? { wait: 2600, open: 2000 } : variant === "moon" ? { wait: 2600, open: 1800 } : variant === "pop" ? { wait: 2800, open: 1900 } : variant === "clouds" ? { wait: 2600, open: 2000 } : variant === "veil" ? { wait: 2600, open: 2000 } : variant === "loom" ? { wait: 2400, open: 1900 } : variant === "scroll" ? { wait: 2600, open: 2300 } : variant === "badge" ? { wait: 2800, open: 2100 } : variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "neon" ? { wait: 2700, open: 1700 } : variant === "cakebox" ? { wait: 2400, open: 1800 } : variant === "bauble" ? { wait: 2800, open: 1900 } : variant === "frost" ? { wait: 2600, open: 2000 } : variant === "moon" ? { wait: 2600, open: 1800 } : variant === "pop" ? { wait: 2800, open: 1900 } : variant === "clouds" ? { wait: 2600, open: 2000 } : variant === "veil" ? { wait: 2600, open: 2000 } : variant === "loom" ? { wait: 2400, open: 1900 } : variant === "scroll" ? { wait: 2600, open: 2300 } : variant === "badge" ? { wait: 2800, open: 2100 } : variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -113,6 +115,8 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
             <div className="ar-night"><i className="ar-night-glow" /><i className="ar-night-thread" /></div>
           ) : variant === "cakebox" ? (
             <div className="box-lid"><i className="box-ribbon box-ribbon--v" /><i className="box-ribbon box-ribbon--h" /><i className="box-bow" /></div>
+          ) : variant === "neon" ? (
+            <div className="nn-room"><i /></div>
           ) : variant === "door" ? (
             <>
               <div className="door-light" />
