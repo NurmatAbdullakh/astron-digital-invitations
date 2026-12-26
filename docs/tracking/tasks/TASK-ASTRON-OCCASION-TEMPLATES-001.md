@@ -2,7 +2,7 @@
 id: TASK-ASTRON-OCCASION-TEMPLATES-001
 title: Own designs for each occasion - no design shared between events
 feature: catalogue-journey
-status: IN_PROGRESS
+status: IN_REVIEW
 priority: HIGH
 assignee: FRONTEND_ENGINEER
 sprint: SPRINT-001
@@ -23,8 +23,10 @@ In the MVP one design was offered for several events. Now every design is made f
 - [x] A design page and `/create` accept only the design's own event; another event goes back to that event's designs.
 - [x] Existing ids stay valid for drafts and published invitations; hidden types (family, corporate, graduation) keep their old designs.
 - [x] Wedding (5): atlas, nikoh, botanical, heritage, minimal. Birthday: confetti, editorial. New Year: night.
-- [ ] New art-directed designs so each offered event has at least 3 of its own: 1 birthday, 2 New Year, 3 gender party.
-- [ ] `npm run validate`, unit tests and build pass.
+- [x] New art-directed designs so each offered event has at least 3 of its own: cake (birthday); frost, archa (New Year); cloudlet, balloons, lullaby (gender party).
+- [x] `npm run validate`, unit tests (100) and build pass.
 
 ## Handoff notes
 - Wedding sides use only wedding designs (night replaced by minimal for groom and groomsmen).
+- Six art-director runs in parallel worktrees, merged here. Lullaby's intro variant renamed `clouds` → `moon` (cloudlet uses `clouds`); archa and cake share one Yeseva One font loader.
+- Not checked: a real phone, intros on a published invitation, reduced motion.

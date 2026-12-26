@@ -1243,7 +1243,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/cloudlet-{390,1280}.jpg`.
 
-### 10.16 `balloons`: "The big reveal" (Sharlar / Шары) — TASK-ASTRON-TEMPLATE-BALLOONS-001
+### 10.17 `balloons`: "The big reveal" (Sharlar / Шары) — TASK-ASTRON-TEMPLATE-BALLOONS-001
 
 **Occasion.** Gender reveal party only.
 
@@ -1272,7 +1272,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/balloons-{390,1280}.jpg`.
 
-### 10.16 `lullaby`: "Night nursery" (Alla / Колыбельная / Lullaby) — gender reveal
+### 10.18 `lullaby`: "Night nursery" (Alla / Колыбельная / Lullaby) — gender reveal
 
 **Concept.** The quiet night before the secret is out: a stork crosses a crescent moon carrying a bundle that is half blush, half sky, with a question mark. Stars hang from threads like a cot mobile and a cradle rocks on the clouds. Calm and premium, not a balloon party.
 
@@ -1293,7 +1293,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 **Self-critique** (390 × 844 and 1280 × 800, ru and uz, two rounds). Round 1: clipped cloud tops and footer clouds, a grey halo in the crescent. Round 2: intro curtain edge read as a column of beads, stork crowded the catalogue thumb. All fixed. Scores: richness 8.5, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8, mobile 9.
 
 
-### 10.16 `frost`: "First frost" (Qirov / Иней) — TASK-ASTRON-TEMPLATE-FROST-001
+### 10.19 `frost`: "First frost" (Qirov / Иней) — TASK-ASTRON-TEMPLATE-FROST-001
 
 **Concept.** A New Year greeting seen through a winter window: layered six-fold snowflakes, silver-white on an ice-blue sky, hoarfrost growing from the corners, frosted firs in the snow. Quiet luxury: no red, no toys. Unlike `night` it is light, crisp and daytime. A greeting shows only the sender and the text: no date, time or venue.
 
@@ -1320,7 +1320,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/frost-{390,1280}.jpg`.
 
-### 10.16 `archa`: "New Year by the fir" (Archa / Ёлка / Fir tree)
+### 10.20 `archa`: "New Year by the fir" (Archa / Ёлка / Fir tree)
 
 **Concept.** A warm family New Year card: fir boughs heavy with glass baubles, a gold garland of lights, pine cones, rowan berries and wrapped gifts in a snow drift. It is a greeting (`newyear` only): sender and text, no date or venue. Unlike `night` (a sky with lanterns) it is indoors, close and tactile.
 
