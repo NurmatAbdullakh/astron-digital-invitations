@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 11 templates in catalogue order", () => {
+test("the registry holds the 16 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 11);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -37,7 +37,10 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.equal(new Set(owned).size, invitationTemplates.length);
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
-  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["balloons"]);
+  assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {

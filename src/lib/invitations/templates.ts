@@ -384,7 +384,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   corporate: ["summit"],
   graduation: ["campus"],
   newyear: ["night", "archa", "frost"],
-  genderparty: ["lullaby", "balloons", "cloudlet"],
+  genderparty: ["balloons", "cloudlet", "lullaby"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
