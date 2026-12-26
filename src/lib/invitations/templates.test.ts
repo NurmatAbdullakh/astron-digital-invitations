@@ -150,6 +150,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["lullaby ink on map button", "#161B3A", "#F6C3CF", 4.5],
     ["lullaby seal initials", "#161B3A", "#F3DFB0", 4.5],
     ["lullaby muted on window", "#BEC2DC", "#2A3470", 4.5],
+    // archa: the greeting card is cream with its own dark inks; seal initials on the red bauble
+    ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
+    ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
+    ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
