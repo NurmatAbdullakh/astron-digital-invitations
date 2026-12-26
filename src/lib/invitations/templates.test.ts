@@ -40,7 +40,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
   assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
-  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "bowtie"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy", "bowtie"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -157,6 +157,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
     ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
     ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
+    // teddy: the label, buttons, footer link and intro hint
+    ["teddy ink on felt", "#4A3024", "#FFF9F0", 4.5],
+    ["teddy toffee on felt", "#87491F", "#FFF9F0", 4.5],
+    ["teddy cream footer", "#FFF3E2", "#553523", 4.5],
+    ["teddy footer link", "#FFD9A8", "#553523", 4.5],
     // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
     ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
     ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],

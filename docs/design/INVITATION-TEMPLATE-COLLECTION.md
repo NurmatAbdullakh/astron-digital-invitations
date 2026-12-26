@@ -1457,3 +1457,25 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 8 | 9 | 8 | 9 | 8 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/bowtie-{390,1280}.jpg`.
+
+### 10.22 `teddy`: "Stitched with love" (Ayiqcha / Плюшевый мишка / Teddy Bear) — gender reveal
+
+**Concept.** A hand-made toy keeps the secret: a plush bear hugs a pink and a blue gift box marked "?". Knit, felt, yarn, buttons and running stitches. Warm and tactile, unlike the skies of `cloudlet` and `lullaby` and the glossy party of `balloons`.
+
+**Palette** (contrast in `templates.test.ts`): page `#F4EADB`, felt `#FFF9F0`, soft `#EFE0C9`, ink `#4A3024`, muted `#6E5140`, toffee `#87491F` (accent); dusty pink `#E9A2B0`, baby blue `#9CC1DF`, caramel `#BC8350` (art only).
+
+**Type.** Comfortaa 700 (names, headings, numerals), Caveat (title, message), Manrope (labels). Latin and Cyrillic; U+02BB falls back to U+2018.
+
+**Hero.** 390 px: felt bunting with pompoms, kicker, names between pink and blue stitches, title, the bear, a sewn fabric label with the date. 1280 px: words and label on the left, the bear on the right.
+
+**Intro (signature moment).** The bear peeks over a knitted blanket with a wooden button bearing the initials; the bear ducks, the blanket slides down and felt hearts fall.
+
+**Motion.** The bunting drops, the bear settles and then sways gently (paused off screen), blocks bounce in on scroll. All off with `prefers-reduced-motion`.
+
+**Sections.** A quilted message patch the bear peeks over; the day on a big button; the countdown as pink and blue buttons; a stitched felt place card; two balls of yarn joined by a heart; cocoa-knit footer.
+
+**Art.** `docs/design/templates-v2/generate-teddy-art.mjs` → `public/templates/teddy/` (about 119 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800; ru, uz long names; catalogue card). Round 1: the place section showed the button mark twice — the card copy removed. Scores: richness 9, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8.5, mobile 9.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/teddy-{390,1280}.jpg`.
