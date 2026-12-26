@@ -22,6 +22,7 @@ import "./templates-editorial.css";
 import "./templates-atlas.css";
 import "./templates-frost.css";
 import "./templates-cake.css";
+import "./templates-bowtie.css";
 import "./telegram.css";
 import "./mobile.css";
 import { templateFontVariables } from "./template-fonts";

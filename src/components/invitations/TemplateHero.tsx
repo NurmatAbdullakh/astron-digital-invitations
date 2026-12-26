@@ -5,6 +5,7 @@ import ArchaHero from "./heroes/ArchaHero";
 import AtlasHero from "./heroes/AtlasHero";
 import BalloonsHero from "./heroes/BalloonsHero";
 import BotanicalHero from "./heroes/BotanicalHero";
+import BowtieHero from "./heroes/BowtieHero";
 import CloudletHero from "./heroes/CloudletHero";
 import CakeHero from "./heroes/CakeHero";
 import CampusHero from "./heroes/CampusHero";
@@ -30,6 +31,7 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
   frost: FrostHero,
   archa: ArchaHero,
   cake: CakeHero,
+  bowtie: BowtieHero,
 };
 
 /**
@@ -38,7 +40,7 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
  */
 export default function TemplateHero(props: HeroProps) {
   // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) summit (Manrope) atlas (Oranienbaum), nikoh (Comforter, Oranienbaum) and balloons (Unbounded) have no U+02BB glyph; neither has the lullaby body face (Manrope).
-  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "atlas" || props.template.id === "nikoh" || props.template.id === "cake" || props.template.id === "archa" || props.template.id === "frost" || props.template.id === "lullaby" || props.template.id === "balloons" || props.template.id === "cloudlet" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
+  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "atlas" || props.template.id === "nikoh" || props.template.id === "cake" || props.template.id === "archa" || props.template.id === "frost" || props.template.id === "lullaby" || props.template.id === "balloons" || props.template.id === "cloudlet" || props.template.id === "bowtie" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
   const Hero = heroes[props.template.id];
   return (
     <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>
