@@ -37,6 +37,7 @@ services:
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
       # Checkout stays off until the Product Owner sets a price and merchant credentials.
       INVITATION_PRICE_UZS: ${INVITATION_PRICE_UZS:-}
+      ONLINE_PROVIDERS_ENABLED: ${ONLINE_PROVIDERS_ENABLED:-false}
       PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
       PAYME_KEY: ${PAYME_KEY:-}
       PAYME_CHECKOUT_URL: ${PAYME_CHECKOUT_URL:-https://checkout.paycom.uz}

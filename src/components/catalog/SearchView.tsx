@@ -43,7 +43,7 @@ export default function SearchView({ locale, initial }: { locale: InvitationLoca
         <p className="cine-search-count" role="status">{designCount(hits.length, locale)}</p>
       </form>
       {hits.length > 0 ? (
-        <ul className="cine-grid">{hits.map(({ template, type }) => <Poster key={template.id} template={template} locale={locale} type={type} />)}</ul>
+        <ul className="cine-grid">{hits.map(({ template, type, asked }) => <Poster key={template.id} template={template} locale={locale} type={type} chosen={asked} />)}</ul>
       ) : (
         <div className="cine-empty">
           <h2>{t.emptyTitle}</h2>

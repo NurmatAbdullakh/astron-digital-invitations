@@ -4,20 +4,26 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LOCALES, localeFromLanguageCode, localeNames, readSavedLocale, resolveLocale, saveLocale, type EntryTarget, type Locale } from "@/lib/i18n/locale";
+import type { InvitationEventType } from "@/lib/invitations/draft";
+import { parseStartParam, queryString, type SourceCode } from "@/lib/invitations/entry-link";
 import { getWebApp, isTelegramLaunch, onTelegramReady } from "@/lib/telegram/webapp";
 
 const noSubscription = () => () => undefined;
 
-export default function LanguagePicker({ target }: { target: EntryTarget }) {
+export default function LanguagePicker({ target, type, src }: { target: EntryTarget; type?: InvitationEventType; src?: SourceCode }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [chosen, setChosen] = useState<Locale>();
+  // `/?type=wedding&src=ig`, or the same from Telegram's start param.
+  const [link, setLink] = useState({ type, src });
+  const suffix = target === "templates" ? queryString(link) : "";
   // Only outlines a button, never selects it.
   const suggested = useSyncExternalStore(noSubscription, () => localeFromLanguageCode(navigator.language), () => undefined);
 
   useEffect(() => {
-    const go = (locale: Locale | undefined) => {
-      if (locale) router.replace(`/${locale}/${target}`);
+    const go = (locale: Locale | undefined, entry = { type, src }) => {
+      setLink(entry);
+      if (locale) router.replace(`/${locale}/${target}${target === "templates" ? queryString(entry) : ""}`);
       else setReady(true);
     };
     if (!isTelegramLaunch(window.location.hash, () => window.sessionStorage)) {
@@ -31,13 +37,16 @@ export default function LanguagePicker({ target }: { target: EntryTarget }) {
       if (done || !app) return;
       done = true;
       window.clearTimeout(timer);
-      go(resolveLocale({ saved: readSavedLocale(), startParam: app.initDataUnsafe?.start_param, languageCode: app.initDataUnsafe?.user?.language_code }));
+      const start = parseStartParam(app.initDataUnsafe?.start_param);
+      // An event link written for one language opens in it; a language alone never overrides the saved choice.
+      const locale = (start.type && start.locale) || resolveLocale({ saved: readSavedLocale(), startParam: start.locale, languageCode: app.initDataUnsafe?.user?.language_code });
+      go(locale, { type: start.type ?? type, src: start.src ?? src });
     };
     const timer = window.setTimeout(() => { done = true; setReady(true); }, 2000);
     const off = onTelegramReady(decide);
     queueMicrotask(decide);
     return () => { done = true; off(); window.clearTimeout(timer); };
-  }, [router, target]);
+  }, [router, target, type, src]);
 
   return (
     <main className="langpick" data-state={ready ? "ready" : "resolving"}>
@@ -48,7 +57,7 @@ export default function LanguagePicker({ target }: { target: EntryTarget }) {
         <ul>
           {LOCALES.map((code) => (
             <li key={code}>
-              <Link href={`/${code}/${target}`} replace lang={code} data-suggested={suggested === code || undefined}
+              <Link href={`/${code}/${target}${suffix}`} replace lang={code} data-suggested={suggested === code || undefined}
                 data-pressed={chosen === code || undefined} aria-disabled={chosen && chosen !== code ? true : undefined}
                 onClick={(event) => {
                   if (chosen) { event.preventDefault(); return; }

@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { parseStartParam, queryString, toSourceCode } from "./entry-link";
+
+test("a start param names the event, the language and the source in any order", () => {
+  assert.deepEqual(parseStartParam("wedding"), { type: "wedding" });
+  assert.deepEqual(parseStartParam("wedding_ru"), { type: "wedding", locale: "ru" });
+  assert.deepEqual(parseStartParam("ig_birthday_uz"), { type: "birthday", locale: "uz", src: "ig" });
+  assert.deepEqual(parseStartParam("ru"), { locale: "ru" });
+});
+
+test("unknown, malformed or oversized values are ignored", () => {
+  assert.deepEqual(parseStartParam("promo_2027"), {});
+  assert.deepEqual(parseStartParam("wedding&x=1"), {});
+  assert.deepEqual(parseStartParam("wedding_".repeat(20)), {});
+  assert.deepEqual(parseStartParam(undefined), {});
+  assert.equal(toSourceCode("evil"), undefined);
+});
+
+test("queryString skips empty values", () => {
+  assert.equal(queryString({ type: "wedding", src: undefined }), "?type=wedding");
+  assert.equal(queryString({ src: undefined }), "");
+});

@@ -81,11 +81,11 @@ export default async function EventCategoryPage({ params }: { params: Promise<{ 
       <CatalogHeader locale={lang} path={category} />
       <section className="category-hero">
         <p className="eyebrow">ASTRON DIGITAL INVITATIONS</p><h1>{item[0]}</h1><p className="hero-description">{item[1]}</p><p className="category-detail">{item[2]}</p>
-        <Link className="cine-btn cine-btn--main" href={`/${locale}/create?type=${category}`}>{catalog}</Link>
+        <Link className="cine-btn cine-btn--main" href={`/${locale}/templates?type=${category}`}>{catalog}</Link>
       </section>
       <div className="cine-rows">
         <Rail id="row-category" title={ui.rows[type]} previous={ui.previous} next={ui.next}>
-          {templatesFor(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type} />)}
+          {templatesFor(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type} chosen={type} />)}
         </Rail>
       </div>
       <footer className="cine-footer"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><span>© {new Date().getFullYear()} Astron · Digital Invitations</span></footer>

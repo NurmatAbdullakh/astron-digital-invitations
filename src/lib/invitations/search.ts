@@ -5,7 +5,8 @@ import { invitationTemplates, type InvitationTemplateEntry } from "./templates";
 // Lower case, ё as е, and no apostrophes: guests type o‘, o', oʻ or plain o.
 const normalize = (value: string) => value.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/['`´ʻʼ‘’]/g, "");
 
-export type SearchHit = { template: InvitationTemplateEntry; type: InvitationEventType };
+/** `type` picks the sample on the card; `asked` is set only when the guest searched for that event. */
+export type SearchHit = { template: InvitationTemplateEntry; type: InvitationEventType; asked?: InvitationEventType };
 
 /** Every word must appear in the name, description or event types, in any of the three languages. */
 export function searchTemplates(query: string): SearchHit[] {
@@ -16,7 +17,7 @@ export function searchTemplates(query: string): SearchHit[] {
     const text = [...invitationLocales.flatMap((lang) => [template.name[lang], template.description[lang]].map(normalize)), ...recommended.map(typeText)].join(" ");
     if (!words.every((word) => text.includes(word))) return [];
     // A searched event type decides which sample the card shows.
-    const asked = recommended.find((type) => words.some((word) => typeText(type).includes(word)));
-    return [{ template, type: asked ?? template.recommendedFor[0]! }];
+    const asked = recommended.find((type) => words.some((word) => word.length > 1 && typeText(type).includes(word)));
+    return [{ template, type: asked ?? template.recommendedFor[0]!, asked }];
   });
 }

@@ -1,35 +1,36 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackToQuestion from "@/components/catalog/BackToQuestion";
 import Chips from "@/components/catalog/Chips";
-import HeroCarousel from "@/components/catalog/HeroCarousel";
-import { CatalogHeader, catalogCopy, Poster, Slide } from "@/components/catalog/parts";
-import Rail from "@/components/catalog/Rail";
+import OfferLine from "@/components/catalog/OfferLine";
+import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref } from "@/components/catalog/parts";
 import SearchView from "@/components/catalog/SearchView";
 import TabBar from "@/components/mobile/TabBar";
-import { invitationEventTypes, type InvitationEventType } from "@/lib/invitations/draft";
+import { invitationEventTypes } from "@/lib/invitations/draft";
+import { queryString, toEventType, toSourceCode } from "@/lib/invitations/entry-link";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
-import { getInvitationTemplate, templatesFor } from "@/lib/invitations/templates";
+import { catalogueOrder, isInvitationTemplateId, recommendedTemplates } from "@/lib/invitations/templates";
 
 const copy = {
   uz: {
-    all: "Barchasi",
-    stepsTitle: "Qanday ishlaydi", steps: [["Dizaynni tanlang", "Katalogni ko‘ring va har bir shablonni oldindan to‘liq ko‘rib chiqing."], ["Ma’lumotlarni kiriting", "Ismlar, sana va manzil — bir vaqtda bitta savol, jonli ko‘rinish bilan."], ["To‘lang va ulashing", "Click yoki Payme orqali to‘lovdan so‘ng doimiy havola va QR-kod olasiz."]],
     title: "Taklifnomalar katalogi", description: "Bayramingizga mos raqamli taklifnoma dizaynini tanlang.",
-    heading: "Bayramingiz uchun o‘ziga xos taklifnoma",
+    question: "Qanday tadbir?", pickHelp: "Sarlavha tanlagan tadbiringizga mos bo‘ladi.", badge: "Tavsiya etamiz",
+    start: "Shu dizayn bilan boshlash", allDesigns: "Barcha dizaynlar", all: "Barchasi", back: "Tadbir turini o‘zgartirish",
+    stepsTitle: "Qanday ishlaydi", steps: [["Dizaynni tanlang", "Tadbir turini ayting va tavsiya qilingan dizaynlardan birini tanlang."], ["Ma’lumotlarni kiriting", "Ismlar, sana va manzil — jonli ko‘rinish bilan."], ["Kartaga o‘tkazing va ulashing", "Kartaga o‘tkazma qilib, chekni yuklaysiz. Tasdiqlangach, doimiy havola va QR-kod olasiz."]],
   },
   ru: {
-    all: "Все",
-    stepsTitle: "Как это работает", steps: [["Выберите дизайн", "Посмотрите каталог и откройте любой шаблон целиком, прежде чем выбрать."], ["Заполните детали", "Имена, дата и место — по одному вопросу за раз, с живым предпросмотром."], ["Оплатите и поделитесь", "После оплаты через Click или Payme вы получите постоянную ссылку и QR-код."]],
     title: "Каталог приглашений", description: "Выберите дизайн цифрового приглашения для вашего события.",
-    heading: "Приглашение для вашего особенного дня",
+    question: "Какое событие?", pickHelp: "Заголовок приглашения подойдёт выбранному событию.", badge: "Рекомендуем",
+    start: "Начать с этим дизайном", allDesigns: "Все дизайны", all: "Все", back: "Изменить тип события",
+    stepsTitle: "Как это работает", steps: [["Выберите дизайн", "Назовите событие и выберите один из рекомендованных дизайнов."], ["Заполните детали", "Имена, дата и место — с живым предпросмотром."], ["Переведите на карту и поделитесь", "Переведите оплату на карту и загрузите чек. После подтверждения вы получите постоянную ссылку и QR-код."]],
   },
   en: {
-    all: "All",
-    stepsTitle: "How it works", steps: [["Choose a design", "Browse the catalogue and open any template in full before you choose."], ["Add your details", "Names, date and venue — one question at a time, with a live preview."], ["Pay and share", "After paying with Click or Payme you get a permanent link and a QR code."]],
     title: "Invitation catalogue", description: "Choose a digital invitation design for your celebration.",
-    heading: "A beautiful invitation for your special day",
-  }
+    question: "What’s the event?", pickHelp: "The headline will match the event you choose.", badge: "We recommend",
+    start: "Start with this design", allDesigns: "All designs", all: "All", back: "Change event type",
+    stepsTitle: "How it works", steps: [["Choose a design", "Tell us the event and pick one of the recommended designs."], ["Add your details", "Names, date and venue, with a live preview."], ["Transfer and share", "Pay by card transfer and upload the receipt. Once it is confirmed you get a permanent link and a QR code."]],
+  },
 } as const;
 
 const locales = ["uz", "ru", "en"] as const;
@@ -53,72 +54,92 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default async function TemplatesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; q?: string | string[] }>;
-}) {
+type Query = { type?: string; category?: string; view?: string; pick?: string; src?: string; q?: string | string[] };
+
+export default async function TemplatesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Query> }) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   if (!locales.includes(locale as Locale)) notFound();
   const lang = locale as Locale;
   const t = copy[lang];
   const ui = catalogCopy[lang];
-  const category: InvitationEventType | "all" = invitationEventTypes.find((type) => type === query.category) ?? "all";
-  const shown = templatesFor(category);
-  const featured = category === "all"
-    ? (["botanical", "night", "heritage", "editorial", "minimal"] as const).map(getInvitationTemplate)
-    : shown.slice(0, 5);
-  // Cards and links show the selected event, or each template's own first recommended event.
-  const eventFor = (recommended: readonly InvitationEventType[]) => (category === "all" ? recommended[0]! : category);
   const eventNames = eventTypeNames[lang];
+  // `category` is the name older links use.
+  const type = toEventType(query.type ?? query.category);
+  const src = toSourceCode(query.src);
+  const showAll = query.view === "all";
+  const pick = isInvitationTemplateId(query.pick) ? query.pick : undefined;
+  const link = (params: Record<string, string | undefined>) => `/${lang}/templates${queryString({ ...params, src })}`;
+
   if (query.q !== undefined) {
     return (
       <main className="cine">
-        <CatalogHeader locale={lang} path="templates?q=" />
+        <CatalogHeader locale={lang} path="templates" query="?q=" />
         <h1 className="cine-title">{ui.search}</h1>
         <SearchView locale={lang} initial={String(query.q).slice(0, 80)} />
         <TabBar locale={lang} active="search" />
       </main>
     );
   }
+
   return (
     <main className="cine">
-      <CatalogHeader locale={lang} path="templates" />
-      {/* Visually hidden (PO: no heading on the home screen); kept for screen readers and SEO. */}
-      <h1 className="cine-title cine-title--hidden">{t.heading}</h1>
+      <CatalogHeader locale={lang} path="templates" query={queryString({ type, view: showAll ? "all" : undefined, pick, src })} />
 
-      <HeroCarousel key={category} labels={ui}>
-        {featured.map((template, index) => <Slide key={template.id} template={template} locale={lang} type={eventFor(template.recommendedFor)} eager={index === 0} />)}
-      </HeroCarousel>
-
-      <Chips label={t.title} active={category}>
-        <Link href={`/${locale}/templates`} scroll={false} aria-current={category === "all" ? "page" : undefined}>{t.all}</Link>
-        {invitationEventTypes.map((type) => (
-          <Link key={type} href={`/${locale}/templates?category=${type}`} scroll={false} aria-current={category === type ? "page" : undefined}>{eventNames[type]}</Link>
-        ))}
-      </Chips>
-
-      {category === "all" ? (
-        <div className="cine-rows">
-          {invitationEventTypes.map((type) => (
-            <Rail key={type} id={`row-${type}`} title={ui.rows[type]} previous={ui.previous} next={ui.next}>
-              {templatesFor(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type} />)}
-            </Rail>
-          ))}
-        </div>
-      ) : (
-        <section className="cine-row cine-filtered" aria-labelledby="row-selected">
-          <div className="cine-row-head"><h2 id="row-selected">{ui.rows[category]}</h2><span>{designCount(shown.length, lang)}</span></div>
-          <ul className="cine-grid">{shown.map((template) => <Poster key={template.id} template={template} locale={lang} type={category} />)}</ul>
+      {showAll ? (
+        <section className="cine-filtered" aria-labelledby="all-title">
+          <BackToQuestion href={link({})} label={t.back} />
+          <div className="cine-row-head"><h1 id="all-title" className="pick-title">{t.allDesigns}</h1><span>{designCount(catalogueOrder().length, lang)}</span></div>
+          <OfferLine locale={lang} />
+          <Chips label={t.question} active={type ?? "all"}>
+            <Link href={link({ view: "all" })} replace scroll={false} aria-current={type ? undefined : "page"}>{t.all}</Link>
+            {invitationEventTypes.map((item) => (
+              <Link key={item} href={link({ view: "all", type: item })} replace scroll={false} aria-current={type === item ? "page" : undefined}>{eventNames[item]}</Link>
+            ))}
+          </Chips>
+          <ul className="cine-grid">{catalogueOrder(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type ?? template.recommendedFor[0]!} chosen={type} src={src} />)}</ul>
         </section>
+      ) : type && !pick ? (
+        <section className="pick" aria-labelledby="pick-title">
+          <BackToQuestion href={link({})} label={t.back} />
+          <p className="pick-badge">{t.badge}</p>
+          <h1 id="pick-title" className="pick-title">{ui.rows[type]}</h1>
+          <OfferLine locale={lang} />
+          <ul className="pick-list">
+            {recommendedTemplates(type).map((template) => (
+              <li key={template.id} className="pick-card" style={glow(template)}>
+                <Link className="cine-poster pick-poster" href={previewHref(lang, template.id, type, src)} aria-label={`${ui.view}: ${template.name[lang]}`}>
+                  <Art template={template} locale={lang} type={type} />
+                </Link>
+                <div className="pick-copy">
+                  <h2>{template.name[lang]}</h2>
+                  <p>{template.description[lang]}</p>
+                  <Link className="pick-preview" href={previewHref(lang, template.id, type, src)}>{ui.view} →</Link>
+                </div>
+                <Link className="pick-start" href={createHref(lang, template.id, type, src)}>{t.start}</Link>
+              </li>
+            ))}
+          </ul>
+          <Link className="pick-all" href={link({ view: "all", type })}>{t.allDesigns} →</Link>
+        </section>
+      ) : (
+        <>
+          <section className="pick" aria-labelledby="pick-title">
+            <h1 id="pick-title" className="pick-title">{t.question}</h1>
+            <OfferLine locale={lang} />
+            {pick && <p className="pick-help">{t.pickHelp}</p>}
+            <ul className="pick-events">
+              {invitationEventTypes.map((item) => (
+                <li key={item}><Link href={pick ? createHref(lang, pick, item, src) : link({ type: item })}>{eventNames[item]}<span aria-hidden="true">→</span></Link></li>
+              ))}
+            </ul>
+            <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>
+          </section>
+          <section className="cine-steps" id="how" aria-labelledby="catalog-steps-title">
+            <h2 id="catalog-steps-title">{t.stepsTitle}</h2>
+            <ol>{t.steps.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
+          </section>
+        </>
       )}
-
-      <section className="cine-steps" id="how" aria-labelledby="catalog-steps-title">
-        <h2 id="catalog-steps-title">{t.stepsTitle}</h2>
-        <ol>{t.steps.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
-      </section>
 
       <footer className="cine-footer"><Link className="brand" href={`/${locale}`}><span className="brand-mark">a.</span><span>astron</span></Link><span>© {new Date().getFullYear()} Astron · Digital Invitations</span></footer>
       <TabBar locale={lang} active="catalog" />

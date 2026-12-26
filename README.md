@@ -39,7 +39,7 @@ Useful scripts:
 - `/[locale]/create?type=[event]&template=[id]` — guided invitation wizard
 - `/[locale]/invite?data=[payload]` — shareable public invitation preview (query payload, temporary until paid publishing)
 - `/[locale]/i/[slug]` — permanent public invitation served from PostgreSQL; resolves only `published` invitations
-- `/[locale]/order/[id]` — order result page Click/Payme return to: waits for confirmation, then shows the permanent link, share actions and a QR code
+- `/[locale]/order/[id]` — order page (card-transfer steps; legacy Click/Payme returns): waits for confirmation, then shows the permanent link, share actions and a QR code
 - `/[locale]/wedding`, `/birthday`, `/family`, `/corporate`, `/graduation` — event landing pages
 
 Supported locales: Uzbek (`uz`), Russian (`ru`), English (`en`).
@@ -55,7 +55,7 @@ Supported locales: Uzbek (`uz`), Russian (`ru`), English (`en`).
 - Automatic draft save: a local copy in the browser plus a private server draft (guest, no account)
 - Shareable invitation URL with payload size guard and clipboard fallback
 - Public invitation payload validation and safe malformed-data handling
-- Paid publishing: server-priced order, Click or Payme, permanent link + QR after verified payment. Without a configured price and merchant credentials the builder keeps the free query-string preview link
+- Paid publishing: server-priced order paid by card transfer (receipt upload), permanent link + QR after confirmation. Click/Payme code stays for existing orders; new online checkouts need `ONLINE_PROVIDERS_ENABLED=true`. Without a configured price and card details the builder keeps the free query-string preview link
 - A server draft is tied to the browser that created it (guest access token in localStorage); there is no cross-device recovery yet
 - Accounts, admin, refunds and RSVP storage/notifications are not included yet
 
@@ -105,7 +105,7 @@ The builder autosaves about 1.5 s after the guest stops typing: first to `localS
 
 ## Checkout and publishing (Issue #6, Phases 3–4)
 
-The review step shows the server price and offers the configured providers (no phone number is asked; the API still accepts and validates one). Payment is confirmed only by the provider's server-to-server call; the return to the site never marks anything paid.
+The review step shows the server price and one card-transfer button; the API accepts `click`/`payme` only with `ONLINE_PROVIDERS_ENABLED=true` (no phone number is asked; the API still accepts and validates one). Payment is confirmed only by the provider's server-to-server call; the return to the site never marks anything paid.
 
 - `GET /api/checkout` — `{ available, priceMinor, currency, providers }`. Checkout is off unless `INVITATION_PRICE_UZS`, an HTTPS `NEXT_PUBLIC_SITE_URL` (production) and at least one provider's credentials are set.
 - `POST /api/invitations/{id}/checkout` (Bearer token) — body `{ provider: "click" | "payme", contact: { phone, name?, email? } }`. Opens or reuses the invitation's single pending order at the current server price and returns `{ orderNumber, amountMinor, payUrl }`. `409` once paid, `422` for an incomplete invitation or bad phone, `503` when checkout is off.
