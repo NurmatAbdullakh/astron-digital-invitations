@@ -139,6 +139,12 @@ test("other text pairs used by the templates meet AA", () => {
     ["balloons pink ink on bg", "#A82664", "#FBF6F8", 4.5],
     ["balloons blue ink on bg", "#1F579E", "#FBF6F8", 4.5],
     ["balloons footer link", "#FFC7DB", "#231F4E", 4.5],
+    // lullaby: countdown moons, the map button's three stops, the seal and the hint
+    ["lullaby ink on blush moon", "#161B3A", "#D98CA5", 4.5],
+    ["lullaby ink on sky moon", "#161B3A", "#7FAEDB", 4.5],
+    ["lullaby ink on map button", "#161B3A", "#F6C3CF", 4.5],
+    ["lullaby seal initials", "#161B3A", "#F3DFB0", 4.5],
+    ["lullaby muted on window", "#BEC2DC", "#2A3470", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

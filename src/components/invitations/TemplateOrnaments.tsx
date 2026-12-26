@@ -20,6 +20,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "nikoh": return <span className="tpl-mark nk-mark" aria-hidden="true" />;
     case "cloudlet": return <span className="tpl-mark cl-mark" aria-hidden="true" />;
     case "balloons": return <span className="tpl-mark bl-mark" aria-hidden="true" />;
+    case "lullaby": return <span className="tpl-mark lu-mark" aria-hidden="true" />;
   }
 }
 
@@ -36,6 +37,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "nikoh": return <div className="tpl-divider nk-divider" aria-hidden="true"><span /></div>;
     case "cloudlet": return <div className="tpl-divider cl-divider" aria-hidden="true"><span /></div>;
     case "balloons": return <div className="tpl-divider bl-divider" aria-hidden="true"><span /></div>;
+    case "lullaby": return <div className="tpl-divider lu-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
@@ -50,6 +52,7 @@ export function MessageMark({ template, position }: { template: InvitationTempla
   if (template === "night" && position === "before") return <span className="ni-message-moon" aria-hidden="true" />;
   if (template === "cloudlet" && position === "before") return <span className="cl-message-heart" aria-hidden="true" />;
   if (template === "nikoh" && position === "before") return <span className="nk-letter-spray" aria-hidden="true" />;
+  if (template === "lullaby" && position === "before") return <span className="lu-window-moon" aria-hidden="true" />;
   if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
 }
@@ -66,6 +69,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
       </span>
     );
   }
+  if (template === "lullaby") return <span className="lu-closing-cradle" aria-hidden="true" />;
   if (template === "atlas") {
     const letters = initialsOf(hosts);
     return <span className="at-medallion" aria-hidden="true"><span>{letters.length ? letters.join("·") : "✦"}</span></span>;
