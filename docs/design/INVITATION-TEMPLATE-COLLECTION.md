@@ -1210,3 +1210,24 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
 | 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
+
+### 10.16 `lullaby`: "Night nursery" (Alla / Колыбельная / Lullaby) — gender reveal
+
+**Concept.** The quiet night before the secret is out: a stork crosses a crescent moon carrying a bundle that is half blush, half sky, with a question mark. Stars hang from threads like a cot mobile and a cradle rocks on the clouds. Calm and premium, not a balloon party.
+
+**Palette.** night `#101634` (page), card `#192148`, ink `#F6F0E6`, muted `#BEC2DC`, blush `#F2B8C6` (accent), sky `#A9CFF0`, moon gold `#EBCF93`, hero `#0E1430`. Ink on night ≈ 15:1, muted ≈ 10:1, blush ≈ 10:1; `#161B3A` on the blush and sky countdown moons ≥ 7:1.
+
+**Type.** Cormorant Garamond (italic names and headings, title in a blush-to-sky gradient), Manrope (labels). Latin and Cyrillic; Manrope lacks U+02BB, so it falls back to U+2018.
+
+**Hero.** 390 px: mobile of stars, moon with the stork, kicker, names, title, date between hairlines, time and venue, then cloud banks and the cradle. 1280 px: the same column, sized by screen height.
+
+**Intro (signature moment).** A blush cloud and a sky cloud meet around a full-moon seal; they part and blush, sky and gold stars fall.
+
+**Motion.** The stork flies in and then glides, the cradle rocks, the mobile sways, stars twinkle (paused off screen). All off with `prefers-reduced-motion`.
+
+**Sections.** Message in an arched nursery window under the moon; date card; countdown in blush and sky moons; place card with a two-colour map button; the cradle above the signature; strings of stars as dividers; clouds in the footer.
+
+**Art.** `docs/design/templates-v2/generate-lullaby-art.mjs` → `public/templates/lullaby/` (about 49 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800, ru and uz, two rounds). Round 1: clipped cloud tops and footer clouds, a grey halo in the crescent. Round 2: intro curtain edge read as a column of beads, stork crowded the catalogue thumb. All fixed. Scores: richness 8.5, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8, mobile 9.
+

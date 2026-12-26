@@ -234,6 +234,26 @@ export const invitationTemplates = [
     shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
     envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
   },
+  {
+    id: "lullaby", order: 13,
+    name: { uz: "Alla", ru: "Колыбельная", en: "Lullaby" },
+    description: {
+      uz: "Hilol oy, laylak va beshik — farzand jinsini oshkor qilish bazmi uchun",
+      ru: "Месяц, аист и колыбель — для гендер-пати под звёздами",
+      en: "A crescent moon, a stork and a cradle — for a gender reveal under the stars",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "cormorant", body: "manrope" },
+    // "Night nursery" (spec §10.16). deco: blush, sky, moon gold, cream.
+    tokens: {
+      bg: "#101634", surface: "#192148", soft: "#151C3F", ink: "#F6F0E6", muted: "#BEC2DC",
+      accent: "#F2B8C6", accentInk: "#161B3A", line: "#333C6E",
+      heroBg: "#0E1430", heroInk: "#F8F2E7", heroAccent: "#EBCF93",
+      deco: ["#F2B8C6", "#A9CFF0", "#EBCF93", "#FFF6E4"],
+    },
+    shape: { radius: "22px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -30px rgba(0,0,0,.65)" },
+    envelope: { paper: "#192148", paperDeep: "#101634", flap: "#242E5E", seal: "#F3DFB0", sealDeep: "#C7A25E", sealInk: "#161B3A", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -264,7 +284,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   corporate: ["summit"],
   graduation: ["campus"],
   newyear: ["night"],
-  genderparty: [],
+  genderparty: ["lullaby"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
