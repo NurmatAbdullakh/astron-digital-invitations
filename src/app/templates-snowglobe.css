@@ -1,0 +1,119 @@
+/* Snowglobe (docs/design/INVITATION-TEMPLATE-COLLECTION.md §10.22).
+   A glass globe with a winter town, a walnut base with a brass plate, a warm dark room; below it
+   snow-white paper with arched windows. A New Year greeting.
+   Art: public/templates/snowglobe/*.svg (original, generate-snowglobe-art.mjs), all CSS backgrounds.
+   Motion is fully off with prefers-reduced-motion. */
+
+[data-template=snowglobe]{--sg-grain:url(/templates/snowglobe/grain.svg);--sg-brass:var(--t-deco-2)}
+
+/* ───────────── Hero ───────────── */
+.tpl-hero--snowglobe{background:radial-gradient(ellipse 85% 42% at 50% 54%,rgba(246,184,90,.34),transparent 70%),linear-gradient(180deg,#0B1233 0,#17244F 46%,#2A2550 74%,#3B2A46 100%)}
+.sg-stage{position:relative;display:flex;flex-direction:column}
+.sg-bokeh{position:absolute;inset:0;background:url(/templates/snowglobe/bokeh.svg) 50% 0/cover no-repeat;pointer-events:none}
+.sg-content{--g:min(calc(322 * var(--u)),calc(var(--vh) * 46));position:relative;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:calc(64 * var(--u)) calc(20 * var(--u)) 0;text-align:center}
+.tpl-hero--snowglobe .tpl-kicker{display:flex;align-items:center;gap:calc(10 * var(--u));font-size:calc(11 * var(--u));letter-spacing:.32em;color:#F4DDB0}
+.tpl-hero--snowglobe .tpl-kicker::before,.tpl-hero--snowglobe .tpl-kicker::after{content:"";width:calc(26 * var(--u));height:1px;background:linear-gradient(90deg,transparent,var(--t-hero-accent))}
+.tpl-hero--snowglobe .tpl-kicker::after{scale:-1 1}
+.sg-title{max-width:calc(340 * var(--u));margin-top:calc(10 * var(--u))!important;font:400 calc(44 * var(--u))/1.16 var(--t-font-script);color:var(--t-hero-accent);text-wrap:balance;overflow-wrap:break-word;text-shadow:0 0 calc(22 * var(--u)) rgba(246,184,90,.45)}
+.sg-title[data-scale=m]{font-size:calc(36 * var(--u))}
+.sg-title[data-scale=l]{font-size:calc(29 * var(--u))}
+
+.sg-object{display:flex;flex-direction:column;align-items:center;margin-top:calc(16 * var(--u))}
+.sg-globe{position:relative;width:var(--g);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 calc(46 * var(--u)) rgba(159,190,255,.38),0 0 0 1px rgba(214,228,255,.5)}
+.sg-globe i{position:absolute;inset:0;display:block}
+.sg-town{background:url(/templates/snowglobe/town.svg) center/100% 100%}
+.sg-glass{background:url(/templates/snowglobe/glass.svg) center/100% 100%}
+.sg-globe .sg-snow{inset:-100% -12% 0;background:url(/templates/snowglobe/snow-a.svg) 0 0/calc(var(--g) * .62)}
+.sg-globe .sg-snow--b{background-image:url(/templates/snowglobe/snow-b.svg);background-size:calc(var(--g) * .84)}
+
+.sg-base{position:relative;z-index:1;box-sizing:border-box;width:calc(var(--g) * 1.02);margin-top:calc(var(--g) * -.085);padding:calc(var(--g) * .105) calc(var(--g) * .085) calc(var(--g) * .085);background:url(/templates/snowglobe/base.svg) center/100% 100% no-repeat;filter:drop-shadow(0 calc(16 * var(--u)) calc(16 * var(--u)) rgba(4,6,22,.6))}
+.sg-plate{position:relative;box-sizing:border-box;min-height:calc(var(--g) * .2);display:flex;align-items:center;justify-content:center;padding:calc(8 * var(--u)) calc(16 * var(--u));border-radius:calc(8 * var(--u));background:linear-gradient(115deg,#C49A4E 0,#F6E2AC 28%,#DDBA72 52%,#FBEBBC 72%,#BF9346 100%);box-shadow:inset 0 0 0 1px #FFF1C8,inset 0 0 0 calc(3 * var(--u)) rgba(122,85,32,.5),0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(20,8,2,.55)}
+.sg-plate::before,.sg-plate::after{content:"";position:absolute;top:50%;width:calc(5 * var(--u));aspect-ratio:1;margin-top:calc(-2.5 * var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1C8,#7A5520 75%)}
+.sg-plate::before{left:calc(7 * var(--u))}
+.sg-plate::after{right:calc(7 * var(--u))}
+.tpl-hero--snowglobe .tpl-names{--fs-s:35;--fs-m:31;--fs-l:25;--cw:.56;--avail:calc(var(--g) * .7);font-weight:600;line-height:1.08;color:#2B1A08;text-shadow:0 1px 0 rgba(255,244,210,.8)}
+.tpl-hero--snowglobe .tpl-joiner{font:italic 500 calc(17 * var(--u))/1 var(--t-font-heading);color:#5A3A10}
+
+.sg-drift{position:relative;z-index:0;flex:none;height:calc(96 * var(--u));margin-top:calc(-30 * var(--u));background:url(/templates/snowglobe/drift.svg) 50% 100%/auto 100% repeat-x;pointer-events:none}
+.sg-fall{position:absolute;inset:-20% 0 0;background:url(/templates/snowglobe/snow-b.svg) 0 0/380px;opacity:.28;pointer-events:none;z-index:0}
+
+@container (min-width:1024px){
+  .tpl-hero--snowglobe{--u:1.1px}
+  .sg-content{--g:min(440px,calc(var(--vh) * 49))}
+  .sg-bokeh{background-size:100% 100%,auto;background:url(/templates/snowglobe/bokeh.svg) 0 0/520px repeat-x}
+  .sg-title{max-width:720px}
+}
+
+/* Compact (catalogue card 3:4, builder preview 9:16): globe and plate. */
+.tpl-hero--snowglobe[data-mode=compact] :is(.sg-title,.tpl-kicker){display:none}
+.tpl-hero--snowglobe[data-mode=compact] .sg-content{--g:calc(306 * var(--u));padding-top:calc(34 * var(--u))}
+.tpl-hero--snowglobe[data-mode=compact] .sg-drift{height:calc(70 * var(--u))}
+.tpl-hero--snowglobe[data-mode=compact] .tpl-names{--fs-s:34;--fs-m:30;--fs-l:25}
+
+/* ───────────── Blocks ───────────── */
+[data-template=snowglobe] .tpl-body{gap:38px;padding:40px 0 64px}
+[data-template=snowglobe] .tpl-card{background:var(--sg-grain),var(--t-surface)}
+.sg-mark{display:block;width:44px;height:44px;background:var(--t-accent);mask:url(/templates/snowglobe/mark.svg) center/contain no-repeat}
+.sg-divider span{display:block;width:280px;height:38px;background:url(/templates/snowglobe/divider.svg) center/contain no-repeat}
+
+/* Message: a tall arched window of a warm house, frosted paper inside a midnight frame. */
+[data-template=snowglobe] .tpl-message{position:relative;padding:104px 30px 54px;border:10px solid var(--t-accent);border-bottom-width:16px;border-radius:999px 999px 14px 14px / 190px 190px 14px 14px;background:var(--sg-grain),radial-gradient(ellipse 90% 45% at 50% 8%,#FFE7B8,transparent 75%),var(--t-surface);box-shadow:0 0 0 2px var(--sg-brass),inset 0 0 0 2px var(--sg-brass),var(--t-shadow)}
+[data-template=snowglobe] .tpl-message::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-22px;height:14px;border-radius:999px;background:#fff;box-shadow:0 5px 10px -4px rgba(27,42,94,.45)}
+.sg-window-mark{position:absolute;top:30px;left:50%;width:56px;height:56px;margin-left:-28px;background:var(--t-accent);mask:url(/templates/snowglobe/mark.svg) center/contain no-repeat}
+[data-template=snowglobe] .tpl-message-text{font:500 25px/1.45 var(--t-font-heading)}
+
+/* Closing: the initials inside a little globe of night sky. */
+[data-template=snowglobe] .tpl-closing{gap:12px}
+[data-template=snowglobe] .tpl-closing-line{font:400 31px/1.3 var(--t-font-script);color:var(--t-accent);text-wrap:balance}
+[data-template=snowglobe] .tpl-signature{font-weight:600;font-size:28px}
+.sg-orb{order:-1;display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
+.sg-orb b{display:grid;place-items:center;width:156px;aspect-ratio:1;border-radius:50%;background:url(/templates/snowglobe/glass.svg) center/100% no-repeat,url(/templates/snowglobe/snow-a.svg) 0 0/130px,radial-gradient(circle at 50% 35%,#3D55A6,#17244F 68%,#0B1233);box-shadow:0 0 34px rgba(246,184,90,.45);font:600 36px/1 var(--t-font-heading);color:#FFE7B8;text-shadow:0 2px 8px #0B1233}
+.sg-orb i{width:150px;height:44px;margin-top:-10px;position:relative;background:url(/templates/snowglobe/base.svg) center/100% 100% no-repeat}
+
+/* Footer: the rooftops of the town. */
+[data-template=snowglobe] .tpl-footer{border:0}
+.sg-rooftops{display:block;align-self:stretch;height:110px;margin-bottom:10px;background:url(/templates/snowglobe/rooftops.svg) 50% 100%/auto 100% repeat-x}
+[data-template=snowglobe] .tpl-footer-inner{width:100%;padding-top:0}
+
+/* ───────────── Intro: shake the globe ─────────────
+   A small globe in the night; it shakes, a snowstorm fills the screen and clears to the greeting. */
+[data-template=snowglobe] .envelope-intro.is-sealed .envelope-card{opacity:1;transform:none}
+[data-template=snowglobe] .envelope-card{transition:none}
+[data-template=snowglobe] .envelope--snowglobe{--t-focus:#FFD58A;inset:0;left:0;top:0;width:auto;aspect-ratio:auto;transform:none;overflow:hidden}
+.envelope-intro.is-opening .envelope--snowglobe{animation:none}
+.sg-night,.sg-storm{position:absolute;pointer-events:none}
+.sg-night{inset:0;background:url(/templates/snowglobe/bokeh.svg) 50% 0/cover,radial-gradient(ellipse 85% 55% at 50% 48%,#2C3B78,#0B1233 80%)}
+.sg-storm{inset:-60% -30%;background:url(/templates/snowglobe/snow-b.svg) 0 0/250px,url(/templates/snowglobe/snow-a.svg) 0 0/170px;opacity:0}
+[data-template=snowglobe] .envelope--snowglobe .envelope-seal{top:48%;width:212px;height:212px;margin:-106px 0 0 -106px;border:0;border-radius:50%;background:url(/templates/snowglobe/glass.svg) center/100% no-repeat,url(/templates/snowglobe/town.svg) center/100% no-repeat;box-shadow:0 0 50px rgba(159,190,255,.45),0 0 0 1px rgba(214,228,255,.6);animation:none;overflow:visible;transition:opacity .5s ease .9s,scale .9s ease .6s}
+[data-template=snowglobe] .envelope--snowglobe .envelope-seal::before{content:"";position:absolute;inset:auto -8px -54px;height:74px;border:0;border-radius:0;background:url(/templates/snowglobe/base.svg) center/100% 100% no-repeat}
+[data-template=snowglobe] .envelope--snowglobe .envelope-seal::after{display:none}
+[data-template=snowglobe] .envelope--snowglobe .envelope-seal span{position:absolute;left:50%;bottom:-36px;z-index:1;translate:-50% 0;min-width:74px;padding:3px 10px;border-radius:5px;background:linear-gradient(115deg,#C49A4E,#F6E2AC 35%,#DDBA72 60%,#FBEBBC);font:600 17px/1.3 var(--t-font-heading);color:#2B1A08;white-space:nowrap}
+[data-template=snowglobe] .envelope--snowglobe .envelope-hint{top:calc(48% + 188px);left:50%;translate:-50% 0;width:max-content;max-width:90vw;font:500 16px/1.4 var(--t-font-heading);letter-spacing:.24em;text-transform:uppercase;color:#F4DDB0;opacity:1;animation:none;transition:opacity .3s ease}
+.envelope-intro.is-opening .envelope--snowglobe{opacity:0;transition:opacity .6s ease 1.4s}
+.envelope-intro.is-opening .envelope--snowglobe .envelope-seal{opacity:0;scale:1.6;transform:none}
+.envelope-intro.is-opening .envelope--snowglobe .envelope-hint{opacity:0}
+
+/* ───────────── Motion ───────────── */
+/* The snow layer is one tile taller than the glass, so moving it by a tile loops without a seam. */
+@keyframes sg-snow-a{from{transform:translateY(0)}to{transform:translateY(calc(var(--g) * .62))}}
+@keyframes sg-snow-b{from{transform:translateY(0)}to{transform:translateY(calc(var(--g) * .84))}}
+@keyframes sg-fall{from{transform:translateY(0)}to{transform:translateY(380px)}}
+@keyframes sg-land{0%{opacity:0;translate:0 28px;rotate:0deg}45%{opacity:1;translate:0 0;rotate:-5deg}60%{rotate:4deg}74%{rotate:-2.4deg}87%{rotate:1deg}100%{rotate:0deg}}
+@keyframes sg-shake{0%,100%{rotate:0deg}15%{rotate:-11deg}32%{rotate:10deg}50%{rotate:-7deg}68%{rotate:5deg}84%{rotate:-2deg}}
+@keyframes sg-storm{0%{opacity:0;transform:translate(0,-6%) rotate(0)}30%,65%{opacity:1}100%{opacity:0;transform:translate(3%,16%) rotate(14deg)}}
+@keyframes sg-glow{from{box-shadow:0 0 30px rgba(246,184,90,.3)}to{box-shadow:0 0 52px rgba(246,184,90,.65)}}
+@keyframes sg-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] .sg-snow--a{animation:sg-snow-a 11s linear infinite}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] .sg-snow--b{animation:sg-snow-b 8s linear infinite}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] .sg-fall{animation:sg-fall 18s linear infinite}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] .sg-object{animation:sg-land 2.2s var(--ease-paper) var(--d0) both;transform-origin:50% 100%}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] :is(.tpl-kicker,.sg-title){animation:sg-rise 1.1s var(--ease-paper) var(--d0) both}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--snowglobe[data-mode=page] .sg-title{animation-delay:calc(var(--d0) + .25s)}
+  .tpl-hero--snowglobe.is-offscreen :is(.sg-snow,.sg-fall){animation-play-state:paused!important}
+  .envelope-intro.is-opening .envelope--snowglobe .envelope-seal{animation:sg-shake .9s ease-in-out}
+  .envelope-intro.is-opening .sg-storm{animation:sg-storm 2s ease-in-out both}
+  .sg-orb b{animation:sg-glow 3.4s ease-in-out infinite alternate}
+  [data-template=snowglobe] .tpl-root[data-reveal] :is(.tpl-body>*,.tpl-footer){transition:opacity 1s var(--ease-paper),transform 1s var(--ease-paper)}
+  [data-template=snowglobe] .tpl-root[data-reveal] :is(.tpl-body>*,.tpl-footer):not(.is-in){opacity:0;transform:translateY(28px)}
+}

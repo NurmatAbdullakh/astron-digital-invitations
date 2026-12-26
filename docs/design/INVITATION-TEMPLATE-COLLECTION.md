@@ -1372,3 +1372,24 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 9 | 8 | 9 | 8 | 9 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/cake/`.
+
+### 10.22 `snowglobe`: "Snow globe" (Qor shari / Снежный шар) — TASK-ASTRON-TEMPLATE-SNOWGLOBE-001
+
+| | |
+|---|---|
+| Mood | A warm winter night and a keepsake you want to shake. |
+| Concept | A glass globe with a snow-covered old town (domes, minarets, lit windows) on a walnut base; the sender is engraved on its brass plate. Unlike `night`, `frost` and `archa` the design is one tactile object. |
+| Signature moment | A small globe in the night shakes, a snowstorm fills the screen and clears to the greeting; the big globe lands and rocks to rest. |
+| Occasion | `newyear` only: a greeting with sender and text; date, countdown and place never render. |
+| Composition | 390 px and 1280 px: kicker, wish, globe, brass plate, snow drift; screen height limits the globe. |
+| Motion | Looping snow inside and outside the globe, paused off screen. All off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): midnight `#101B3D` / amber `#FFC871` on the hero, snow paper `#F6F3EC`, ink `#14213F`, accent `#1F3470`; brass `#C99B4A` (art).
+
+**Type:** Cormorant Infant (name, message), Marck Script (wish, closing line), Manrope.
+
+**Art:** `docs/design/templates-v2/generate-snowglobe-art.mjs` → `public/templates/snowglobe/`, about 103 KB raw.
+
+**Sections:** message in a frosted arched window with a snowy sill; dome divider; a small night globe with the initial above the signature; town rooftops in the footer.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/snowglobe/`.

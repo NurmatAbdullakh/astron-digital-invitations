@@ -24,6 +24,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "frost": return <span className="tpl-mark fr-mark" aria-hidden="true" />;
     case "archa": return <span className="tpl-mark ar-mark" aria-hidden="true" />;
     case "cake": return <span className="tpl-mark ck-mark" aria-hidden="true" />;
+    case "snowglobe": return <span className="tpl-mark sg-mark" aria-hidden="true" />;
   }
 }
 
@@ -44,6 +45,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "frost": return <div className="tpl-divider fr-divider" aria-hidden="true"><span /></div>;
     case "archa": return <div className="tpl-divider ar-divider" aria-hidden="true"><span /></div>;
     case "cake": return <div className="tpl-divider ck-divider" aria-hidden="true"><span /></div>;
+    case "snowglobe": return <div className="tpl-divider sg-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
@@ -62,6 +64,7 @@ export function MessageMark({ template, position }: { template: InvitationTempla
   if (template === "lullaby" && position === "before") return <span className="lu-window-moon" aria-hidden="true" />;
   if (template === "frost" && position === "before") return <span className="fr-crown" aria-hidden="true" />;
   if (template === "archa" && position === "before") return <span className="ar-message-bauble" aria-hidden="true" />;
+  if (template === "snowglobe" && position === "before") return <span className="sg-window-mark" aria-hidden="true" />;
   if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
 }
@@ -77,6 +80,10 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
         </span>
       </span>
     );
+  }
+  if (template === "snowglobe") {
+    const letters = initialsOf(hosts);
+    return <span className="sg-orb" aria-hidden="true"><b>{letters.length ? letters.join("·") : "✦"}</b><i /></span>;
   }
   if (template === "lullaby") return <span className="lu-closing-cradle" aria-hidden="true" />;
   if (template === "archa") {
@@ -128,6 +135,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "frost") return <span className="fr-footer-drifts" aria-hidden="true" />;
+  if (template === "snowglobe") return <span className="sg-rooftops" aria-hidden="true" />;
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "cloudlet") return <span className="cl-footer-clouds" aria-hidden="true" />;
   if (template === "balloons") return <span className="bl-footer-mark" aria-hidden="true" />;

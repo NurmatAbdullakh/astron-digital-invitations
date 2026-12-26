@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 16 templates in catalogue order", () => {
+test("the registry holds the 17 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake snowglobe".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 17);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [...Array.from({ length: 16 }, (_, index) => index + 1), 20]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -39,7 +39,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
-  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "snowglobe"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
 });
 
@@ -132,6 +132,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["frost names on the sky", "#122A45", "#C6DAEC", 4.5],
     ["frost seal initials", "#FFFFFF", "#2E5882", 4.5],
     ["frost hint on the pane", "#12304F", "#96B8D6", 4.5],
+    // snowglobe: amber wish and pale kicker on the night, sender on the brass plate, hint
+    ["snowglobe amber on the night", "#FFC871", "#3B2A46", 4.5],
+    ["snowglobe kicker on the night", "#F4DDB0", "#17244F", 4.5],
+    ["snowglobe name on brass", "#2B1A08", "#BF9346", 4.5],
+    ["snowglobe joiner on brass", "#5A3A10", "#DDBA72", 4.5],
     // nikoh: champagne ink on the lace white and the seal
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
