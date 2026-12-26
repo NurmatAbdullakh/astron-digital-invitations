@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript" | "lobster" | "oswald";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -354,6 +354,26 @@ export const invitationTemplates = [
     shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 40px -28px rgba(126,20,64,.45)" },
     envelope: { paper: "#FFD6C4", paperDeep: "#FBC3AB", flap: "#FFE6DA", seal: "#FFFCF7", sealDeep: "#F2D3C2", sealInk: "#A81E50", sealShape: "round" },
   },
+  {
+    id: "carnival", order: 18,
+    name: { uz: "Karnaval", ru: "Карнавал", en: "Carnival" },
+    description: {
+      uz: "Sirk chodiri, karusel otchasi, bayroqchalar va popkorn — bolalar tug‘ilgan kuni uchun",
+      ru: "Цирковой шатёр, карусельная лошадка, флажки и попкорн — для детского дня рождения",
+      en: "A circus big top, a carousel horse, bunting and popcorn — for a children’s birthday",
+    },
+    occasion: "birthday",
+    fonts: { heading: "lobster", body: "manrope", script: "oswald" },
+    // "The big top" (spec §10.22): aged poster stock, circus red, teal and yellow. deco: red, yellow, teal, cream (art and stars).
+    tokens: {
+      bg: "#FBF0D5", surface: "#FFF9EA", soft: "#F6E3B8", ink: "#17313B", muted: "#4A5D60",
+      accent: "#B3251E", accentInk: "#FFF6E0", line: "#E5CC96",
+      heroBg: "#FBF0D5", heroInk: "#17313B", heroAccent: "#B3251E",
+      deco: ["#D8342A", "#F2B21B", "#12807A", "#FFF4D6"],
+    },
+    shape: { radius: "16px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 36px -26px rgba(84,40,8,.5)" },
+    envelope: { paper: "#FFF4D6", paperDeep: "#EDD6A2", flap: "#D8342A", seal: "#F2B21B", sealDeep: "#C0820B", sealInk: "#17313B", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -398,6 +418,8 @@ export function catalogueOrder(eventType?: InvitationEventType): InvitationTempl
 }
 
 const fontStacks: Record<TemplateFontKey, string> = {
+  lobster: 'var(--font-lobster), "Lobster", Georgia, cursive',
+  oswald: 'var(--font-oswald), "Oswald", "Arial Narrow", system-ui, sans-serif',
   forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
   spectral: 'var(--font-spectral), "Spectral", Georgia, "Times New Roman", serif',
