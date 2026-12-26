@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -193,6 +193,26 @@ export const invitationTemplates = [
     shape: { radius: "6px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 18px 36px -24px rgba(16,42,67,.6)" },
     envelope: { paper: "#102A43", paperDeep: "#081A2E", flap: "#163556", seal: "#C9A24A", sealDeep: "#8A6A24", sealInk: "#102A43", sealShape: "round" },
   },
+  {
+    id: "nikoh", order: 9,
+    name: { uz: "Nikoh", ru: "Никох", en: "Nikoh" },
+    description: {
+      uz: "Kelin to‘ri, marvarid, oltin uzuklar va oq gullar — nafis to‘y uchun",
+      ru: "Свадебное кружево, жемчуг, золотые кольца и белые цветы — для светлой свадьбы",
+      en: "Bridal lace, pearls, gold rings and white blooms — for a classic ivory wedding",
+    },
+    recommendedFor: ["wedding"],
+    fonts: { heading: "oranienbaum", body: "manrope", script: "comforter" },
+    // "Ivory lace" (spec §10.14). accent: dark champagne ink; deco: champagne, lace ivory, gold, white (art only).
+    tokens: {
+      bg: "#F8F4EC", surface: "#FFFDF8", soft: "#F1EADB", ink: "#3A3228", muted: "#675D4E",
+      accent: "#775C2B", accentInk: "#FFFFFF", line: "#E5DAC2",
+      heroBg: "#FBF8F1", heroInk: "#3A3228", heroAccent: "#775C2B",
+      deco: ["#CBB284", "#EFE4CB", "#A8905F", "#FFFFFF"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
+    envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -247,6 +267,8 @@ const fontStacks: Record<TemplateFontKey, string> = {
   alumni: 'var(--font-alumni), "Alumni Sans", "Arial Narrow", system-ui, sans-serif',
   nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
+  comforter: 'var(--font-comforter), "Comforter", var(--font-cormorant), Georgia, cursive',
+  oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", var(--font-cormorant), Georgia, serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };

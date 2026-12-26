@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter, Oranienbaum } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -67,4 +67,13 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable].join(" ");
+// Nikoh: Comforter script for the names, Oranienbaum for numerals and caps (Latin and Cyrillic;
+// neither has U+02BB, so the turned comma falls back to ‘ on this template).
+export const comforter = Comforter({
+  subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-comforter", display: "swap", preload: false,
+});
+export const oranienbaum = Oranienbaum({
+  subsets: ["latin", "cyrillic"], weight: "400", variable: "--font-oranienbaum", display: "swap", preload: false,
+});
+
+export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable, oranienbaum.variable].join(" ");

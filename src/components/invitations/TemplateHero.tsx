@@ -8,12 +8,14 @@ import EditorialHero from "./heroes/EditorialHero";
 import HeritageHero from "./heroes/HeritageHero";
 import MinimalHero from "./heroes/MinimalHero";
 import NightHero from "./heroes/NightHero";
+import NikohHero from "./heroes/NikohHero";
 import SummitHero from "./heroes/SummitHero";
 import { heroView, type HeroProps, type HeroView } from "./heroes/shared";
 
 const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = {
   botanical: BotanicalHero, editorial: EditorialHero, minimal: MinimalHero, night: NightHero,
   heritage: HeritageHero, confetti: ConfettiHero, summit: SummitHero, campus: CampusHero,
+  nikoh: NikohHero,
 };
 
 /**
@@ -21,8 +23,8 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
  * fills its frame (catalogue card, builder preview) with no motion and no 100svh.
  */
 export default function TemplateHero(props: HeroProps) {
-  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) and summit (Manrope) have no U+02BB glyph.
-  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
+  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat), summit (Manrope) and nikoh (Comforter, Oranienbaum) have no U+02BB glyph.
+  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "nikoh" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
   const Hero = heroes[props.template.id];
   return (
     <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>

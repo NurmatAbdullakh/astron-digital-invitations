@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 8 templates in catalogue order", () => {
+test("the registry holds the 9 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 8);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8]);
+    "botanical editorial minimal night heritage confetti summit campus nikoh".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 9);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -36,7 +36,7 @@ test("every event type is recommended by at least 2 templates (the catalogue fil
     assert.ok(templatesFor(type).length >= 2, type);
   }
   assert.equal(templatesFor("corporate").length, 4);
-  assert.equal(templatesFor("all").length, 8);
+  assert.equal(templatesFor("all").length, 9);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
 });
 
@@ -114,6 +114,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["minimal muted on desk", "#5C554B", "#E9E2D5", 4.5],
     ["minimal cinnabar on desk", "#8C3524", "#E9E2D5", 4.5],
     ["minimal stamp initials", "#F8F4EC", "#8C3524", 4.5],
+    // nikoh: champagne ink on the lace white and the seal
+    ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
+    ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
+    ["nikoh champagne ink on seal edge", "#775C2B", "#E9DCBE", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
