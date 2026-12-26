@@ -10,6 +10,7 @@ import CakeHero from "./heroes/CakeHero";
 import CampusHero from "./heroes/CampusHero";
 import ConfettiHero from "./heroes/ConfettiHero";
 import EditorialHero from "./heroes/EditorialHero";
+import FireworksHero from "./heroes/FireworksHero";
 import FrostHero from "./heroes/FrostHero";
 import HeritageHero from "./heroes/HeritageHero";
 import LullabyHero from "./heroes/LullabyHero";
@@ -30,6 +31,7 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
   frost: FrostHero,
   archa: ArchaHero,
   cake: CakeHero,
+  fireworks: FireworksHero,
 };
 
 /**
