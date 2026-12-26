@@ -30,4 +30,5 @@ In the MVP one design was offered for several events. Now every design is made f
 - Wedding sides use only wedding designs (night replaced by minimal for groom and groomsmen).
 - Six art-director runs in parallel worktrees, merged here. Lullaby's intro variant renamed `clouds` → `moon` (cloudlet uses `clouds`); archa and cake share one Yeseva One font loader.
 - Not checked: a real phone, intros on a published invitation, reduced motion.
+- PO 2026-12-27 (phone screenshot, then «barcha pagelar uchun»): every catalogue screen (event question, ceremony, recommended, all designs, design page) and «Taklifnomalarim» show only the title and the designs; header, back links, «Tavsiya etamiz», price line, design count, collection index, chips on the design page and the device note removed.
 - Follow-up (PO 2026-12-26 «barcha bo'limlarga kamida 5 ta qo'sh»): neon, carnival (birthday); fireworks, snowglobe (New Year); teddy, bowtie (gender party). Every offered event now has ≥ 5 designs (test enforced). Also fixed: `withTurnedCommaFallback` crashed on `/invite` data without optional fields.
