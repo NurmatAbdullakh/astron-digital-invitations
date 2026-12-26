@@ -231,7 +231,7 @@ body:has(.template-detail-page){background:#0d0b0a}
   .guided-step-footer{position:static;flex:none;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0 calc(10px + var(--safe-bottom));background:#f8f7f2}
   .guided-save{font-size:11px}
   .guided-footer-actions{gap:12px}
-  .guided-back,.guided-skip{font-size:11px;min-height:44px}
+  .guided-back,.guided-skip{font-size:13px;min-height:48px}
   .guided-step-footer .guided-next{flex:1;min-height:52px}
   .guided-next{min-width:118px;padding:14px 16px}
   .guided-builder[data-kbd] .guided-header{height:48px;flex-basis:48px}
@@ -265,16 +265,14 @@ body:has(.template-detail-page){background:#0d0b0a}
 .guided-price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
 .guided-price span{font-size:9px;letter-spacing:.12em;color:#78836f;text-transform:uppercase}
 .guided-price strong{font:500 22px var(--serif)}
-.guided-checkout label{font-size:11px;color:#4e554a}
-.guided-checkout input{width:100%;min-height:44px;border:1px solid #d7d9cf;background:#fff;padding:0 12px;font:inherit;font-size:16px}
-.guided-checkout-help{font-size:11px;line-height:1.5;color:#6f766b;margin:0}
-.guided-pay-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:6px}
-.guided-pay{min-height:48px;border:1px solid #1f2a1f;background:#1f2a1f;color:#fffefa;font:inherit;font-size:13px;cursor:pointer}
+.guided-checkout-help{font-size:13px;line-height:1.5;color:#6f766b;margin:0}
+.guided-pay-buttons{display:grid;gap:10px;margin-top:6px}
+.guided-pay{width:100%;min-height:56px;padding:0 16px;border:1px solid #1f2a1f;border-radius:4px;background:#1f2a1f;color:#fffefa;font:inherit;font-size:17px;cursor:pointer}
 .guided-pay{font-weight:600;letter-spacing:.02em}
-.guided-pay-caption{font-size:11px;color:#4e554a;margin:6px 0 0}
+.guided-pay-caption{font-size:14px;font-weight:600;color:#4e554a;margin:6px 0 0}
 .guided-pay:hover:not(:disabled){background:#33422f}
 .guided-pay:disabled{opacity:.55;cursor:wait}
-.guided-pay:focus-visible,.guided-checkout input:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}
+.guided-pay:focus-visible{outline:2px solid #6c8b5e;outline-offset:2px}
 .guided-order-link{font-size:12px;color:#2f4a2b}
 
 /* Order result page (Issue #6, Phase 4) */
@@ -310,8 +308,30 @@ body:has(.template-detail-page){background:#0d0b0a}
 .is-payment .guided-next:disabled{opacity:.45;cursor:not-allowed}
 .is-payment .guided-next:disabled:hover{background:#20251f}
 .payment-card-number{grid-column:1/-1}
-.guided-review-card .payment-card-number dd{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.payment-copy{width:100%;max-width:540px;min-height:54px;margin-top:12px}
+.is-payment .guided-review-card .payment-card-number dd{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.is-payment .guided-step-copy{margin:16px 0 20px}
+.is-payment .guided-step-copy p{font-size:15px;line-height:1.5}
+.is-payment .guided-review-card{padding:16px}
+.is-payment .guided-review-card>div:first-child{gap:4px;padding-bottom:12px}
+.is-payment .guided-review-card>div:first-child span,.is-payment .guided-review-card dt{font-size:11px}
+.is-payment .guided-review-card>div:first-child strong{font:600 34px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.is-payment .guided-review-card dl{gap:12px;margin-top:12px}
+.is-payment .guided-review-card dd{font-size:15px}
+.is-payment :is(.guided-notice,.guided-error){font-size:14px;line-height:1.45}
+.payment-copy{display:flex;align-items:center;justify-content:center;gap:10px;max-width:540px;margin-top:12px}
+.payment-copy svg{flex:none}
+.payment-copy.is-copied,.payment-copy.is-copied:hover:not(:disabled){background:#e3ecd9;border:2px solid #3f6a37;color:#1f3a1a}
+/* Footer: full-width primary action on top, a quieter outlined Back under it. */
+.is-payment .guided-footer-left{display:none}
+.is-payment .guided-footer-actions{flex:1;flex-direction:column-reverse;align-items:stretch;gap:8px;max-width:540px}
+.is-payment .guided-step-footer .guided-next{flex:none;justify-content:center;gap:10px;min-height:56px;border-radius:4px;font:600 17px var(--sans)}
+.is-payment .guided-step-footer .guided-back{min-height:48px;border:1px solid #c9ccc0;border-radius:4px;background:#fffefa;color:#354032;font:600 15px var(--sans)}
+.is-payment .receipt-text strong{font-size:17px}
+.is-payment .receipt-text small{font-size:13px}
+/* Result step: the same sizes for the link, share and open actions. */
+.payment-result .order-actions{flex-direction:column;align-self:stretch}
+.payment-result .order-primary{align-self:stretch;min-height:56px;border-radius:4px;font-size:17px;font-weight:600}
+.payment-result :is(.order-secondary,.order-link button){min-height:48px;border-radius:4px;font-size:15px;font-weight:600}
 .payment-result{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:540px}
 .payment-result .order-link,.payment-result .order-meta{align-self:stretch}
 .payment-result .order-notice{margin:0}

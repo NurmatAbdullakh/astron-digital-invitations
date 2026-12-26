@@ -56,16 +56,17 @@ export function isWellFormedOrderNumber(value: string) {
   return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{10}$/.test(value);
 }
 
-export type CustomerContact = { name: string | null; phone: string; email: string | null };
+export type CustomerContact = { name: string | null; phone: string | null; email: string | null };
 
-/** Phone is required (support and recovery); international numbers are accepted. */
+/** Every contact field is optional; a phone or email that is sent must be valid. International numbers are accepted. */
 export function normalizeContact(raw: unknown): CustomerContact | null {
-  if (!raw || typeof raw !== "object") return null;
+  if (raw === undefined || raw === null) return { name: null, phone: null, email: null };
+  if (typeof raw !== "object") return null;
   const input = raw as Record<string, unknown>;
   const phoneRaw = typeof input.phone === "string" ? input.phone.trim() : "";
   const digits = phoneRaw.replace(/[\s()-]/g, "");
-  if (!/^\+?\d{9,15}$/.test(digits)) return null;
-  const phone = digits.startsWith("+") ? digits : digits.length === 9 ? `+998${digits}` : `+${digits}`;
+  if (phoneRaw && !/^\+?\d{9,15}$/.test(digits)) return null;
+  const phone = !phoneRaw ? null : digits.startsWith("+") ? digits : digits.length === 9 ? `+998${digits}` : `+${digits}`;
   const name = typeof input.name === "string" && input.name.trim() ? input.name.trim().slice(0, 120) : null;
   let email: string | null = null;
   if (typeof input.email === "string" && input.email.trim()) {
@@ -104,7 +105,7 @@ export async function startCheckout(
 
   const { name, phone, email } = input.contact;
   await db.query(
-    `UPDATE invitations SET customer_name = $2, customer_phone = $3, customer_email = $4, status = 'pending_payment', updated_at = now() WHERE id = $1`,
+    `UPDATE invitations SET customer_name = COALESCE($2, customer_name), customer_phone = COALESCE($3, customer_phone), customer_email = COALESCE($4, customer_email), status = 'pending_payment', updated_at = now() WHERE id = $1`,
     [row.id, name, phone, email],
   );
 
@@ -119,7 +120,7 @@ export async function startCheckout(
     // A payment in progress keeps its order (and amount); otherwise follow the current price.
     if (Number(existing.amount_minor) === input.priceMinor || Number(existing.active_payments) > 0) {
       const updated = await db.query<OrderRow>(
-        `UPDATE orders o SET customer_name = $2, customer_phone = $3, customer_email = $4, updated_at = now()
+        `UPDATE orders o SET customer_name = COALESCE($2, customer_name), customer_phone = COALESCE($3, customer_phone), customer_email = COALESCE($4, customer_email), updated_at = now()
           WHERE o.id = $1 RETURNING ${orderColumns}`,
         [existing.id, name, phone, email],
       );

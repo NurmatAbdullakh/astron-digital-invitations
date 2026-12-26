@@ -12,6 +12,7 @@ import { confirmClosing, getWebApp, onTelegramReady, openExternal, pushBackHandl
 import type { InvitationDraftInput, InvitationEventType } from "@/lib/invitations/draft";
 import { formatSum, builderAction, detachInvitation, loadCheckoutOffer, loadGuestStatus, readServerRef, serverRefKey, startCheckout, syncDraft, type CheckoutOffer, type SyncOutcome } from "@/lib/invitations/draft-sync";
 import { publicInvitationPath } from "@/lib/invitations/share-url";
+import { sampleDetails } from "@/lib/invitations/invitation-copy";
 
 type Locale = "uz" | "ru" | "en";
 type StepKey = "hosts" | "title" | "date" | "time" | "venue" | "message" | "review";
@@ -24,13 +25,13 @@ const eventTypes = ["wedding", "birthday", "family", "corporate", "graduation"] 
 
 const copy = {
   uz: {
-    priceLabel: "Narxi", phoneLabel: "Telefon raqamingiz", phonePlaceholder: "+998 90 123 45 67", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi. Raqam faqat buyurtma bo‘yicha aloqa uchun kerak.", payByCard: "Karta orqali o‘tkazma", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", phoneError: "Telefon raqamini to‘g‘ri kiriting.", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
+    priceLabel: "Narxi", payHelp: "To‘lovdan so‘ng taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi.", payByCard: "Karta orqali o‘tkazma", payWith: "To‘lov usulini tanlang", paying: "To‘lov sahifasi ochilmoqda…", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "Onlayn to‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
     openPaid: "Bu taklifnoma allaqachon to‘langan — uni ochish", pending: "Bu taklifnoma to‘lovni kutmoqda.", resumePayment: "To‘lovni davom ettirish", startNew: "Yangisini yaratish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
     syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
     preview: "Jonli ko‘rinish", showPreview: "Taklifnomani ko‘rish", hidePreview: "Tahrirga qaytish",
-    required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimlarni taklif qilamiz?", hostsHelp: "Ismlar taklifnomangizning markazida bo‘ladi.", hostsLabel: "Ismlar", hostsPlaceholder: "Masalan: Aziza va Mirjalol",
+    required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimning bayrami?", hostsHelp: "Bayram egalarining ismlari: kelin va kuyov, tug‘ilgan kun egasi va h.k.", hostsLabel: "Bayram egalari", hostsPlaceholders: ["Masalan: Aziza va Mirjalol", "Masalan: Malika", "Masalan: Karimovlar oilasi", "Masalan: kompaniya yoki jamoa nomi", "Masalan: 11-B sinfi"],
     titleTitle: "Bayramingizni qanday ataymiz?", titleHelp: "Taklifnomada ko‘rinadigan sarlavha. Istasangiz, tavsiya qilingan nomni o‘zgartiring.", titleLabel: "Taklifnoma sarlavhasi",
     dateTitle: "Qaysi kuni uchrashamiz?", dateHelp: "Bayramingiz sanasini tanlang.", dateLabel: "Tadbir sanasi",
     timeTitle: "Soat nechada boshlaymiz?", timeHelp: "Boshlanish vaqtini kiriting. Hozircha aniq bo‘lmasa, bu qadamni o‘tkazib yuborishingiz mumkin.", timeLabel: "Boshlanish vaqti",
@@ -44,13 +45,13 @@ const copy = {
     titleDefault: ["To‘yimiz", "Tug‘ilgan kun", "Oilaviy bayram", "Bayram tadbiri", "Bitiruv kechasi"]
   },
   ru: {
-    priceLabel: "Стоимость", phoneLabel: "Ваш телефон", phonePlaceholder: "+998 90 123 45 67", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом. Номер нужен только для связи по заказу.", payByCard: "Перевод на карту", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", phoneError: "Введите корректный номер телефона.", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
+    priceLabel: "Стоимость", payHelp: "После оплаты приглашение будет опубликовано по постоянной ссылке с QR-кодом.", payByCard: "Перевод на карту", payWith: "Выберите способ оплаты", paying: "Открываем страницу оплаты…", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Онлайн-оплата пока недоступна.", viewOrder: "Открыть заказ",
     openPaid: "Это приглашение уже оплачено — открыть его", pending: "Это приглашение ожидает оплаты.", resumePayment: "Продолжить оплату", startNew: "Создать новое",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
     syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
     preview: "Предпросмотр", showPreview: "Посмотреть приглашение", hidePreview: "Вернуться к редактированию",
-    required: "Пожалуйста, заполните это поле.", hostsTitle: "Кого приглашаем?", hostsHelp: "Имена будут в центре вашего приглашения.", hostsLabel: "Имена", hostsPlaceholder: "Например: Анна и Михаил",
+    required: "Пожалуйста, заполните это поле.", hostsTitle: "Чей это праздник?", hostsHelp: "Имена виновников торжества: жениха и невесты, именинника и т. п.", hostsLabel: "Чей праздник", hostsPlaceholders: ["Например: Азиза и Мирджалол", "Например: Малика", "Например: Семья Каримовых", "Например: название компании или команды", "Например: 11 «Б» класс"],
     titleTitle: "Как назовём ваш праздник?", titleHelp: "Заголовок, который увидят гости. Вы можете изменить предложенный вариант.", titleLabel: "Заголовок приглашения",
     dateTitle: "Когда встречаемся?", dateHelp: "Выберите дату вашего события.", dateLabel: "Дата события",
     timeTitle: "Во сколько начинаем?", timeHelp: "Укажите время начала. Если пока не определились, этот шаг можно пропустить.", timeLabel: "Время начала",
@@ -64,13 +65,13 @@ const copy = {
     titleDefault: ["Наша свадьба", "День рождения", "Семейный праздник", "Праздничное событие", "Выпускной вечер"]
   },
   en: {
-    priceLabel: "Price", phoneLabel: "Your phone number", phonePlaceholder: "+998 90 123 45 67", payHelp: "After payment your invitation is published at a permanent link with a QR code. We use the number only to contact you about this order.", payByCard: "Card transfer", payWith: "Choose how to pay", paying: "Opening the payment page…", phoneError: "Enter a valid phone number.", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
+    priceLabel: "Price", payHelp: "After payment your invitation is published at a permanent link with a QR code.", payByCard: "Card transfer", payWith: "Choose how to pay", paying: "Opening the payment page…", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Online payment is not available yet.", viewOrder: "View order",
     openPaid: "This invitation is already paid — open it", pending: "This invitation is awaiting payment.", resumePayment: "Continue payment", startNew: "Create a new one",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
     syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
     preview: "Live preview", showPreview: "View invitation", hidePreview: "Back to editing",
-    required: "Please complete this field.", hostsTitle: "Who are we celebrating?", hostsHelp: "Your names will be at the heart of the invitation.", hostsLabel: "Names", hostsPlaceholder: "For example: Anna & Michael",
+    required: "Please complete this field.", hostsTitle: "Whose celebration is it?", hostsHelp: "Who is being celebrated: the couple, the birthday person and so on.", hostsLabel: "Celebrating", hostsPlaceholders: ["For example: Aziza & Mirjalol", "For example: Malika", "For example: The Karimov family", "For example: company or team name", "For example: Class 11B"],
     titleTitle: "What should we call the event?", titleHelp: "This is the headline guests will see. You can edit the suggested title.", titleLabel: "Invitation headline",
     dateTitle: "When is the celebration?", dateHelp: "Choose the date of your event.", dateLabel: "Event date",
     timeTitle: "What time should guests arrive?", timeHelp: "Add the start time. You can skip this step if it is not decided yet.", timeLabel: "Start time",
@@ -112,7 +113,6 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
   const [error, setError] = useState("");
   const [syncState, setSyncState] = useState<"idle" | "saving" | SyncOutcome>("idle");
   const [offer, setOffer] = useState<CheckoutOffer | "loading" | null>("loading");
-  const [phone, setPhone] = useState("");
   const [paying, setPaying] = useState(false);
   const router = useRouter();
   const [paidOrderId, setPaidOrderId] = useState("");
@@ -280,10 +280,9 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     if (!form.hosts.trim() || !validDate(form.date)) {
       setStepIndex(!form.hosts.trim() ? 0 : 2); setError(t.required); return;
     }
-    if (!/^\+?[\d\s()-]{9,20}$/.test(phone.trim())) { setError(t.phoneError); return; }
     setError(""); setNotice(t.paying); setPaying(true); dirty.current = false;
     try { window.localStorage.setItem(storageKey, JSON.stringify(form)); } catch { /* storage blocked */ }
-    const result = await startCheckout(serverRefKey(storageKey), toDraft(form), provider, phone.trim());
+    const result = await startCheckout(serverRefKey(storageKey), toDraft(form), provider);
     if (result.ok) {
       // Handed over to payment: closing loses nothing now.
       flushSync(() => setUnsent(false));
@@ -297,7 +296,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
     if (result.reason === "paid") { setPaidOrderId(readServerRef(serverRefKey(storageKey))?.id ?? ""); setNotice(t.checkoutPaid); return; }
     if (result.reason === "unavailable") { setOffer(null); setNotice(t.checkoutUnavailable); return; }
     if (result.reason === "incomplete") { setStepIndex(0); setError(t.required); return; }
-    setError(result.reason === "phone" ? t.phoneError : t.checkoutOffline);
+    setError(t.checkoutOffline);
   }
   function resumePayment() {
     setAskPending(false); setDraftLoaded(true);
@@ -325,8 +324,8 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
 
   const step = steps[stepIndex];
   const eventName = t.eventNames[eventIndex(type)];
-  // Until the host types, the live preview shows the builder's placeholder names.
-  const hostsValue = form.hosts || (locale === "ru" ? "Анна и Михаил" : locale === "uz" ? "Aziza va Mirjalol" : "Anna & Michael");
+  // Until the host types, the live preview shows sample names for this event type.
+  const hostsValue = form.hosts || sampleDetails(type as InvitationEventType, locale).hosts;
   const titleValue = form.title || eventName;
   const isOptional = step === "time" || step === "venue" || step === "message";
   const stepHeading = { hosts: t.hostsTitle, title: t.titleTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
@@ -357,7 +356,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             <div className="guided-footer-actions"><button type="button" className="guided-next btn-sheen" onClick={resumePayment}>{t.resumePayment}</button><button type="button" className="guided-back" onClick={startNew}>{t.startNew}</button></div>
           </div>}
           <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
-          {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" enterKeyHint="next" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholder} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
+          {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" enterKeyHint="next" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={t.hostsPlaceholders[eventIndex(type)]} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "title" && <div className="guided-fields"><label htmlFor="invitation-title">{t.titleLabel}</label><input id="invitation-title" enterKeyHint="next" autoFocus value={form.title} onChange={(e) => update("title", e.target.value)} placeholder={eventName} maxLength={90} /></div>}
           {step === "date" && <div className="guided-fields"><label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label><input id="invitation-date" enterKeyHint="next" autoFocus type="date" value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} /></div>}
           {step === "time" && <div className="guided-fields"><label htmlFor="invitation-time">{t.timeLabel}</label><input id="invitation-time" enterKeyHint="next" autoFocus type="time" value={form.time} onChange={(e) => update("time", e.target.value)} /></div>}
@@ -368,9 +367,7 @@ export default function InvitationBuilder({ locale, initialType, initialTemplate
             <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
             {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
-              <label htmlFor="checkout-phone">{t.phoneLabel}<span className="guided-required">*</span></label>
-              <input id="checkout-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setError(""); }} placeholder={t.phonePlaceholder} maxLength={20} aria-invalid={error === t.phoneError} aria-describedby="checkout-help" />
-              <p id="checkout-help" className="guided-checkout-help">{t.payHelp}</p>
+              <p className="guided-checkout-help">{t.payHelp}</p>
               <p className="guided-pay-caption" id="checkout-pay-caption">{t.payWith}</p>
               <div className="guided-pay-buttons" role="group" aria-labelledby="checkout-pay-caption">{offer.providers.map((provider) => <button key={provider} type="button" className={`guided-pay guided-pay-${provider} btn-sheen`} disabled={paying} onClick={() => void pay(provider)}>{provider === "click" ? "Click" : provider === "payme" ? "Payme" : t.payByCard} <span aria-hidden="true">→</span></button>)}</div>
               {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}

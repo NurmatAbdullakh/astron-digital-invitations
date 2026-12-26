@@ -244,3 +244,20 @@ test("a payment through one provider blocks a second charge through the other", 
   );
   assert.equal(succeeded.rows[0].n, 1);
 });
+
+test("checkout works without a phone and keeps one stored earlier", async () => {
+  const token = createAccessToken();
+  const tokenHash = hashAccessToken(token);
+  const record = await run((db) => insertDraft(db, complete, tokenHash, 180));
+  const start = (phone: string | null) =>
+    run((db) => startCheckout(db, { invitationId: record.id, tokenHash, contact: { name: null, phone, email: null }, priceMinor: PRICE, currency: "UZS" }));
+  const phones = async () => (await client.query(
+    "SELECT o.customer_phone AS ordered, i.customer_phone AS invited FROM orders o JOIN invitations i ON i.id = o.invitation_id WHERE i.id = $1", [record.id],
+  )).rows;
+
+  assert.equal((await start(null)).kind, "ok");
+  assert.deepEqual(await phones(), [{ ordered: null, invited: null }]);
+  await start("+998901234567");
+  await start(null);
+  assert.deepEqual(await phones(), [{ ordered: "+998901234567", invited: "+998901234567" }]);
+});

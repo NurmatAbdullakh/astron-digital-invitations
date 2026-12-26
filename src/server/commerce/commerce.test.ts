@@ -57,5 +57,9 @@ test("order numbers and contacts", () => {
   assert.equal(normalizeContact({ phone: "90 123 45 67" })?.phone, "+998901234567");
   assert.equal(normalizeContact({ phone: "+998 (90) 123-45-67" })?.phone, "+998901234567");
   assert.equal(normalizeContact({ phone: "123" }), null);
+  const empty = { name: null, phone: null, email: null };
+  assert.deepEqual(normalizeContact(undefined), empty);
+  assert.deepEqual(normalizeContact({ phone: "  " }), empty);
+  assert.equal(normalizeContact("901234567"), null);
   assert.equal(normalizeContact({ phone: "901234567", email: "bad" }), null);
 });
