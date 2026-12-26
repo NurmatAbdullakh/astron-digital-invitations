@@ -37,6 +37,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.equal(new Set(owned).size, invitationTemplates.length);
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["balloons"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -134,6 +135,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["cloudlet blue ink on blue wash", "#336395", "#E0EEFC", 4.5],
     ["cloudlet ink on pink cloud", "#38335E", "#F0A3BC", 4.5],
     ["cloudlet ink on blue cloud", "#38335E", "#98C0EA", 4.5],
+    // balloons: the two ends of the pink-to-blue gradient, the footer and the intro hint
+    ["balloons pink ink on bg", "#A82664", "#FBF6F8", 4.5],
+    ["balloons blue ink on bg", "#1F579E", "#FBF6F8", 4.5],
+    ["balloons footer link", "#FFC7DB", "#231F4E", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

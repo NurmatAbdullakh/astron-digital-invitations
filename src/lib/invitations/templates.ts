@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "cormorantInfant" | "marckScript";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "unbounded" | "cormorantInfant" | "marckScript";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -254,6 +254,26 @@ export const invitationTemplates = [
     shape: { radius: "30px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -32px rgba(96,74,140,.45)" },
     envelope: { paper: "#FFFFFF", paperDeep: "#F3EFFA", flap: "#F9F6FD", seal: "#FFFFFF", sealDeep: "#E9E2F6", sealInk: "#6A5396", sealShape: "round" },
   },
+  {
+    id: "balloons", order: 12,
+    name: { uz: "Sharlar", ru: "Шары", en: "Balloons" },
+    description: {
+      uz: "Sirli katta shar, pushti va ko‘k sharlar hamda konfetti — gender party uchun",
+      ru: "Большой шар с секретом, розовые и голубые шары и конфетти — для гендер-пати",
+      en: "A big reveal balloon, pink and blue balloons and a burst of confetti — for a gender reveal",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "unbounded", body: "manrope" },
+    // "The big reveal" (spec §10.16). accent: violet, between pink and blue; deco: pink, blue, gold, violet (art).
+    tokens: {
+      bg: "#FBF6F8", surface: "#FFFFFF", soft: "#F3ECF7", ink: "#231F4E", muted: "#5C5878",
+      accent: "#5B3FA0", accentInk: "#FFFFFF", line: "#E8DEEC",
+      heroBg: "#FBF6F8", heroInk: "#231F4E", heroAccent: "#5B3FA0",
+      deco: ["#F06AA0", "#5C9BE6", "#C9A24A", "#5B3FA0"],
+    },
+    shape: { radius: "28px", controlRadius: "999px", border: "0", shadow: "0 22px 44px -26px rgba(60,35,90,.45)" },
+    envelope: { paper: "#231F4E", paperDeep: "#191640", flap: "#342D6B", seal: "#F5EEF2", sealDeep: "#CBBCCB", sealInk: "#231F4E", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -284,7 +304,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   corporate: ["summit"],
   graduation: ["campus"],
   newyear: ["night"],
-  genderparty: ["cloudlet"],
+  genderparty: ["balloons", "cloudlet"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
@@ -316,6 +336,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   cormorantInfant: 'var(--font-cormorant-infant), "Cormorant Infant", Georgia, "Times New Roman", serif',
   marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
+  unbounded: 'var(--font-unbounded), "Unbounded", var(--font-sans), system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
 

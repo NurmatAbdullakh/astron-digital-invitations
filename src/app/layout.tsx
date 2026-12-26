@@ -9,6 +9,7 @@ import "./templates.css";
 import "./templates-botanical.css";
 import "./templates-nikoh.css";
 import "./templates-cloudlet.css";
+import "./templates-balloons.css";
 import "./templates-heritage.css";
 import "./templates-night.css";
 import "./templates-minimal.css";
