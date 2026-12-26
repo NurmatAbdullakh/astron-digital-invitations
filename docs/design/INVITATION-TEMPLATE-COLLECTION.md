@@ -1210,3 +1210,32 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
 | 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
+
+### 10.16 `balloons`: "The big reveal" (Sharlar / Шары) — TASK-ASTRON-TEMPLATE-BALLOONS-001
+
+**Occasion.** Gender reveal party only.
+
+**Concept.** A studio set for the reveal: glossy latex balloons, pink on the left and blue on the right, and one giant pearl balloon that keeps the secret behind a gold foil question mark. Bold modern type, no babies, storks or clip-art. Unlike `confetti` (flat cut paper, cream and coral) everything here is glossy, dimensional and built on the pink–blue duet.
+
+**Palette.** pearl `#FBF6F8` (page), white `#FFFFFF` (cards), soft `#F3ECF7`, ink `#231F4E`, muted `#5C5878`, violet `#5B3FA0` (accent, neutral between the two sides; all ≥ 4.5:1). The title and date numeral run a gradient `#A82664` → `#5B3FA0` → `#1F579E` (both ends ≥ 4.5:1 on the page). Pink `#F06AA0`, blue `#5C9BE6` and gold `#C9A24A` are art only.
+
+**Type.** Unbounded (names, headings, numerals) with Manrope (details). Both Latin and Cyrillic; the Uzbek turned comma falls back to U+2018.
+
+**Hero.** 390 px: balloon garland across the top, kicker, the reveal balloon in a ring of confetti, parents' names, title, date pill, time and venue, balloon clusters in the lower corners. 1280 px: a wide garland drawn separately (no tiling seams), the same centred column sized by screen height, large clusters at both sides.
+
+**Intro (signature moment).** In a deep indigo evening the reveal balloon breathes; on tap (or after 2.8 s) it swells, pops into pink and blue confetti and the night fades to the invitation.
+
+**Motion.** Garland drops, clusters rise, the balloon springs in and floats (paused off screen); blocks bounce in. All off with `prefers-reduced-motion`.
+
+**Sections.** Message card under three balloons; giant gradient day; countdown in pink, blue and pearl balloons; place card; two balloons tied with a gold bow at the close; curling-ribbon dividers; indigo confetti footer.
+
+**Art.** `docs/design/templates-v2/generate-balloons-art.mjs` → `public/templates/balloons/` (about 111 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Confetti burst crossed the kicker and crowded the names; lower clusters too small | — |
+| 2 | Phone garland tiled with seams on desktop: added a wide drawing | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/balloons-{390,1280}.jpg`.

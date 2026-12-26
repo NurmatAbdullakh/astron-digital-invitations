@@ -38,17 +38,19 @@ const pieceDelays = [0, 260, 120, 420, 60, 340, 200, 480, 30, 300, 150, 390, 90,
  * two rolls part, unrolling the sheet onto the invitation.
  * `variant="veil"` (nikoh): a tulle bridal veil with a lace hem covers the invitation; it lifts
  * away upwards from a pearl-ringed monogram.
+ * `variant="pop"` (balloons): the giant reveal balloon floats in an evening of confetti; it swells,
+ * pops into pink and blue pieces and the night fades to the invitation.
  * `variant="loom"` (atlas): six hanging lengths of ikat silk; they slide apart like warp threads
  * on a loom, alternately up and down, around a gold diamond seal.
  * `variant="cover"` (editorial v2): the closed magazine; its front cover (`cover`) flips open on the spine.
  */
-export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper" | "badge" | "scroll" | "loom" | "veil"; cover?: ReactNode }) {
+export default function EnvelopeIntro({ children, openLabel, initials, pieces = 14, variant = "envelope", cover }: { children: ReactNode; openLabel: string; initials: string; pieces?: number; variant?: "envelope" | "leaves" | "door" | "cover" | "lanterns" | "vellum" | "popper" | "badge" | "scroll" | "loom" | "veil" | "pop"; cover?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("sealed");
   const cardRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
   // The bouquet intro holds a little longer so the seal and flowers are seen before they part.
-  const timing = useRef(variant === "veil" ? { wait: 2600, open: 2000 } : variant === "loom" ? { wait: 2400, open: 1900 } : variant === "scroll" ? { wait: 2600, open: 2300 } : variant === "badge" ? { wait: 2800, open: 2100 } : variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
+  const timing = useRef(variant === "pop" ? { wait: 2800, open: 1900 } : variant === "veil" ? { wait: 2600, open: 2000 } : variant === "loom" ? { wait: 2400, open: 1900 } : variant === "scroll" ? { wait: 2600, open: 2300 } : variant === "badge" ? { wait: 2800, open: 2100 } : variant === "popper" ? { wait: 2800, open: 2300 } : variant === "vellum" ? { wait: 2400, open: 1800 } : variant === "lanterns" ? { wait: 3000, open: 1900 } : variant === "cover" ? { wait: 2600, open: 1700 } : variant === "door" ? { wait: 2600, open: 2000 } : variant === "leaves" ? { wait: 2400, open: 1700 } : { wait: 1400, open: 1500 });
 
   useEffect(() => {
     const list = timers.current;
@@ -103,6 +105,11 @@ export default function EnvelopeIntro({ children, openLabel, initials, pieces = 
               <div className="pop-sheet pop-sheet--coral" />
               <div className="pop-sheet pop-sheet--ink" />
               <div className="pop-burst">{stage === "opening" && burst.map((piece, index) => <i key={index} style={piece as React.CSSProperties} />)}</div>
+            </>
+          ) : variant === "pop" ? (
+            <>
+              <div className="bl-night" />
+              <div className="bl-burst">{stage === "opening" && burst.map((piece, index) => <i key={index} style={piece as React.CSSProperties} />)}</div>
             </>
           ) : variant === "vellum" ? (
             <div className="vellum-sheet"><div className="vellum-band" /></div>

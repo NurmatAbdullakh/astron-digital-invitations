@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 10 templates in catalogue order", () => {
+test("the registry holds the 11 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 10);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh balloons".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 11);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -37,6 +37,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.equal(new Set(owned).size, invitationTemplates.length);
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["balloons"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -127,6 +128,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
     ["nikoh champagne ink on seal edge", "#775C2B", "#E9DCBE", 4.5],
+    // balloons: the two ends of the pink-to-blue gradient, the footer and the intro hint
+    ["balloons pink ink on bg", "#A82664", "#FBF6F8", 4.5],
+    ["balloons blue ink on bg", "#1F579E", "#FBF6F8", 4.5],
+    ["balloons footer link", "#FFC7DB", "#231F4E", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
