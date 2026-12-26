@@ -26,7 +26,7 @@ export const createHref = (locale: InvitationLocale, id: string, type?: Invitati
 export const glow = (template: InvitationTemplateEntry) => ({ "--g1": template.tokens.deco[0], "--g2": template.tokens.accent }) as CSSProperties;
 
 export function Art({ template, locale, type, subtype }: { template: InvitationTemplateEntry; locale: InvitationLocale; type: InvitationEventType; subtype?: string }) {
-  return <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={type} details={sampleDetails(type, locale, subtype)} />;
+  return <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={type} details={sampleDetails(type, locale, subtype, template.id)} />;
 }
 
 /** `type` picks the sample; `chosen` is the event the guest asked for, carried into the links. */

@@ -45,7 +45,7 @@ function Card({ item, locale }: { item: Item; locale: InvitationLocale }) {
   return (
     <li className="cine-item" style={glow(template)}>
       <div className="cine-poster">
-        <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={eventType} details={details.hosts.trim() ? details : sampleDetails(eventType, locale)} />
+        <TemplateThumb className="tpl-thumb" decorative template={template} locale={locale} eventType={eventType} details={details.hosts.trim() ? details : sampleDetails(eventType, locale, undefined, template.id)} />
       </div>
       <div className="cine-item-body">
         <span className="cine-status" data-status={status}>{t.status[status]}</span>

@@ -57,7 +57,7 @@ export default async function TemplatePreviewPage({
       <section className="template-detail-layout pick--bare">
         <div className="template-detail-artwork" style={glow(selected)}>
           <div className="tpl-phone" role="region" aria-label={invitationCopy[locale].sampleFrame} tabIndex={0}>
-            <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale, subtype)} mode="page" embedded />
+            <TemplatePage template={selected} locale={locale} eventType={category} details={sampleDetails(category, locale, subtype, selected.id)} mode="page" embedded />
           </div>
         </div>
         <div className="template-detail-copy">

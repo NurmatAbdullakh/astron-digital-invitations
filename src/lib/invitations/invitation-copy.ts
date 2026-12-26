@@ -113,12 +113,17 @@ const sampleWeddingSides: Record<string, Record<InvitationLocale, [string, strin
   groomsmen: { uz: ["Aziz", "Jo‘ralar oshi"], ru: ["Азиз", "Плов для друзей жениха"], en: ["Aziz", "Groom’s plov gathering"] },
 };
 
+// Designs made for grown-ups show a grown-up sample (PO 2026-12-27: neon).
+const adultBirthday: Record<InvitationLocale, [string, string]> = { uz: ["Aziz", "Azizga 30 yosh"], ru: ["Азиз", "Азизу 30 лет"], en: ["Aziz", "Aziz turns 30"] };
+const adultBirthdayTemplates: readonly string[] = ["neon"];
+
 /** Sample invitation for the catalogue, the preview page and QA (spec §7). */
-export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale, subtype?: string): InvitationDetails {
+export function sampleDetails(eventType: InvitationEventType, locale: InvitationLocale, subtype?: string, templateId?: string): InvitationDetails {
   const side = eventType === "wedding" ? sampleWeddingSides[subtype ?? ""] : undefined;
-  const [hosts, title] = (side ?? sampleHostsAndTitles[eventType])[locale];
+  const adult = eventType === "birthday" && adultBirthdayTemplates.includes(templateId ?? "");
+  const [hosts, title] = (side ?? (adult ? adultBirthday : sampleHostsAndTitles[eventType]))[locale];
   return {
     hosts, title, date: "2027-06-12", time: "18:00", venue: "Villa Garden", address: sampleAddress[locale], message: copyFor(locale, eventType).note,
-    ...(eventType === "birthday" ? { age: "7" } : {}),
+    ...(eventType === "birthday" ? { age: adult ? "30" : "7" } : {}),
   };
 }
