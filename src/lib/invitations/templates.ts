@@ -434,6 +434,26 @@ export const invitationTemplates = [
     shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 40px -26px rgba(94,60,36,.55)" },
     envelope: { paper: "#A96F42", paperDeep: "#8A5630", flap: "#BC8350", seal: "#E4BC8C", sealDeep: "#B98150", sealInk: "#4A3024", sealShape: "round" },
   },
+  {
+    id: "fireworks", order: 19,
+    name: { uz: "Mushaklar", ru: "Салют", en: "Fireworks" },
+    description: {
+      uz: "Oltin mushaklar, 00:00 ni ko‘rsatgan soat va tungi shahar — Yangi yil tabrigi uchun",
+      ru: "Золотой салют, часы на 00:00 и ночной город — для новогоднего поздравления",
+      en: "Gold fireworks, a clock at 00:00 and a city at night — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "notoDisplay", body: "manrope" },
+    // "Midnight" (spec §10.22): black lacquer, gold and champagne. deco: gold, champagne, bronze, white (art and confetti).
+    tokens: {
+      bg: "#07060A", surface: "#141119", soft: "#0D0B12", ink: "#F7EEDC", muted: "#BDB29C",
+      accent: "#E8C36A", accentInk: "#171106", line: "#3A3122",
+      heroBg: "#0D0B1A", heroInk: "#F7EEDC", heroAccent: "#E8C36A",
+      deco: ["#E8C36A", "#F7E3B5", "#B8893A", "#FFFFFF"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 30px 60px -34px rgba(232,185,90,.35)" },
+    envelope: { paper: "#141119", paperDeep: "#07060A", flap: "#1D1924", seal: "#E8C36A", sealDeep: "#9A6B22", sealInk: "#FFF1C9", sealShape: "medallion" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];

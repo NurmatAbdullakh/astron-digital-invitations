@@ -39,7 +39,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
-  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "fireworks"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy", "bowtie"]);
 });
 
@@ -162,6 +162,12 @@ test("other text pairs used by the templates meet AA", () => {
     ["teddy toffee on felt", "#87491F", "#FFF9F0", 4.5],
     ["teddy cream footer", "#FFF3E2", "#553523", 4.5],
     ["teddy footer link", "#FFD9A8", "#553523", 4.5],
+    // fireworks: clock time on its plate, names on the lightest sky, card text, seal initials
+    ["fireworks time on the plate", "#FFF1C9", "#09080D", 4.5],
+    ["fireworks names on low sky", "#F7EEDC", "#1C1428", 4.5],
+    ["fireworks gold on low sky", "#E8C36A", "#1C1428", 4.5],
+    ["fireworks muted on card", "#BDB29C", "#17141E", 4.5],
+    ["fireworks seal initials", "#FFF1C9", "#0B0910", 4.5],
     // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
     ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
     ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],

@@ -12,6 +12,7 @@ import CarnivalHero from "./heroes/CarnivalHero";
 import CampusHero from "./heroes/CampusHero";
 import ConfettiHero from "./heroes/ConfettiHero";
 import EditorialHero from "./heroes/EditorialHero";
+import FireworksHero from "./heroes/FireworksHero";
 import FrostHero from "./heroes/FrostHero";
 import HeritageHero from "./heroes/HeritageHero";
 import LullabyHero from "./heroes/LullabyHero";
@@ -38,6 +39,7 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
   carnival: CarnivalHero,
   bowtie: BowtieHero,
   teddy: TeddyHero,
+  fireworks: FireworksHero,
 };
 
 /**

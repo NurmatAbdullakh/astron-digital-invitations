@@ -1479,3 +1479,23 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 **Self-critique** (390 × 844 and 1280 × 800; ru, uz long names; catalogue card). Round 1: the place section showed the button mark twice — the card copy removed. Scores: richness 9, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8.5, mobile 9.
 
 **Screenshots:** `docs/design/screenshots/templates-v2/teddy-{390,1280}.jpg`.
+
+### 10.22 `fireworks`: «Midnight» (Mushaklar / Салют) — TASK-ASTRON-TEMPLATE-FIREWORKS-001
+
+**Concept.** The stroke of twelve over a city: gold, champagne and rose-gold shells in a black sky, an Art Deco dial with both hands at XII reading 00:00, curling gold streamers and a lit skyline with a TV mast and water. Elegant enough for a company, warm enough for a family. A greeting (`newyear`): sender and text only. Unlike `night` (indigo, lanterns, crescent), `frost` (daylight, ice) and `archa` (fir, indoors) it is black lacquer and gold, urban and celebratory.
+
+**Palette** (contrast in `templates.test.ts`): page `#07060A`, card `#141119`, soft `#0D0B12`, champagne ink `#F7EEDC`, muted `#BDB29C`, gold `#E8C36A` (accent), line `#3A3122`; art: champagne `#F7E3B5`, bronze `#B8893A`, rose-gold `#E7A083`.
+
+**Type.** Noto Serif Display light (wish, names, message, numerals; Latin, Cyrillic, U+02BB) with Manrope (kicker, labels).
+
+**Hero.** 390 px: streamers in both top corners, shells behind the dial, kicker, the wish in gold foil as headline, the sender signs under it, skyline at the foot. 1280 px: the same centred column with larger shells spread to the sides and a taller, repeating skyline.
+
+**Intro (signature moment).** A black sky and a gold midnight dial with the sender's initials; on opening three shells burst, gold confetti flies and the night clears to the greeting.
+
+**Motion.** Shells bloom and then glimmer, the dial strikes in, streamers unfurl, text rises; blocks rise on scroll. Glimmer pauses off screen; all off with `prefers-reduced-motion`.
+
+**Sections.** A lacquer card with stepped deco corners under a shell; two champagne coupes clinking at the close; deco fan dividers; skyline footer.
+
+**Art.** `docs/design/templates-v2/generate-fireworks-art.mjs` → `public/templates/fireworks/` (about 67 KB raw).
+
+**Screenshots:** `docs/design/screenshots/templates-v2/fireworks/`.
