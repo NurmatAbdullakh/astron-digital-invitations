@@ -16,6 +16,7 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "confetti": return <span className="tpl-mark co-mark" aria-hidden="true" />;
     case "summit": return <span className="tpl-mark su-mark" aria-hidden="true">{number}</span>;
     case "campus": return <span className="tpl-mark ca-mark" aria-hidden="true" />;
+    case "atlas": return <span className="tpl-mark at-mark" aria-hidden="true" />;
   }
 }
 
@@ -28,6 +29,7 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "heritage": return <div className="tpl-divider he-divider" aria-hidden="true"><span /></div>;
     case "confetti": return <div className="tpl-divider co-divider" aria-hidden="true"><span /></div>;
     case "campus": return <div className="tpl-divider ca-divider" aria-hidden="true"><span /></div>;
+    case "atlas": return <div className="tpl-divider at-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
@@ -55,6 +57,10 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
       </span>
     );
   }
+  if (template === "atlas") {
+    const letters = initialsOf(hosts);
+    return <span className="at-medallion" aria-hidden="true"><span>{letters.length ? letters.join("·") : "✦"}</span></span>;
+  }
   if (template === "minimal") {
     const letters = initialsOf(hosts);
     return letters.length ? <span className="mi-hanko" aria-hidden="true">{letters.join(" ")}</span> : null;
@@ -77,6 +83,7 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "campus") return <span className="ca-books" aria-hidden="true" />;
+  if (template === "atlas") return <span className="at-footer-band" aria-hidden="true" />;
   if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-footer-mark" aria-hidden="true" />;
   if (template === "minimal") return <span className="mi-footer-mark" aria-hidden="true" />;

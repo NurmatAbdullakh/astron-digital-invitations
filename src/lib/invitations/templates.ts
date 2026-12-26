@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "oranienbaum";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -193,6 +193,26 @@ export const invitationTemplates = [
     shape: { radius: "6px", controlRadius: "4px", border: "1px solid var(--t-line)", shadow: "0 18px 36px -24px rgba(16,42,67,.6)" },
     envelope: { paper: "#102A43", paperDeep: "#081A2E", flap: "#163556", seal: "#C9A24A", sealDeep: "#8A6A24", sealInk: "#102A43", sealShape: "round" },
   },
+  {
+    id: "atlas", order: 9,
+    name: { uz: "Atlas", ru: "Атлас", en: "Atlas" },
+    description: {
+      uz: "Marg‘ilon xon atlasi, fil suyagi rang qog‘oz va zarhal — zamonaviy o‘zbek to‘yi uchun",
+      ru: "Маргиланский хан-атлас, слоновая кость и золото — для современной узбекской свадьбы",
+      en: "Margilan khan-atlas silk, ivory and gold — for a modern Uzbek wedding",
+    },
+    recommendedFor: ["wedding"],
+    fonts: { heading: "oranienbaum", body: "manrope" },
+    // v2 "Margilan silk" (spec §10.14). deco: saffron, emerald, gold ink (text on ivory), gold foil (art only).
+    tokens: {
+      bg: "#F8F1E4", surface: "#FFFBF2", soft: "#F1E5CF", ink: "#2A1418", muted: "#6A5450",
+      accent: "#8E1830", accentInk: "#FFF8EA", line: "#E3D0AC",
+      heroBg: "#5A0F20", heroInk: "#FFF4DF", heroAccent: "#F0B93A",
+      deco: ["#E8A21E", "#0F6B4F", "#7A5A1E", "#C29A4B"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 46px -30px rgba(58,8,20,.55)" },
+    envelope: { paper: "#8E1830", paperDeep: "#5A0F20", flap: "#A01F3A", seal: "#E8A21E", sealDeep: "#A86F0C", sealInk: "#3A0812", sealShape: "medallion" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -216,7 +236,7 @@ export function templatesFor(eventType: InvitationEventType | "all"): Invitation
 
 /** The three designs shown first for each event ("Tavsiya etamiz"), in the order the Product Owner chose. */
 export const recommendedOrder: Readonly<Record<InvitationEventType, readonly InvitationTemplateId[]>> = {
-  wedding: ["botanical", "heritage", "night"],
+  wedding: ["atlas", "botanical", "heritage"],
   birthday: ["confetti", "night", "editorial"],
   family: ["heritage", "botanical", "minimal"],
   corporate: ["summit", "minimal", "editorial"],
@@ -247,6 +267,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   alumni: 'var(--font-alumni), "Alumni Sans", "Arial Narrow", system-ui, sans-serif',
   nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
+  oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };

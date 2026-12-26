@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 8 templates in catalogue order", () => {
+test("the registry holds the 9 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 8);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8]);
+    "botanical editorial minimal night heritage confetti summit campus atlas".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 9);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -36,7 +36,7 @@ test("every event type is recommended by at least 2 templates (the catalogue fil
     assert.ok(templatesFor(type).length >= 2, type);
   }
   assert.equal(templatesFor("corporate").length, 4);
-  assert.equal(templatesFor("all").length, 8);
+  assert.equal(templatesFor("all").length, 9);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
 });
 
@@ -114,6 +114,16 @@ test("other text pairs used by the templates meet AA", () => {
     ["minimal muted on desk", "#5C554B", "#E9E2D5", 4.5],
     ["minimal cinnabar on desk", "#8C3524", "#E9E2D5", 4.5],
     ["minimal stamp initials", "#F8F4EC", "#8C3524", 4.5],
+    // atlas: ivory card, emerald countdown panel, pomegranate footer, seal
+    ["atlas gold ink on the card", "#7A5A1E", "#FFFAF0", 4.5],
+    ["atlas gold ink on bg", "#7A5A1E", "#F8F1E4", 4.5],
+    ["atlas emerald on the card", "#0F6B4F", "#FFFAF0", 4.5],
+    ["atlas names on the card", "#4E0E1E", "#FFFAF0", 4.5],
+    ["atlas ivory on emerald", "#FFF4DF", "#0C4334", 4.5],
+    ["atlas sand labels on emerald", "#E9D6A6", "#0C4334", 4.5],
+    ["atlas sand on footer", "#E9D6A6", "#4A0C1A", 4.5],
+    ["atlas saffron link on footer", "#F6C85A", "#4A0C1A", 4.5],
+    ["atlas seal initials", "#3A0812", "#E8A21E", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
