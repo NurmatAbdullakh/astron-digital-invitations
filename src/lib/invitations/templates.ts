@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "unbounded" | "cormorantInfant" | "marckScript";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -294,6 +294,26 @@ export const invitationTemplates = [
     shape: { radius: "22px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -30px rgba(0,0,0,.65)" },
     envelope: { paper: "#192148", paperDeep: "#101634", flap: "#242E5E", seal: "#F3DFB0", sealDeep: "#C7A25E", sealInk: "#161B3A", sealShape: "round" },
   },
+  {
+    id: "frost", order: 14,
+    name: { uz: "Qirov", ru: "Иней", en: "Frost" },
+    description: {
+      uz: "Kumush qor uchqunlari, derazadagi qirov va muz rangli osmon — Yangi yil tabrigi uchun",
+      ru: "Серебряные снежинки, морозные узоры на стекле и ледяное небо — для новогоднего поздравления",
+      en: "Silver snowflakes, window frost and an ice-blue sky — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "tenorSans", script: "cormorant", body: "manrope" },
+    // "First frost" (spec §10.16). accent: deep ice ink; deco: silver, ice, steel, white (art only).
+    tokens: {
+      bg: "#EEF4F9", surface: "#FFFFFF", soft: "#E2ECF4", ink: "#122A45", muted: "#4A5E74",
+      accent: "#24557F", accentInk: "#FFFFFF", line: "#C9D8E6",
+      heroBg: "#D9E7F3", heroInk: "#122A45", heroAccent: "#24557F",
+      deco: ["#9FB4C8", "#CFE3F2", "#5B86AE", "#FFFFFF"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -34px rgba(22,56,94,.55)" },
+    envelope: { paper: "#EEF4F9", paperDeep: "#D9E7F3", flap: "#E2ECF4", seal: "#2E5882", sealDeep: "#1B395C", sealInk: "#FFFFFF", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -323,7 +343,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   family: ["heritage", "botanical", "minimal"],
   corporate: ["summit"],
   graduation: ["campus"],
-  newyear: ["night"],
+  newyear: ["night", "frost"],
   genderparty: ["lullaby", "balloons", "cloudlet"],
 };
 
@@ -355,6 +375,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
   cormorantInfant: 'var(--font-cormorant-infant), "Cormorant Infant", Georgia, "Times New Roman", serif',
   marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
+  tenorSans: 'var(--font-tenor), "Tenor Sans", "Optima", system-ui, sans-serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   unbounded: 'var(--font-unbounded), "Unbounded", var(--font-sans), system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',

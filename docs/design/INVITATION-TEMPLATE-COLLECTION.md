@@ -1292,3 +1292,30 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Self-critique** (390 × 844 and 1280 × 800, ru and uz, two rounds). Round 1: clipped cloud tops and footer clouds, a grey halo in the crescent. Round 2: intro curtain edge read as a column of beads, stork crowded the catalogue thumb. All fixed. Scores: richness 8.5, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8, mobile 9.
 
+
+### 10.16 `frost`: "First frost" (Qirov / Иней) — TASK-ASTRON-TEMPLATE-FROST-001
+
+**Concept.** A New Year greeting seen through a winter window: layered six-fold snowflakes, silver-white on an ice-blue sky, hoarfrost growing from the corners, frosted firs in the snow. Quiet luxury: no red, no toys. Unlike `night` it is light, crisp and daytime. A greeting shows only the sender and the text: no date, time or venue.
+
+**Palette** (contrast in `templates.test.ts`): page `#EEF4F9`, card `#FFFFFF`, soft `#E2ECF4`, ink `#122A45`, muted `#4A5E74`, deep ice `#24557F` (small caps, title), line `#C9D8E6`; silver `#9FB4C8`, ice `#CFE3F2`, steel `#5B86AE` (art only).
+
+**Type.** Tenor Sans (names, headings; Latin and Cyrillic; no U+02BB, so ‘ is shown), Cormorant italic (title, message), Manrope (labels).
+
+**Hero.** 390 px: ferns of hoarfrost in both top corners, flakes on silver threads, one great crystal, kicker, names, title, firs in drifts. 1280 px: the same centred column with wider ferns, threads and horizon.
+
+**Intro (signature moment).** A frosted window pane lies over the greeting under a crystal seal with the initials; a warm "breath" melts a round hole until the whole greeting is clear.
+
+**Motion.** The crystal forms and then turns very slowly, the frost creeps in from the corners, threads sway, flakes fall; blocks come into focus on scroll. Paused off screen; all off with `prefers-reduced-motion`.
+
+**Sections.** Frosted-glass letter with frost in two corners; the crystal in a deep-ice medallion at the close; crystal dividers; snowfield footer.
+
+**Art.** `docs/design/templates-v2/generate-frost-art.mjs` → `public/templates/frost/` (about 71 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800; ru, uz long names).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Invalid crystal SVG (great flake missing) | Richness 8, Originality 8, Emotion 8, Typography 8, Composition 7, Craft 8, Mobile 8 |
+| 2 | Deeper sky and crystal edge; taller, denser firs; footer seam | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/frost-{390,1280}.jpg`.
