@@ -15,6 +15,7 @@ import "./templates-summit.css";
 import "./templates-campus.css";
 import "./templates-confetti.css";
 import "./templates-editorial.css";
+import "./templates-atlas.css";
 import "./telegram.css";
 import "./mobile.css";
 import { templateFontVariables } from "./template-fonts";

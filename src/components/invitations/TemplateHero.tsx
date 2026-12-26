@@ -1,6 +1,7 @@
 import type { CSSProperties, ComponentType } from "react";
 import { withTurnedCommaFallback } from "@/lib/invitations/content";
 import { templateStyle, type InvitationTemplateId } from "@/lib/invitations/templates";
+import AtlasHero from "./heroes/AtlasHero";
 import BotanicalHero from "./heroes/BotanicalHero";
 import CampusHero from "./heroes/CampusHero";
 import ConfettiHero from "./heroes/ConfettiHero";
@@ -15,6 +16,7 @@ import { heroView, type HeroProps, type HeroView } from "./heroes/shared";
 const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = {
   botanical: BotanicalHero, editorial: EditorialHero, minimal: MinimalHero, night: NightHero,
   heritage: HeritageHero, confetti: ConfettiHero, summit: SummitHero, campus: CampusHero,
+  atlas: AtlasHero,
   nikoh: NikohHero,
 };
 
@@ -23,8 +25,8 @@ const heroes: Record<InvitationTemplateId, ComponentType<{ view: HeroView }>> = 
  * fills its frame (catalogue card, builder preview) with no motion and no 100svh.
  */
 export default function TemplateHero(props: HeroProps) {
-  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat), summit (Manrope) and nikoh (Comforter, Oranienbaum) have no U+02BB glyph.
-  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "nikoh" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
+  // Heritage (El Messiri, Prata), night (Forum), confetti (Caveat) summit (Manrope) atlas (Oranienbaum) and nikoh (Comforter, Oranienbaum) have no U+02BB glyph.
+  const view = heroView(props.template.id === "heritage" || props.template.id === "night" || props.template.id === "confetti" || props.template.id === "summit" || props.template.id === "atlas" || props.template.id === "nikoh" ? { ...props, details: withTurnedCommaFallback(props.details) } : props);
   const Hero = heroes[props.template.id];
   return (
     <header className={`tpl-hero tpl-hero--${props.template.id}`} data-mode={props.mode} data-scale={view.scale}>
