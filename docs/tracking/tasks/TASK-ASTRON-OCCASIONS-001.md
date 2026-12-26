@@ -59,3 +59,4 @@ Phase P1 of `docs/product/ROADMAP-OCCASIONS-SERVICE.md`: more occasions, and a f
 - Evidence: typecheck, lint, unit and integration tests, build, `npm run validate`; 375 px screenshots in
   `docs/design/screenshots/occasions-p1/`.
 - Next step: review; merge order is after #46. PO decides on ADR-004.
+- Follow-up 2026-12-26: builder inputs use a black text cursor (`caret-color:#000`).
