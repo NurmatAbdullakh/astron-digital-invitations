@@ -1185,3 +1185,28 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/atlas/`.
+
+### 10.15 `nikoh`: "Ivory lace" (Nikoh / Никох) — TASK-ASTRON-TEMPLATE-NIKOH-001
+
+**Concept.** A classic ivory wedding drawn as fine linework: the bride's lace, strung pearls, two champagne-gold rings, white peonies and jasmine. Much white space, no religious text. Unlike `botanical` there is no watercolour and no letter card; unlike `minimal` there is ornament and material.
+
+**Palette.** ivory `#F8F4EC` (page), lace white `#FFFDF8` (cards), ink `#3A3228`, muted `#675D4E`, champagne ink `#775C2B` (≥ 4.5:1 on ivory, lace white and soft `#F1EADB`), champagne thread `#CBB284` (art only). Large names and numerals use a foil gradient between `#6B5122` and `#A38444` (≥ 3:1).
+
+**Type.** Comforter (script, names and headings), Oranienbaum (numerals, caps, message), Manrope (small labels). All Latin and Cyrillic. Neither display face has U+02BB (the turned comma falls back to U+2018) or Uzbek Қ Ғ Ҳ (the browser takes them from Cormorant Garamond).
+
+**Hero.** 390 px: a scalloped lace edging hangs from the top; rings, kicker, names, title, month over a large day, time and venue; jasmine trails at both sides and a peony garland below. 1280 px: the same column, sized by screen height, with corner sprays added.
+
+**Intro (signature moment).** A tulle veil with a lace hem covers the invitation under a pearl-ringed monogram; it lifts away upwards and jasmine blossoms fall.
+
+**Motion.** The lace drapes down, the text rises line by line, the garland blooms in; small glints twinkle on the hero and pause off screen. All off with `prefers-reduced-motion`.
+
+**Sections.** Lace-edged letter with a white spray; the day inside a lace medallion; countdown in lace rounds; place card under a pearl swag; monogram medallion at the close; pearl swags as dividers.
+
+**Art.** `docs/design/templates-v2/generate-nikoh-art.mjs` → `public/templates/nikoh/` (about 158 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
+| 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
