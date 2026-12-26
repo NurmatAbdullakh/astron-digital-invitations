@@ -1150,3 +1150,38 @@ Supersedes §4.8.
 | Mobile | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/campus-{390,1280,intro-390}.jpg`.
+
+### 10.14 `atlas` — «Atlas» (Margilan silk)
+
+A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level as the v2 set.
+
+| | |
+|---|---|
+| Mood | A modern Uzbek wedding: festive silk, calm ivory card, gold hairlines. Celebratory, not kitsch. |
+| References in words (nothing copied) | Margilan khan-atlas and adras: warp-dyed silk whose edges blur along the thread; ram's-horn, comb and almond-lozenge motifs; silk tassels. Every motif is drawn from scratch. |
+| Signature moment | Six lengths of ikat silk cover the screen around a gold diamond seal with the initials; they part like warp threads, alternately up and down. |
+| Composition, 390 px | Full-bleed silk → ivory card (306 design px) whose top and bottom run out into threads → ikat medallion → kicker, names, title, composed date, time and venue → two tassels. A wine halo keeps the silk quiet around the card. |
+| Composition, 1280 px | The same card at 380 design px; the silk sinks into shadow towards the sides. |
+| Ambient motion | A slow sheen across the silk and swaying tassels; paused off screen. |
+
+**Palette** (contrast in `templates.test.ts`): pomegranate `#8E1830` (accent), deep wine `#4E0E1E` (names), ink `#2A1418`, muted `#6A5450`, ivory `#F8F1E4` / card `#FFFAF0`, emerald `#0F6B4F` (title, time) and `#0C4334` (countdown), saffron `#E8A21E` (silk, seal), gold ink `#7A5A1E` (small caps).
+
+**Type:** Oranienbaum (names, headings, numerals; Latin and Cyrillic with Ў Қ Ғ Ҳ; no U+02BB, so ‘ is shown) with Manrope.
+
+**Art:** `docs/design/templates-v2/generate-atlas-art.mjs` → `public/templates/atlas/` (silk, band, fray, medallion, rule, tassel, paper): ≈ 64 KB raw. The ikat effect is built thread by thread: each warp column has its own slip and bleeding tips.
+
+**Sections:** message between two silk ribbons; large date numeral; countdown in gold diamonds on emerald silk; place under a ribbon; initials in a woven diamond; pomegranate footer.
+
+**Self-critique** (3 rounds; 390, 360, 1280): 1 — the silk competed with the card, small monogram; 2 — a hairline above the card (tile wrap), abrupt intro with a blank page behind it; 3 — fixed, confirmed on screenshots.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotion | 9 |
+| Typography (hierarchy, readability) | 9 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/atlas/`.

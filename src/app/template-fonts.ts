@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -67,4 +67,9 @@ export const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable].join(" ");
+// Atlas: a high-contrast book serif for names and numerals (Latin, Cyrillic incl. Ў Қ Ғ Ҳ; no U+02BB).
+export const oranienbaum = Oranienbaum({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-oranienbaum", display: "swap", preload: false,
+});
+
+export const templateFontVariables = [oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable].join(" ");
