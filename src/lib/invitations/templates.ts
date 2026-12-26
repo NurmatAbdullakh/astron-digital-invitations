@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript" | "pacifico" | "monoton";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -354,6 +354,26 @@ export const invitationTemplates = [
     shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 40px -28px rgba(126,20,64,.45)" },
     envelope: { paper: "#FFD6C4", paperDeep: "#FBC3AB", flap: "#FFE6DA", seal: "#FFFCF7", sealDeep: "#F2D3C2", sealInk: "#A81E50", sealShape: "round" },
   },
+  {
+    id: "neon", order: 17,
+    name: { uz: "Neon", ru: "Неон", en: "Neon Night" },
+    description: {
+      uz: "Yonib turgan neon yozuvlar, disko shar va rangli nurlar — kattalar uchun tungi bazm",
+      ru: "Неоновые вывески, диско-шар и цветной свет — для взрослой вечеринки",
+      en: "Glowing neon signs, a mirror ball and coloured light — for a grown-up night party",
+    },
+    occasion: "birthday",
+    fonts: { heading: "pacifico", body: "manrope", script: "monoton", mono: "unbounded" },
+    // "Night sign" (spec §10.22): a dark velvet-brick wall. deco: magenta, cyan, amber, white (tubes and lights).
+    tokens: {
+      bg: "#140A24", surface: "#1E1035", soft: "#251442", ink: "#FFF3FA", muted: "#C8B5DD",
+      accent: "#FF6FCB", accentInk: "#1A0726", line: "#45266B",
+      heroBg: "#120820", heroInk: "#FFF3FA", heroAccent: "#FF6FCB",
+      deco: ["#FF3DBB", "#38E8FF", "#FFC247", "#FFF3FA"],
+    },
+    shape: { radius: "24px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 46px -30px rgba(0,0,0,.8)" },
+    envelope: { paper: "#1E1035", paperDeep: "#140A24", flap: "#251442", seal: "#140822", sealDeep: "#0B0515", sealInk: "#FFF3FA", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -418,6 +438,8 @@ const fontStacks: Record<TemplateFontKey, string> = {
   marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
   tenorSans: 'var(--font-tenor), "Tenor Sans", "Optima", system-ui, sans-serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
+  pacifico: 'var(--font-pacifico), "Pacifico", "Brush Script MT", cursive',
+  monoton: 'var(--font-monoton), "Monoton", var(--font-unbounded), system-ui, sans-serif',
   unbounded: 'var(--font-unbounded), "Unbounded", var(--font-sans), system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };

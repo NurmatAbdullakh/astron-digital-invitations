@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 16 templates in catalogue order", () => {
+test("the registry holds the 17 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake neon".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 17);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 17 }, (_, index) => index + 1));
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -38,7 +38,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
-  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "neon"]);
   assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
 });
@@ -161,6 +161,12 @@ test("other text pairs used by the templates meet AA", () => {
     ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
     ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],
     ["cake raspberry on soft", "#A81E50", "#FFE6DA", 4.5],
+    // neon: card text and labels on the two card tints, amber and cyan lettering, the intro initials
+    ["neon muted on card", "#C8B5DD", "#281346", 4.5],
+    ["neon cyan on card", "#9EF3FF", "#281346", 4.5],
+    ["neon amber on marquee", "#FFE7B0", "#1B0C30", 4.5],
+    ["neon muted on marquee", "#C8B5DD", "#1B0C30", 4.5],
+    ["neon seal initials", "#FFF3FA", "#140822", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
