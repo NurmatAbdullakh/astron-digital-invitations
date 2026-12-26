@@ -1402,7 +1402,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/neon/`.
 
-### 10.22 `carnival`: «The big top» (Karnaval / Карнавал) — TASK-ASTRON-TEMPLATE-CARNIVAL-001
+### 10.23 `carnival`: «The big top» (Karnaval / Карнавал) — TASK-ASTRON-TEMPLATE-CARNIVAL-001
 
 | | |
 |---|---|
@@ -1431,7 +1431,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/carnival-{390,1280}.jpg`.
 
-### 10.22 `bowtie`: «Bow or bow tie?» (Bantik va galstuk / Бантик и бабочка) — TASK-ASTRON-TEMPLATE-BOWTIE-001
+### 10.24 `bowtie`: «Bow or bow tie?» (Bantik va galstuk / Бантик и бабочка) — TASK-ASTRON-TEMPLATE-BOWTIE-001
 
 | | |
 |---|---|
@@ -1458,7 +1458,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/bowtie-{390,1280}.jpg`.
 
-### 10.22 `teddy`: "Stitched with love" (Ayiqcha / Плюшевый мишка / Teddy Bear) — gender reveal
+### 10.25 `teddy`: "Stitched with love" (Ayiqcha / Плюшевый мишка / Teddy Bear) — gender reveal
 
 **Concept.** A hand-made toy keeps the secret: a plush bear hugs a pink and a blue gift box marked "?". Knit, felt, yarn, buttons and running stitches. Warm and tactile, unlike the skies of `cloudlet` and `lullaby` and the glossy party of `balloons`.
 
@@ -1480,7 +1480,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/teddy-{390,1280}.jpg`.
 
-### 10.22 `fireworks`: «Midnight» (Mushaklar / Салют) — TASK-ASTRON-TEMPLATE-FIREWORKS-001
+### 10.26 `fireworks`: «Midnight» (Mushaklar / Салют) — TASK-ASTRON-TEMPLATE-FIREWORKS-001
 
 **Concept.** The stroke of twelve over a city: gold, champagne and rose-gold shells in a black sky, an Art Deco dial with both hands at XII reading 00:00, curling gold streamers and a lit skyline with a TV mast and water. Elegant enough for a company, warm enough for a family. A greeting (`newyear`): sender and text only. Unlike `night` (indigo, lanterns, crescent), `frost` (daylight, ice) and `archa` (fir, indoors) it is black lacquer and gold, urban and celebratory.
 
@@ -1500,7 +1500,7 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 
 **Screenshots:** `docs/design/screenshots/templates-v2/fireworks/`.
 
-### 10.22 `snowglobe`: "Snow globe" (Qor shari / Снежный шар) — TASK-ASTRON-TEMPLATE-SNOWGLOBE-001
+### 10.27 `snowglobe`: "Snow globe" (Qor shari / Снежный шар) — TASK-ASTRON-TEMPLATE-SNOWGLOBE-001
 
 | | |
 |---|---|

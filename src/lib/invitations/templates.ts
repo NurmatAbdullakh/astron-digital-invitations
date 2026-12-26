@@ -395,46 +395,6 @@ export const invitationTemplates = [
     envelope: { paper: "#FFF4D6", paperDeep: "#EDD6A2", flap: "#D8342A", seal: "#F2B21B", sealDeep: "#C0820B", sealInk: "#17313B", sealShape: "round" },
   },
   {
-    id: "bowtie", order: 22,
-    name: { uz: "Bantik va galstuk", ru: "Бантик и бабочка", en: "Bow or Bow Tie" },
-    description: {
-      uz: "Atlas pushti bantik va to‘q ko‘k kapalak galstuk, oltin harflar — «Bantikmi yoki kapalak galstukmi?»",
-      ru: "Розовый атласный бант и синяя бабочка, золотые буквы — «Бантик или бабочка?»",
-      en: "A satin pink bow and a navy bow tie with gold foil lettering — bows or bow ties?",
-    },
-    occasion: "genderparty",
-    fonts: { heading: "playfairCut", body: "manrope" },
-    // "Fashion card" (spec §10.22): blush left, powder blue right. deco: pink, blue, gold (art), navy.
-    tokens: {
-      bg: "#FDF8F4", surface: "#FFFDFB", soft: "#F8ECEC", ink: "#1E2748", muted: "#565E7C",
-      accent: "#9E3359", accentInk: "#FFF8F6", line: "#EAD9D2",
-      heroBg: "#FBE7EB", heroInk: "#1E2748", heroAccent: "#9E3359",
-      deco: ["#EFA3B8", "#8FB3DC", "#C9A252", "#26356B"],
-    },
-    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 46px -30px rgba(30,39,72,.45)" },
-    envelope: { paper: "#FBE7EB", paperDeep: "#F5D3DB", flap: "#DEE9F6", seal: "#E8CD86", sealDeep: "#A8842F", sealInk: "#1E2748", sealShape: "round" },
-  },
-  {
-    id: "teddy", order: 21,
-    name: { uz: "Ayiqcha", ru: "Плюшевый мишка", en: "Teddy Bear" },
-    description: {
-      uz: "Momiq ayiqcha, pushti va moviy sovg‘a qutilari, tugma va choklar — gender party uchun",
-      ru: "Плюшевый мишка с розовой и голубой коробочками, пуговицы и стежки — для гендер-пати",
-      en: "A plush bear with a pink and a blue gift box, buttons and stitches — for a gender reveal",
-    },
-    occasion: "genderparty",
-    fonts: { heading: "comfortaa", body: "manrope", script: "caveat" },
-    // "Stitched with love" (spec §10.22). accent: toffee ink; deco: dusty pink, baby blue, caramel, deep pink (art).
-    tokens: {
-      bg: "#F4EADB", surface: "#FFF9F0", soft: "#EFE0C9", ink: "#4A3024", muted: "#6E5140",
-      accent: "#87491F", accentInk: "#FFF8EE", line: "#DFC9A9",
-      heroBg: "#F4EADB", heroInk: "#4A3024", heroAccent: "#87491F",
-      deco: ["#E9A2B0", "#9CC1DF", "#BC8350", "#C96F85"],
-    },
-    shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 40px -26px rgba(94,60,36,.55)" },
-    envelope: { paper: "#A96F42", paperDeep: "#8A5630", flap: "#BC8350", seal: "#E4BC8C", sealDeep: "#B98150", sealInk: "#4A3024", sealShape: "round" },
-  },
-  {
     id: "fireworks", order: 19,
     name: { uz: "Mushaklar", ru: "Салют", en: "Fireworks" },
     description: {
@@ -473,6 +433,46 @@ export const invitationTemplates = [
     },
     shape: { radius: "20px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -34px rgba(20,33,63,.55)" },
     envelope: { paper: "#F6F3EC", paperDeep: "#ECEAF1", flap: "#E2DFEA", seal: "#C99B4A", sealDeep: "#8A6428", sealInk: "#1B1206", sealShape: "round" },
+  },
+  {
+    id: "teddy", order: 21,
+    name: { uz: "Ayiqcha", ru: "Плюшевый мишка", en: "Teddy Bear" },
+    description: {
+      uz: "Momiq ayiqcha, pushti va moviy sovg‘a qutilari, tugma va choklar — gender party uchun",
+      ru: "Плюшевый мишка с розовой и голубой коробочками, пуговицы и стежки — для гендер-пати",
+      en: "A plush bear with a pink and a blue gift box, buttons and stitches — for a gender reveal",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "comfortaa", body: "manrope", script: "caveat" },
+    // "Stitched with love" (spec §10.22). accent: toffee ink; deco: dusty pink, baby blue, caramel, deep pink (art).
+    tokens: {
+      bg: "#F4EADB", surface: "#FFF9F0", soft: "#EFE0C9", ink: "#4A3024", muted: "#6E5140",
+      accent: "#87491F", accentInk: "#FFF8EE", line: "#DFC9A9",
+      heroBg: "#F4EADB", heroInk: "#4A3024", heroAccent: "#87491F",
+      deco: ["#E9A2B0", "#9CC1DF", "#BC8350", "#C96F85"],
+    },
+    shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 40px -26px rgba(94,60,36,.55)" },
+    envelope: { paper: "#A96F42", paperDeep: "#8A5630", flap: "#BC8350", seal: "#E4BC8C", sealDeep: "#B98150", sealInk: "#4A3024", sealShape: "round" },
+  },
+  {
+    id: "bowtie", order: 22,
+    name: { uz: "Bantik va galstuk", ru: "Бантик и бабочка", en: "Bow or Bow Tie" },
+    description: {
+      uz: "Atlas pushti bantik va to‘q ko‘k kapalak galstuk, oltin harflar — «Bantikmi yoki kapalak galstukmi?»",
+      ru: "Розовый атласный бант и синяя бабочка, золотые буквы — «Бантик или бабочка?»",
+      en: "A satin pink bow and a navy bow tie with gold foil lettering — bows or bow ties?",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "playfairCut", body: "manrope" },
+    // "Fashion card" (spec §10.22): blush left, powder blue right. deco: pink, blue, gold (art), navy.
+    tokens: {
+      bg: "#FDF8F4", surface: "#FFFDFB", soft: "#F8ECEC", ink: "#1E2748", muted: "#565E7C",
+      accent: "#9E3359", accentInk: "#FFF8F6", line: "#EAD9D2",
+      heroBg: "#FBE7EB", heroInk: "#1E2748", heroAccent: "#9E3359",
+      deco: ["#EFA3B8", "#8FB3DC", "#C9A252", "#26356B"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 46px -30px rgba(30,39,72,.45)" },
+    envelope: { paper: "#FBE7EB", paperDeep: "#F5D3DB", flap: "#DEE9F6", seal: "#E8CD86", sealDeep: "#A8842F", sealInk: "#1E2748", sealShape: "round" },
   },
 ] as const satisfies readonly InvitationTemplate[];
 

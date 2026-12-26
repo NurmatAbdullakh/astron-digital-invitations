@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 17 templates in catalogue order", () => {
+test("the registry holds the 22 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake neon".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 17);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 17 }, (_, index) => index + 1));
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake neon carnival fireworks snowglobe teddy bowtie".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 22);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 22 }, (_, index) => index + 1));
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -38,8 +38,8 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
-  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
-  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "snowglobe", "fireworks"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "neon", "carnival"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "fireworks", "snowglobe"]);
   assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy", "bowtie"]);
 });
 
@@ -236,12 +236,13 @@ test("templateStyle exposes the token contract as CSS custom properties", () => 
   assert.equal(style["--t-env-seal-ink"], "#17233F");
 });
 
-test("each offered event type has 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
+test("each offered event type has at least 5 designs and 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
   for (const type of offeredEventTypes) {
     const ids = recommendedOrder[type];
     assert.equal(new Set(ids).size, 3, type);
     for (const id of ids) assert.equal(getInvitationTemplate(id).occasion, type, `${type}: ${id}`);
     assert.deepEqual(catalogueOrder(type).slice(0, 3).map((template) => template.id), ids);
     assert.ok(catalogueOrder(type).every((template) => template.occasion === type), type);
+    assert.ok(catalogueOrder(type).length >= 5, `${type}: at least 5 designs (PO 2026-12-26)`);
   }
 });
