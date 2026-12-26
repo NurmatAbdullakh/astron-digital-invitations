@@ -1210,3 +1210,35 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
 | 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
+
+### 10.16 `cloudlet`: «Two skies» (Bulutcha / Облачко) — TASK-ASTRON-TEMPLATE-CLOUDLET-001
+
+**Concept.** A gender reveal as a soft paper sky: pink on the left, blue on the right, neither winning. A hot-air balloon with both colours carries a "?" medallion, a nursery mobile of stars, hearts and a gold moon hangs above, and layered paper clouds fill the bottom. Tender and airy; no answer is shown anywhere.
+
+**Palette.** page `#FBF8FD`, white cards, ink `#38335E`, muted `#605C80`, accent lavender `#6A5396` (where the two colours meet), pink ink `#A63A62` and blue ink `#336395` (both ≥ 4.5:1 on white and on their washes), art pink `#F0A3BC`, blue `#98C0EA`, gold `#C9A45C`.
+
+**Type.** Cormorant Infant (question, headings, numerals; Latin, Cyrillic incl. Ў Қ Ғ Ҳ, U+02BB) and Marck Script (parents' names; Latin and Cyrillic, no U+02BB so ‘ is shown; Қ Ғ Ҳ fall back to Cormorant Infant), with Manrope for small labels.
+
+**Hero.** 390 px: mobile, balloon, kicker, the question in a pink-to-blue gradient, names, pink month · large day · blue year, weekday, time and venue, cloud bank. 1280 px: the same column sized by screen height, wider mobile and side clouds.
+
+**Intro (signature moment).** A pink and a blue cloud bank cover the screen around a "?" seal; they drift apart and pink and blue dots fall.
+
+**Motion.** The balloon rises and floats, the mobile sways, side clouds drift, gold glints twinkle; paused off screen, all off with `prefers-reduced-motion`.
+
+**Sections.** White cards crowned with puffs (message, place); the day in a ring of little clouds; countdown in pink and blue clouds; closing with a pink and a blue bootie and the initials; a garland of stars and hearts as divider; the cloud bank in the footer.
+
+**Art.** `docs/design/templates-v2/generate-cloudlet-art.mjs` → `public/templates/cloudlet/` (≈ 94 KB raw).
+
+**Self-critique** (2 rounds; 390, 360, 1280): 1 — visible bar under the card crowns, grid-like intro curtains, pom-pom date ring, small question; 2 — fixed.
+
+| Criterion | Score |
+|---|---|
+| Richness | 9 |
+| Originality | 9 |
+| Emotion | 9 |
+| Typography | 8 |
+| Composition | 8 |
+| Craft | 8 |
+| Mobile | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/cloudlet-{390,1280}.jpg`.

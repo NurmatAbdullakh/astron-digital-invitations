@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "cormorantInfant" | "marckScript";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -234,6 +234,26 @@ export const invitationTemplates = [
     shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
     envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
   },
+  {
+    id: "cloudlet", order: 11,
+    name: { uz: "Bulutcha", ru: "Облачко", en: "Cloudlet" },
+    description: {
+      uz: "Pushti va moviy bulutlar, sharli havo kemasi va jajji pinetkalar — qiz yoki o‘g‘il sirini ochish uchun",
+      ru: "Розовые и голубые облака, воздушный шар и крошечные пинетки — чтобы раскрыть, девочка или мальчик",
+      en: "Pink and blue clouds, a hot-air balloon and tiny booties — to reveal girl or boy",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "cormorantInfant", body: "manrope", script: "marckScript" },
+    // "Two skies" (spec §10.16). accent: lavender, the meeting of the two colours; deco: pink, blue, gold (art), pink ink, blue ink.
+    tokens: {
+      bg: "#FBF8FD", surface: "#FFFFFF", soft: "#F3EFFA", ink: "#38335E", muted: "#605C80",
+      accent: "#6A5396", accentInk: "#FFFFFF", line: "#E6DFF1",
+      heroBg: "#FCFAFE", heroInk: "#38335E", heroAccent: "#6A5396",
+      deco: ["#F0A3BC", "#98C0EA", "#C9A45C", "#A63A62", "#336395"],
+    },
+    shape: { radius: "30px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 50px -32px rgba(96,74,140,.45)" },
+    envelope: { paper: "#FFFFFF", paperDeep: "#F3EFFA", flap: "#F9F6FD", seal: "#FFFFFF", sealDeep: "#E9E2F6", sealInk: "#6A5396", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -264,7 +284,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   corporate: ["summit"],
   graduation: ["campus"],
   newyear: ["night"],
-  genderparty: [],
+  genderparty: ["cloudlet"],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
@@ -293,6 +313,8 @@ const fontStacks: Record<TemplateFontKey, string> = {
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
   comforter: 'var(--font-comforter), "Comforter", var(--font-cormorant), Georgia, cursive',
   oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
+  cormorantInfant: 'var(--font-cormorant-infant), "Cormorant Infant", Georgia, "Times New Roman", serif',
+  marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
