@@ -30,3 +30,4 @@ In the MVP one design was offered for several events. Now every design is made f
 - Wedding sides use only wedding designs (night replaced by minimal for groom and groomsmen).
 - Six art-director runs in parallel worktrees, merged here. Lullaby's intro variant renamed `clouds` → `moon` (cloudlet uses `clouds`); archa and cake share one Yeseva One font loader.
 - Not checked: a real phone, intros on a published invitation, reduced motion.
+- PO 2026-12-27 (phone screenshot): the recommended designs screen shows only its title and the designs; header, «Tadbir turini o‘zgartirish», «Tavsiya etamiz» and the price line removed there.
