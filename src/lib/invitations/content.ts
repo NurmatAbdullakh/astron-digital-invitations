@@ -98,5 +98,6 @@ export function ageFromTitle(title: string): number | null {
 
 /** For fonts without the Uzbek turned comma U+02BB (heritage: El Messiri, Prata): show the identical-looking U+2018. */
 export function withTurnedCommaFallback<T extends Record<string, string>>(details: T): T {
-  return Object.fromEntries(Object.entries(details).map(([key, value]) => [key, value.replaceAll("\u02bb", "\u2018")])) as T;
+  // Older /invite links may leave optional fields (subtype, age) out: keep them as they are.
+  return Object.fromEntries(Object.entries(details).map(([key, value]) => [key, typeof value === "string" ? value.replaceAll("\u02bb", "\u2018") : value])) as T;
 }

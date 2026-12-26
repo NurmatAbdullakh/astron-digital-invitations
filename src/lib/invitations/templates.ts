@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva" | "yeseva" | "tenorSans" | "unbounded" | "cormorantInfant" | "marckScript" | "comfortaa" | "lobster" | "oswald" | "pacifico" | "monoton";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -354,6 +354,126 @@ export const invitationTemplates = [
     shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 40px -28px rgba(126,20,64,.45)" },
     envelope: { paper: "#FFD6C4", paperDeep: "#FBC3AB", flap: "#FFE6DA", seal: "#FFFCF7", sealDeep: "#F2D3C2", sealInk: "#A81E50", sealShape: "round" },
   },
+  {
+    id: "neon", order: 17,
+    name: { uz: "Neon", ru: "Неон", en: "Neon Night" },
+    description: {
+      uz: "Yonib turgan neon yozuvlar, disko shar va rangli nurlar — kattalar uchun tungi bazm",
+      ru: "Неоновые вывески, диско-шар и цветной свет — для взрослой вечеринки",
+      en: "Glowing neon signs, a mirror ball and coloured light — for a grown-up night party",
+    },
+    occasion: "birthday",
+    fonts: { heading: "pacifico", body: "manrope", script: "monoton", mono: "unbounded" },
+    // "Night sign" (spec §10.22): a dark velvet-brick wall. deco: magenta, cyan, amber, white (tubes and lights).
+    tokens: {
+      bg: "#140A24", surface: "#1E1035", soft: "#251442", ink: "#FFF3FA", muted: "#C8B5DD",
+      accent: "#FF6FCB", accentInk: "#1A0726", line: "#45266B",
+      heroBg: "#120820", heroInk: "#FFF3FA", heroAccent: "#FF6FCB",
+      deco: ["#FF3DBB", "#38E8FF", "#FFC247", "#FFF3FA"],
+    },
+    shape: { radius: "24px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 46px -30px rgba(0,0,0,.8)" },
+    envelope: { paper: "#1E1035", paperDeep: "#140A24", flap: "#251442", seal: "#140822", sealDeep: "#0B0515", sealInk: "#FFF3FA", sealShape: "round" },
+  },
+  {
+    id: "carnival", order: 18,
+    name: { uz: "Karnaval", ru: "Карнавал", en: "Carnival" },
+    description: {
+      uz: "Sirk chodiri, karusel otchasi, bayroqchalar va popkorn — bolalar tug‘ilgan kuni uchun",
+      ru: "Цирковой шатёр, карусельная лошадка, флажки и попкорн — для детского дня рождения",
+      en: "A circus big top, a carousel horse, bunting and popcorn — for a children’s birthday",
+    },
+    occasion: "birthday",
+    fonts: { heading: "lobster", body: "manrope", script: "oswald" },
+    // "The big top" (spec §10.22): aged poster stock, circus red, teal and yellow. deco: red, yellow, teal, cream (art and stars).
+    tokens: {
+      bg: "#FBF0D5", surface: "#FFF9EA", soft: "#F6E3B8", ink: "#17313B", muted: "#4A5D60",
+      accent: "#B3251E", accentInk: "#FFF6E0", line: "#E5CC96",
+      heroBg: "#FBF0D5", heroInk: "#17313B", heroAccent: "#B3251E",
+      deco: ["#D8342A", "#F2B21B", "#12807A", "#FFF4D6"],
+    },
+    shape: { radius: "16px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 36px -26px rgba(84,40,8,.5)" },
+    envelope: { paper: "#FFF4D6", paperDeep: "#EDD6A2", flap: "#D8342A", seal: "#F2B21B", sealDeep: "#C0820B", sealInk: "#17313B", sealShape: "round" },
+  },
+  {
+    id: "fireworks", order: 19,
+    name: { uz: "Mushaklar", ru: "Салют", en: "Fireworks" },
+    description: {
+      uz: "Oltin mushaklar, 00:00 ni ko‘rsatgan soat va tungi shahar — Yangi yil tabrigi uchun",
+      ru: "Золотой салют, часы на 00:00 и ночной город — для новогоднего поздравления",
+      en: "Gold fireworks, a clock at 00:00 and a city at night — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "notoDisplay", body: "manrope" },
+    // "Midnight" (spec §10.22): black lacquer, gold and champagne. deco: gold, champagne, bronze, white (art and confetti).
+    tokens: {
+      bg: "#07060A", surface: "#141119", soft: "#0D0B12", ink: "#F7EEDC", muted: "#BDB29C",
+      accent: "#E8C36A", accentInk: "#171106", line: "#3A3122",
+      heroBg: "#0D0B1A", heroInk: "#F7EEDC", heroAccent: "#E8C36A",
+      deco: ["#E8C36A", "#F7E3B5", "#B8893A", "#FFFFFF"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 30px 60px -34px rgba(232,185,90,.35)" },
+    envelope: { paper: "#141119", paperDeep: "#07060A", flap: "#1D1924", seal: "#E8C36A", sealDeep: "#9A6B22", sealInk: "#FFF1C9", sealShape: "medallion" },
+  },
+  {
+    id: "snowglobe", order: 20,
+    name: { uz: "Qor shari", ru: "Снежный шар", en: "Snow Globe" },
+    description: {
+      uz: "Shisha shar ichida iliq derazali qishki shaharcha va guruch lavhada ismingiz — Yangi yil tabrigi uchun",
+      ru: "Зимний городок с тёплыми окнами в стеклянном шаре и ваше имя на латунной табличке — для новогоднего поздравления",
+      en: "A winter town with warm windows in a glass globe and your name on a brass plate — for a New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "cormorantInfant", script: "marckScript", body: "manrope" },
+    // "Snow globe" (spec §10.22). deco: amber, brass, snow, midnight (art only).
+    tokens: {
+      bg: "#F6F3EC", surface: "#FFFDF8", soft: "#ECEAF1", ink: "#14213F", muted: "#4C566E",
+      accent: "#1F3470", accentInk: "#FFFFFF", line: "#DAD5C8",
+      heroBg: "#101B3D", heroInk: "#FFF7E8", heroAccent: "#FFC871",
+      deco: ["#F6B85A", "#C99B4A", "#FFFFFF", "#17244F"],
+    },
+    shape: { radius: "20px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -34px rgba(20,33,63,.55)" },
+    envelope: { paper: "#F6F3EC", paperDeep: "#ECEAF1", flap: "#E2DFEA", seal: "#C99B4A", sealDeep: "#8A6428", sealInk: "#1B1206", sealShape: "round" },
+  },
+  {
+    id: "teddy", order: 21,
+    name: { uz: "Ayiqcha", ru: "Плюшевый мишка", en: "Teddy Bear" },
+    description: {
+      uz: "Momiq ayiqcha, pushti va moviy sovg‘a qutilari, tugma va choklar — gender party uchun",
+      ru: "Плюшевый мишка с розовой и голубой коробочками, пуговицы и стежки — для гендер-пати",
+      en: "A plush bear with a pink and a blue gift box, buttons and stitches — for a gender reveal",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "comfortaa", body: "manrope", script: "caveat" },
+    // "Stitched with love" (spec §10.22). accent: toffee ink; deco: dusty pink, baby blue, caramel, deep pink (art).
+    tokens: {
+      bg: "#F4EADB", surface: "#FFF9F0", soft: "#EFE0C9", ink: "#4A3024", muted: "#6E5140",
+      accent: "#87491F", accentInk: "#FFF8EE", line: "#DFC9A9",
+      heroBg: "#F4EADB", heroInk: "#4A3024", heroAccent: "#87491F",
+      deco: ["#E9A2B0", "#9CC1DF", "#BC8350", "#C96F85"],
+    },
+    shape: { radius: "26px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 22px 40px -26px rgba(94,60,36,.55)" },
+    envelope: { paper: "#A96F42", paperDeep: "#8A5630", flap: "#BC8350", seal: "#E4BC8C", sealDeep: "#B98150", sealInk: "#4A3024", sealShape: "round" },
+  },
+  {
+    id: "bowtie", order: 22,
+    name: { uz: "Bantik va galstuk", ru: "Бантик и бабочка", en: "Bow or Bow Tie" },
+    description: {
+      uz: "Atlas pushti bantik va to‘q ko‘k kapalak galstuk, oltin harflar — «Bantikmi yoki kapalak galstukmi?»",
+      ru: "Розовый атласный бант и синяя бабочка, золотые буквы — «Бантик или бабочка?»",
+      en: "A satin pink bow and a navy bow tie with gold foil lettering — bows or bow ties?",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "playfairCut", body: "manrope" },
+    // "Fashion card" (spec §10.22): blush left, powder blue right. deco: pink, blue, gold (art), navy.
+    tokens: {
+      bg: "#FDF8F4", surface: "#FFFDFB", soft: "#F8ECEC", ink: "#1E2748", muted: "#565E7C",
+      accent: "#9E3359", accentInk: "#FFF8F6", line: "#EAD9D2",
+      heroBg: "#FBE7EB", heroInk: "#1E2748", heroAccent: "#9E3359",
+      deco: ["#EFA3B8", "#8FB3DC", "#C9A252", "#26356B"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 46px -30px rgba(30,39,72,.45)" },
+    envelope: { paper: "#FBE7EB", paperDeep: "#F5D3DB", flap: "#DEE9F6", seal: "#E8CD86", sealDeep: "#A8842F", sealInk: "#1E2748", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -398,6 +518,8 @@ export function catalogueOrder(eventType?: InvitationEventType): InvitationTempl
 }
 
 const fontStacks: Record<TemplateFontKey, string> = {
+  lobster: 'var(--font-lobster), "Lobster", Georgia, cursive',
+  oswald: 'var(--font-oswald), "Oswald", "Arial Narrow", system-ui, sans-serif',
   forum: 'var(--font-forum), "Forum", Georgia, "Times New Roman", serif',
   manrope: 'var(--font-sans), "Manrope", system-ui, sans-serif',
   spectral: 'var(--font-spectral), "Spectral", Georgia, "Times New Roman", serif',
@@ -418,7 +540,10 @@ const fontStacks: Record<TemplateFontKey, string> = {
   marckScript: 'var(--font-marck), "Marck Script", var(--font-cormorant-infant), cursive',
   tenorSans: 'var(--font-tenor), "Tenor Sans", "Optima", system-ui, sans-serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
+  pacifico: 'var(--font-pacifico), "Pacifico", "Brush Script MT", cursive',
+  monoton: 'var(--font-monoton), "Monoton", var(--font-unbounded), system-ui, sans-serif',
   unbounded: 'var(--font-unbounded), "Unbounded", var(--font-sans), system-ui, sans-serif',
+  comfortaa: 'var(--font-comfortaa), "Comfortaa", "Arial Rounded MT Bold", system-ui, sans-serif',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
 };
 

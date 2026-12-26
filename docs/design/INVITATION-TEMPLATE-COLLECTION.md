@@ -1372,3 +1372,151 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 9 | 8 | 9 | 8 | 9 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/cake/`.
+
+### 10.22 `neon` — «Neon Night» (Neon / Неон) — TASK-ASTRON-TEMPLATE-NEON-001
+
+| | |
+|---|---|
+| Mood | A grown-up birthday night: neon tubes on a dark brick wall, a mirror ball, coloured light. |
+| Concept | Unlike `confetti` (cut paper), `editorial` (a magazine) and `cake` (patisserie), this is a lit night wall where every element is a sign. |
+| Signature moment | A dark room: a tube sign flickers on around the initials; on opening it surges, the view walks through it and coloured spots fall. |
+| Age | An entered age (or one found in the title) glows inside a ring of bulbs; without it, two cocktails clink. |
+| Composition, 390 px | Mirror ball → neon frame with kicker, name, title → age ring with bolt and heart → marquee with date, time, venue → glossy floor. |
+| Composition, 1280 px | Two columns: sign and marquee left, ball and ring right; sized by screen height. |
+| Envelope | The sign intro above (`EnvelopeIntro` variant `neon`), with a round seal holding the initials. |
+| Ambient motion | Tubes switch on in turn, the ball sways, beams breathe; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast): wall `#140A24`, ink `#FFF3FA` (17.7:1), muted `#C8B5DD` on card `#281346` (8.7:1), accent magenta `#FF6FCB` (7.6:1, also under `#1A0726` button text), cyan `#9EF3FF` on card (13.1:1), amber `#FFE7B0` on marquee `#1B0C30` (15.2:1); `#FF3DBB`, `#38E8FF`, `#FFC247` for tubes.
+
+**Type:** Pacifico (names, headings; Latin and Cyrillic; ‘ stands in for U+02BB), Monoton (digits only), Manrope (body) and Unbounded (labels).
+
+**Art:** `docs/design/templates-v2/generate-neon-art.mjs` → `public/templates/neon/`, about 101 KB raw.
+
+**Sections:** the wish under clinking glasses; a giant neon day; countdown as four coloured tubes; an amber place sign with an arrow; a neon heart and the signature; the dance floor in the footer.
+
+**Self-critique** (2 rounds; 390, 1280, catalogue card): 1 — on desktop the mirror ball crowded the age ring, floor reflections read as blobs; 2 — ball raised, reflections narrowed.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/neon/`.
+
+### 10.23 `carnival`: «The big top» (Karnaval / Карнавал) — TASK-ASTRON-TEMPLATE-CARNIVAL-001
+
+| | |
+|---|---|
+| Mood | A children's birthday at a travelling circus: joyful, loud, crafted like a printed poster. |
+| Concept | A vintage circus poster on aged stock. Unlike `confetti` (flat cut paper), `editorial` (magazine) and `cake` (one dessert), this is a scene: tent, curtains, bunting and a carousel horse. |
+| Signature moment | The big top's striped curtains are drawn aside from a round rosette ticket, paper stars fall, and the horse starts to ride its brass pole. |
+| Age | Optional: on the rosette beside the horse; a star without one. |
+| Composition, 390 px | Canopy, valance and bunting → kicker ribbon, name, title → horse with balloons, popcorn and rosette → admission ticket with date, time and venue. |
+| Composition, 1280 px | Two columns: name and ticket left, carousel right; curtains widen. |
+| Envelope | Two striped drapes under a pelmet, the initial on a rosette. |
+| Ambient motion | The horse rises and falls, balloons sway; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast on stock `#FBF0D5`): ink `#17313B` 11.9:1 (text), muted `#4A5D60` 6.0:1, circus red `#B3251E` 5.8:1 (names, buttons). Cream `#FFF6E0` on teal `#0B5652` and on red, ink on ticket yellow `#F7BE35`: all AA, covered in `templates.test.ts`. Art only: red `#D8342A`, yellow `#F2B21B`, teal `#12807A`, cream `#FFF4D6`.
+
+**Type:** Lobster (names and headings), Oswald (labels and numerals), Manrope (body); Latin and Cyrillic. ‘ stands in for U+02BB.
+
+**Art:** `docs/design/templates-v2/generate-carnival-art.mjs` → `public/templates/carnival/`, about 96 KB on disk.
+
+**Sections:** message as a playbill with bunting; the day on a large rosette; countdown as four circus drums; place under a striped awning; popcorn and signature at the close; tents and a big wheel in the footer.
+
+**Self-critique** (1 round; intro, every section, long names in uz and ru, 1280, catalogue card): nothing below 8. Weakest: the intro's curtains are flatter than the hero.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/carnival-{390,1280}.jpg`.
+
+### 10.24 `bowtie`: «Bow or bow tie?» (Bantik va galstuk / Бантик и бабочка) — TASK-ASTRON-TEMPLATE-BOWTIE-001
+
+| | |
+|---|---|
+| Mood | A chic, graphic fashion card for a gender reveal: «Bantikmi yoki kapalak galstukmi?» / «Бантик или бабочка?». |
+| Concept | A split tone, blush with swiss dots on the left and powder blue with pinstripes on the right. A satin pink bow faces a woven navy bow tie; gold foil lettering and a double foil frame. Unlike `cloudlet`, `balloons` and `lullaby` there is no sky, balloon or nursery motif. |
+| Signature moment | A split gift wrap with the bow above and the tie below; a gold «?» button. The halves part up and down and small foil and fabric pieces rise. |
+| Composition, 390 px | Ribbon swag (pink and navy) → bow «?» tie with captions → kicker, names, question → month, day, weekday → time and venue. |
+| Composition, 1280 px | The bow and the tie flank a narrow centre column, each on its own half. |
+| Ambient motion | The bow and tie sway slowly; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): blush `#FBE7EB`, powder blue `#DDE9F6`, ivory `#FDF8F4`; navy `#1E2748` (ink, 12:1), rose `#9E3359` (accent), muted `#565E7C`; gold foil text stops `#6A4A10`–`#96722A` (large text only for the lightest stop). Art only: pink `#EFA3B8`, blue `#8FB3DC`, gold `#C9A252`.
+
+**Type:** Playfair at its large optical size (names, numerals, headings; italic for the question and captions) with Manrope; ‘ stands in for U+02BB.
+
+**Art:** `docs/design/templates-v2/generate-bowtie-art.mjs` → `public/templates/bowtie/`, about 110 KB raw.
+
+**Sections:** message on a foil-framed card with the pair on its edge; a split date card; countdown as four swatch tags topped by bows and ties; place card; the pair and signature; navy footer with a pink and blue edge.
+
+**Self-critique** (2 rounds): 1 — uneven date rules, loose space between art and names, desktop art ran into the date; 2 — larger bow, tie and names, a foil rule over the kicker, narrower desktop column.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 8 | 9 | 8 | 9 | 8 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/bowtie-{390,1280}.jpg`.
+
+### 10.25 `teddy`: "Stitched with love" (Ayiqcha / Плюшевый мишка / Teddy Bear) — gender reveal
+
+**Concept.** A hand-made toy keeps the secret: a plush bear hugs a pink and a blue gift box marked "?". Knit, felt, yarn, buttons and running stitches. Warm and tactile, unlike the skies of `cloudlet` and `lullaby` and the glossy party of `balloons`.
+
+**Palette** (contrast in `templates.test.ts`): page `#F4EADB`, felt `#FFF9F0`, soft `#EFE0C9`, ink `#4A3024`, muted `#6E5140`, toffee `#87491F` (accent); dusty pink `#E9A2B0`, baby blue `#9CC1DF`, caramel `#BC8350` (art only).
+
+**Type.** Comfortaa 700 (names, headings, numerals), Caveat (title, message), Manrope (labels). Latin and Cyrillic; U+02BB falls back to U+2018.
+
+**Hero.** 390 px: felt bunting with pompoms, kicker, names between pink and blue stitches, title, the bear, a sewn fabric label with the date. 1280 px: words and label on the left, the bear on the right.
+
+**Intro (signature moment).** The bear peeks over a knitted blanket with a wooden button bearing the initials; the bear ducks, the blanket slides down and felt hearts fall.
+
+**Motion.** The bunting drops, the bear settles and then sways gently (paused off screen), blocks bounce in on scroll. All off with `prefers-reduced-motion`.
+
+**Sections.** A quilted message patch the bear peeks over; the day on a big button; the countdown as pink and blue buttons; a stitched felt place card; two balls of yarn joined by a heart; cocoa-knit footer.
+
+**Art.** `docs/design/templates-v2/generate-teddy-art.mjs` → `public/templates/teddy/` (about 119 KB raw).
+
+**Self-critique** (390 × 844 and 1280 × 800; ru, uz long names; catalogue card). Round 1: the place section showed the button mark twice — the card copy removed. Scores: richness 9, originality 8.5, emotion 9, typography 8.5, composition 8.5, craft 8.5, mobile 9.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/teddy-{390,1280}.jpg`.
+
+### 10.26 `fireworks`: «Midnight» (Mushaklar / Салют) — TASK-ASTRON-TEMPLATE-FIREWORKS-001
+
+**Concept.** The stroke of twelve over a city: gold, champagne and rose-gold shells in a black sky, an Art Deco dial with both hands at XII reading 00:00, curling gold streamers and a lit skyline with a TV mast and water. Elegant enough for a company, warm enough for a family. A greeting (`newyear`): sender and text only. Unlike `night` (indigo, lanterns, crescent), `frost` (daylight, ice) and `archa` (fir, indoors) it is black lacquer and gold, urban and celebratory.
+
+**Palette** (contrast in `templates.test.ts`): page `#07060A`, card `#141119`, soft `#0D0B12`, champagne ink `#F7EEDC`, muted `#BDB29C`, gold `#E8C36A` (accent), line `#3A3122`; art: champagne `#F7E3B5`, bronze `#B8893A`, rose-gold `#E7A083`.
+
+**Type.** Noto Serif Display light (wish, names, message, numerals; Latin, Cyrillic, U+02BB) with Manrope (kicker, labels).
+
+**Hero.** 390 px: streamers in both top corners, shells behind the dial, kicker, the wish in gold foil as headline, the sender signs under it, skyline at the foot. 1280 px: the same centred column with larger shells spread to the sides and a taller, repeating skyline.
+
+**Intro (signature moment).** A black sky and a gold midnight dial with the sender's initials; on opening three shells burst, gold confetti flies and the night clears to the greeting.
+
+**Motion.** Shells bloom and then glimmer, the dial strikes in, streamers unfurl, text rises; blocks rise on scroll. Glimmer pauses off screen; all off with `prefers-reduced-motion`.
+
+**Sections.** A lacquer card with stepped deco corners under a shell; two champagne coupes clinking at the close; deco fan dividers; skyline footer.
+
+**Art.** `docs/design/templates-v2/generate-fireworks-art.mjs` → `public/templates/fireworks/` (about 67 KB raw).
+
+**Screenshots:** `docs/design/screenshots/templates-v2/fireworks/`.
+
+### 10.27 `snowglobe`: "Snow globe" (Qor shari / Снежный шар) — TASK-ASTRON-TEMPLATE-SNOWGLOBE-001
+
+| | |
+|---|---|
+| Mood | A warm winter night and a keepsake you want to shake. |
+| Concept | A glass globe with a snow-covered old town (domes, minarets, lit windows) on a walnut base; the sender is engraved on its brass plate. Unlike `night`, `frost` and `archa` the design is one tactile object. |
+| Signature moment | A small globe in the night shakes, a snowstorm fills the screen and clears to the greeting; the big globe lands and rocks to rest. |
+| Occasion | `newyear` only: a greeting with sender and text; date, countdown and place never render. |
+| Composition | 390 px and 1280 px: kicker, wish, globe, brass plate, snow drift; screen height limits the globe. |
+| Motion | Looping snow inside and outside the globe, paused off screen. All off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): midnight `#101B3D` / amber `#FFC871` on the hero, snow paper `#F6F3EC`, ink `#14213F`, accent `#1F3470`; brass `#C99B4A` (art).
+
+**Type:** Cormorant Infant (name, message), Marck Script (wish, closing line), Manrope.
+
+**Art:** `docs/design/templates-v2/generate-snowglobe-art.mjs` → `public/templates/snowglobe/`, about 103 KB raw.
+
+**Sections:** message in a frosted arched window with a snowy sill; dome divider; a small night globe with the initial above the signature; town rooftops in the footer.
+
+**Screenshots:** `docs/design/screenshots/templates-v2/snowglobe/`.

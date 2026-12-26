@@ -24,6 +24,12 @@ export function SectionMark({ template, index }: { template: InvitationTemplateI
     case "frost": return <span className="tpl-mark fr-mark" aria-hidden="true" />;
     case "archa": return <span className="tpl-mark ar-mark" aria-hidden="true" />;
     case "cake": return <span className="tpl-mark ck-mark" aria-hidden="true" />;
+    case "neon": return <span className="tpl-mark nn-mark" aria-hidden="true" />;
+    case "carnival": return <span className="tpl-mark kn-mark" aria-hidden="true" />;
+    case "bowtie": return <span className="tpl-mark bt-mark" aria-hidden="true"><i /><b /></span>;
+    case "teddy": return <span className="tpl-mark td-mark" aria-hidden="true" />;
+    case "fireworks": return <span className="tpl-mark fw-mark" aria-hidden="true" />;
+    case "snowglobe": return <span className="tpl-mark sg-mark" aria-hidden="true" />;
   }
 }
 
@@ -44,14 +50,24 @@ export function Divider({ template }: { template: InvitationTemplateId }) {
     case "frost": return <div className="tpl-divider fr-divider" aria-hidden="true"><span /></div>;
     case "archa": return <div className="tpl-divider ar-divider" aria-hidden="true"><span /></div>;
     case "cake": return <div className="tpl-divider ck-divider" aria-hidden="true"><span /></div>;
+    case "neon": return <div className="tpl-divider nn-divider" aria-hidden="true"><span /></div>;
+    case "carnival": return <div className="tpl-divider kn-divider" aria-hidden="true"><span /></div>;
+    case "bowtie": return <div className="tpl-divider bt-divider" aria-hidden="true"><span /></div>;
+    case "teddy": return <div className="tpl-divider td-divider" aria-hidden="true"><span /></div>;
+    case "fireworks": return <div className="tpl-divider fw-divider" aria-hidden="true"><span /></div>;
+    case "snowglobe": return <div className="tpl-divider sg-divider" aria-hidden="true"><span /></div>;
     default: return <div className="tpl-divider" aria-hidden="true" />;
   }
 }
 
 /** Ornament around the message: heritage medallion above, botanical sprig below. */
 export function MessageMark({ template, position }: { template: InvitationTemplateId; position: "before" | "after" }) {
+  if (template === "bowtie" && position === "before") return <span className="bt-duet" aria-hidden="true" />;
+  if (template === "teddy" && position === "before") return <span className="td-peek" aria-hidden="true" />;
   if (template === "balloons" && position === "before") return <span className="bl-trio" aria-hidden="true"><i /><i /><i /></span>;
+  if (template === "carnival" && position === "before") return <span className="kn-message-flags" aria-hidden="true" />;
   if (template === "cake" && position === "before") return <span className="ck-message-bow" aria-hidden="true" />;
+  if (template === "neon" && position === "before") return <span className="nn-message-glasses" aria-hidden="true" />;
   if (template === "confetti" && position === "before") return <span className="co-trio" aria-hidden="true"><i /><i /><i /></span>;
   if (template === "minimal" && position === "before") return <span className="mi-message-leaf" aria-hidden="true" />;
   if (template === "editorial") return <span className={position === "before" ? "ed-quote" : "ed-bloom"} aria-hidden="true">{position === "before" ? "“" : null}</span>;
@@ -62,6 +78,8 @@ export function MessageMark({ template, position }: { template: InvitationTempla
   if (template === "lullaby" && position === "before") return <span className="lu-window-moon" aria-hidden="true" />;
   if (template === "frost" && position === "before") return <span className="fr-crown" aria-hidden="true" />;
   if (template === "archa" && position === "before") return <span className="ar-message-bauble" aria-hidden="true" />;
+  if (template === "fireworks" && position === "before") return <span className="fw-crown" aria-hidden="true" />;
+  if (template === "snowglobe" && position === "before") return <span className="sg-window-mark" aria-hidden="true" />;
   if (template === "botanical" && position === "before") return <span className="bo-letter-flowers" aria-hidden="true" />;
   return null;
 }
@@ -77,6 +95,11 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
         </span>
       </span>
     );
+  }
+  if (template === "teddy") return <span className="td-yarn" aria-hidden="true" />;
+  if (template === "snowglobe") {
+    const letters = initialsOf(hosts);
+    return <span className="sg-orb" aria-hidden="true"><b>{letters.length ? letters.join("·") : "✦"}</b><i /></span>;
   }
   if (template === "lullaby") return <span className="lu-closing-cradle" aria-hidden="true" />;
   if (template === "archa") {
@@ -117,8 +140,12 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
     const letters = initialsOf(hosts);
     return <span className="ca-wreath" aria-hidden="true">{letters.length ? letters.join(" ") : "✦"}</span>;
   }
+  if (template === "bowtie") return <span className="bt-pair" aria-hidden="true"><i /><em>?</em><b /></span>;
+  if (template === "fireworks") return <span className="fw-toast" aria-hidden="true" />;
   if (template === "frost") return <span className="fr-medallion" aria-hidden="true"><i /></span>;
   if (template === "cake") return <span className="ck-slice" aria-hidden="true" />;
+  if (template === "neon") return <span className="nn-closing-heart" aria-hidden="true" />;
+  if (template === "carnival") return <span className="kn-popcorn" aria-hidden="true" />;
   if (template === "editorial") return <span className="ed-stem" aria-hidden="true" />;
   if (template === "balloons") return <span className="bl-pair" aria-hidden="true" />;
   if (template === "confetti") return <span className="co-cupcake" aria-hidden="true" />;
@@ -127,13 +154,19 @@ export function ClosingMark({ template, hosts = "" }: { template: InvitationTemp
 
 /** Ornament at the top of the footer. */
 export function FooterMark({ template }: { template: InvitationTemplateId }) {
+  if (template === "teddy") return <span className="td-footer-peek" aria-hidden="true" />;
+  if (template === "fireworks") return <span className="fw-footer-city" aria-hidden="true" />;
   if (template === "frost") return <span className="fr-footer-drifts" aria-hidden="true" />;
+  if (template === "bowtie") return <span className="bt-footer-mark" aria-hidden="true"><i /><b /></span>;
+  if (template === "snowglobe") return <span className="sg-rooftops" aria-hidden="true" />;
   if (template === "botanical") return <span className="bo-mark tpl-footer-mark" aria-hidden="true" />;
   if (template === "cloudlet") return <span className="cl-footer-clouds" aria-hidden="true" />;
   if (template === "balloons") return <span className="bl-footer-mark" aria-hidden="true" />;
   if (template === "nikoh") return <span className="nk-footer-rings" aria-hidden="true" />;
   if (template === "archa") return <span className="ar-footer-baubles" aria-hidden="true"><i /><i /><i /></span>;
   if (template === "cake") return <span className="ck-footer-mark" aria-hidden="true" />;
+  if (template === "neon") return <span className="nn-footer-mark" aria-hidden="true" />;
+  if (template === "carnival") return <span className="kn-footer-fair" aria-hidden="true" />;
   if (template === "campus") return <span className="ca-books" aria-hidden="true" />;
   if (template === "atlas") return <span className="at-footer-band" aria-hidden="true" />;
   if (template === "summit") return <span className="su-footer-fins" aria-hidden="true" />;
