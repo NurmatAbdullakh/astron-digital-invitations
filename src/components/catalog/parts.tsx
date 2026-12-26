@@ -44,7 +44,6 @@ export function Poster({ template, locale, type, chosen, src }: { template: Invi
         </div>
       </div>
       <h3>{name}</h3>
-      <p>{template.description[locale]}</p>
       <span className="cine-tag">{eventTypeNames[locale][type]}</span>
     </li>
   );

@@ -23,12 +23,17 @@ Phase P1 of `docs/product/ROADMAP-OCCASIONS-SERVICE.md`: more occasions, and a f
 - [x] Every builder step has ready answers (at most 4); the input is focused on step change; Enter = next;
       a chip that answers a whole step advances.
 - [x] Roadmap and ADR-004 (Proposed).
+- [x] PO feedback: illustrated occasion tiles; no Search tab in the phone navigation; date and time are separate
+      steps; no help text under titles in the customer flow.
 
 ## Implementation notes
 - **Migration 009** (`event_type` check) must run on the server before New Year drafts can be saved.
 - Subtype and age live in `event_details`; recent venues only in the browser's localStorage.
 - A message chip advances at once; to edit the inserted text the guest goes back one step.
 - `templates.ts` changes: `"newyear"` in three `recommendedFor` lists and one `recommendedOrder` row.
+
+- Help text kept where it is the only way back or an error: payment failed or slow, an order opened in another
+  browser. The catalogue's "How it works" section and search stay; search is reachable from the desktop header only.
 
 ## Not verified
 - A real phone: whether the keyboard opens by itself. iOS opens it only after a tap, so it cannot open on the very

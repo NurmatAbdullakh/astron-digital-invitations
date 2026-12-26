@@ -53,7 +53,6 @@ export default function LanguagePicker({ target, type, subtype, src }: { target:
       <p className="brand"><span className="brand-mark">a.</span><span>astron</span></p>
       <div className="langpick-choices">
         <h1 lang="uz">Tilni tanlang</h1>
-        <p><span lang="ru">Выберите язык</span> · <span lang="en">Choose a language</span></p>
         <ul>
           {LOCALES.map((code) => (
             <li key={code}>
@@ -67,7 +66,6 @@ export default function LanguagePicker({ target, type, subtype, src }: { target:
             </li>
           ))}
         </ul>
-        <small><span lang="uz">Keyin o‘zgartirish mumkin</span> · <span lang="ru">Можно изменить позже</span> · <span lang="en">You can change it later</span></small>
       </div>
     </main>
   );

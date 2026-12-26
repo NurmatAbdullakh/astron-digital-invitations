@@ -16,7 +16,7 @@
   .cine-nav,.cine-locales{display:none}
   .cine{padding-bottom:calc(56px + var(--safe-bottom))}
   html[data-tg] body:has(.tabbar){padding-bottom:0}
-  .tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:var(--safe-bottom);background:rgba(13,11,10,.96);border-top:1px solid rgba(246,239,228,.09)}
+  .tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:var(--safe-bottom);background:rgba(13,11,10,.96);border-top:1px solid rgba(246,239,228,.09)}
   .tabbar[data-hidden]{display:none}
   .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;min-width:0;padding:0 2px;border:0;background:none;color:#b3a99c;font:600 11px/1.2 var(--sans);cursor:pointer}
   .tabbar span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -31,14 +31,12 @@ html[data-tg] .langpick{min-height:calc(100dvh - var(--tg-top) - var(--tg-bottom
 .langpick .brand{margin:0;color:#f6efe4}
 .langpick .brand-mark{background:#f6efe4;color:#14100d}
 .langpick-choices{width:100%;max-width:360px}
-.langpick h1{margin:0 0 6px;font:500 30px/1.2 var(--serif);letter-spacing:0}
-.langpick p:not(.brand){margin:0 0 24px;color:#b3a99c;font-size:14px}
+.langpick h1{margin:0 0 24px;font:500 30px/1.2 var(--serif);letter-spacing:0}
 .langpick ul{display:grid;gap:12px;margin:0 0 20px;padding:0;list-style:none}
 .langpick a{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid rgba(246,239,228,.3);border-radius:999px;font-size:16px;font-weight:700}
 .langpick a[data-suggested]{border-color:#f0cd85}
 .langpick a[data-pressed]{background:#f0cd85;border-color:#f0cd85;color:#1a1308}
 .langpick a[aria-disabled]{opacity:.45}
-.langpick small{display:block;color:#a3998c;font-size:11px;line-height:1.7}
 /* Without JavaScript the buttons are simply visible; if it never resolves, they appear after 2s. */
 @media(scripting:enabled){
   .langpick[data-state=resolving] .langpick-choices{visibility:hidden;animation:langpick-show 0s 2s forwards}

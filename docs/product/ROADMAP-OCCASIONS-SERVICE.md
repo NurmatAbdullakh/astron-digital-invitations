@@ -10,7 +10,7 @@ Namuna — Greetings Island (tadbirlar bo‘yicha katta katalog, yosh bo‘yicha
 
 ## UX tamoyillari
 1. **Foydalanuvchi o‘ylamaydi.** Har qadamda tayyor javoblar (chip), yozish ixtiyoriy — faqat ism yoziladi. Input o‘zi fokusda, klaviaturadagi Enter = «Davom etish». Bitta maydonli qadamda chip bosilsa, darhol keyingisiga o‘tiladi. Modal yo‘q.
-2. Bitta ekran — bitta savol, bir qatorlik yordam matni.
+2. Bitta ekran — bitta savol. Sarlavha ostida izoh matni yo‘q: nima qilish kerakligi dizayndan ko‘rinadi (xato, narx va huquqiy satrlar qoladi).
 3. Ko‘pi bilan 3–4 ta tanlov (istisno: birinchi ekrandagi tadbirlar ro‘yxati).
 4. Ro‘yxatdan o‘tish yo‘q.
 5. Narx oldindan ko‘rinadi.

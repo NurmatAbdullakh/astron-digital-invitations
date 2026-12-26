@@ -18,7 +18,7 @@ import { publicInvitationPath } from "@/lib/invitations/share-url";
 import { sampleDetails } from "@/lib/invitations/invitation-copy";
 
 type Locale = "uz" | "ru" | "en";
-type StepKey = "hosts" | "age" | "date" | "venue" | "message" | "review";
+type StepKey = "hosts" | "age" | "date" | "time" | "venue" | "message" | "review";
 type Invitation = { type: string; template: InvitationTemplateId; title: string; hosts: string; date: string; time: string; venue: string; address: string; message: string; subtype: string; age: string };
 const chipCopy = { uz: { show: "Ko‘rish", hide: "Tahrirlash" }, ru: { show: "Обзор", hide: "Изменить" }, en: { show: "Preview", hide: "Edit" } } as const;
 // Tapping a footer button must not blur the field first: the layout would move under the finger.
@@ -26,7 +26,7 @@ const keepFocus = (event: PointerEvent) => event.preventDefault();
 // One question per screen; only birthdays ask the age.
 const stepsFor = (type: string): StepKey[] => [
   "hosts",
-  ...(type === "birthday" ? ["age" as const] : []), "date", "venue", "message", "review",
+  ...(type === "birthday" ? ["age" as const] : []), "date", "time", "venue", "message", "review",
 ];
 /** A ready answer. It must not steal focus: the keyboard would close under the finger. */
 function Chip({ label, chosen, onPick, wide = false }: { label: string; chosen: boolean; onPick: () => void; wide?: boolean }) {
@@ -44,60 +44,60 @@ const localToday = () => new Date().toLocaleDateString("sv-SE");
 
 const copy = {
   uz: {
-    priceLabel: "Narxi", payHelp: "Kartaga o‘tkazma qilib, chekni yuklaysiz. Tasdiqlangach, taklifnoma doimiy havola va QR-kod bilan e’lon qilinadi.", payByCard: "Kartaga o‘tkazma orqali to‘lash", eventTypeLabel: "Tadbir turi", paying: "To‘lov bosqichi ochilmoqda…", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "To‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
+    priceLabel: "Narxi", payByCard: "Kartaga o‘tkazma orqali to‘lash", eventTypeLabel: "Tadbir turi", paying: "To‘lov bosqichi ochilmoqda…", checkoutOffline: "To‘lovni boshlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.", checkoutPaid: "Bu taklifnoma allaqachon to‘langan.", checkoutUnavailable: "To‘lov hozircha mavjud emas.", viewOrder: "Buyurtmani ko‘rish",
     openPaid: "Bu taklifnoma allaqachon to‘langan — uni ochish", pending: "Bu taklifnoma to‘lovni kutmoqda.", resumePayment: "To‘lovni davom ettirish", startNew: "Yangisini yaratish",
     back: "Shablonlarga qaytish", eyebrow: "ASTRON STUDIO", progress: "QADAM", of: "/", next: "Davom etish", previous: "Ortga",
     save: "Qoralamani saqlash", saved: "Qoralama saqlandi", restored: "Qoralama tiklandi", local: "Qoralama avtomatik saqlanadi.",
     syncSaving: "Saqlanmoqda…", syncSaved: "Qoralama saqlandi", syncOffline: "Server bilan aloqa yo‘q — qoralama shu qurilmada saqlandi", syncLocked: "Bu taklifnomani endi tahrirlab bo‘lmaydi", syncFailed: "Qoralamani saqlab bo‘lmadi. Sahifani yopmang va qayta urinib ko‘ring.",
     preview: "Jonli ko‘rinish", showPreview: "Taklifnomani ko‘rish", hidePreview: "Tahrirga qaytish",
-    required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimning bayrami?", hostsHelp: "Faqat ismni yozing.", hostsLabel: "Bayram egalari",
+    required: "Iltimos, bu maydonni to‘ldiring.", hostsTitle: "Kimning bayrami?", hostsLabel: "Bayram egalari",
     titleLabel: "Taklifnoma sarlavhasi",
-    dateTitle: "Qaysi kuni uchrashamiz?", dateHelp: "Kun va vaqtni bosing.", dateLabel: "Tadbir sanasi",
-    timeLabel: "Boshlanish vaqti",
-    venueTitle: "Qayerda uchrashamiz?", venueHelp: "Joy nomi va manzil.", venueLabel: "Joy nomi", venuePlaceholder: "Masalan: Versal Palace", addressLabel: "Manzil", addressPlaceholder: "Toshkent shahri, Amir Temur ko‘chasi",
-    messageTitle: "Mehmonlarga tilak qoldiramizmi?", messageHelp: "Tayyor matnni tanlang.", messageLabel: "Shaxsiy xabar", messagePlaceholder: "Quvonchimizga sherik bo‘ling!", optional: "Ixtiyoriy", skip: "O‘tkazib yuborish",
-    reviewTitle: "Taklifnomangiz tayyor ko‘rinadi", reviewHelp: "Tekshiring va to‘lang.",
+    dateTitle: "Qaysi kuni uchrashamiz?", dateLabel: "Tadbir sanasi",
+    timeTitle: "Soat nechada?", timeLabel: "Boshlanish vaqti",
+    venueTitle: "Qayerda uchrashamiz?", venueLabel: "Joy nomi", venuePlaceholder: "Masalan: Versal Palace", addressLabel: "Manzil", addressPlaceholder: "Toshkent shahri, Amir Temur ko‘chasi",
+    messageTitle: "Mehmonlarga tilak qoldiramizmi?", messageLabel: "Shaxsiy xabar", messagePlaceholder: "Quvonchimizga sherik bo‘ling!", optional: "Ixtiyoriy", skip: "O‘tkazib yuborish",
+    reviewTitle: "Taklifnomangiz tayyor ko‘rinadi", 
     share: "Havolani yaratish", copy: "Havolani nusxalash", copied: "Havola nusxalandi", shareReady: "Taklifnoma havolasi tayyor.", shareError: "Havolani yaratib bo‘lmadi. Matnni qisqartirib ko‘ring.",
     note: "Sizni quvonchli kunimizda kutamiz",
-    ageTitle: "Necha yoshga to‘ladi?", ageHelp: "Raqam taklifnomada katta ko‘rinadi.", ageLabel: "Yoshi", ageError: "1 dan 120 gacha son kiriting.", recentLabel: "Avval ishlatilgan", readyLabel: "Tayyor matnlar",
+    ageTitle: "Necha yoshga to‘ladi?", ageLabel: "Yoshi", ageError: "1 dan 120 gacha son kiriting.", recentLabel: "Avval ishlatilgan", readyLabel: "Tayyor matnlar",
     previewTitle: "Taklifnoma ko‘rinishi", edit: "O‘zgartirish", finish: "Tayyor!", finishHelp: "Havolani yaqinlaringizga yuboring. Ushbu MVP havolasi taklifnoma ma’lumotlarini URL ichida saqlaydi.",
   },
   ru: {
-    priceLabel: "Стоимость", payHelp: "Переведите оплату на карту и загрузите чек. После подтверждения приглашение будет опубликовано по постоянной ссылке с QR-кодом.", payByCard: "Оплатить переводом на карту", eventTypeLabel: "Тип события", paying: "Открываем страницу оплаты…", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Оплата пока недоступна.", viewOrder: "Открыть заказ",
+    priceLabel: "Стоимость", payByCard: "Оплатить переводом на карту", eventTypeLabel: "Тип события", paying: "Открываем страницу оплаты…", checkoutOffline: "Не удалось начать оплату. Проверьте интернет и попробуйте ещё раз.", checkoutPaid: "Это приглашение уже оплачено.", checkoutUnavailable: "Оплата пока недоступна.", viewOrder: "Открыть заказ",
     openPaid: "Это приглашение уже оплачено — открыть его", pending: "Это приглашение ожидает оплаты.", resumePayment: "Продолжить оплату", startNew: "Создать новое",
     back: "Вернуться к шаблонам", eyebrow: "ASTRON STUDIO", progress: "ШАГ", of: "ИЗ", next: "Продолжить", previous: "Назад",
     save: "Сохранить черновик", saved: "Черновик сохранён", restored: "Черновик восстановлен", local: "Черновик сохраняется автоматически.",
     syncSaving: "Сохраняем…", syncSaved: "Черновик сохранён", syncOffline: "Нет связи с сервером — черновик сохранён на этом устройстве", syncLocked: "Это приглашение больше нельзя редактировать", syncFailed: "Не удалось сохранить черновик. Не закрывайте страницу и попробуйте ещё раз.",
     preview: "Предпросмотр", showPreview: "Посмотреть приглашение", hidePreview: "Вернуться к редактированию",
-    required: "Пожалуйста, заполните это поле.", hostsTitle: "Чей это праздник?", hostsHelp: "Напишите только имя.", hostsLabel: "Чей праздник",
+    required: "Пожалуйста, заполните это поле.", hostsTitle: "Чей это праздник?", hostsLabel: "Чей праздник",
     titleLabel: "Заголовок приглашения",
-    dateTitle: "Когда встречаемся?", dateHelp: "Нажмите на день и время.", dateLabel: "Дата события",
-    timeLabel: "Время начала",
-    venueTitle: "Где встретимся?", venueHelp: "Название места и адрес.", venueLabel: "Название места", venuePlaceholder: "Например: Villa Garden", addressLabel: "Адрес", addressPlaceholder: "Ташкент, улица Амира Темура",
-    messageTitle: "Оставим пожелание гостям?", messageHelp: "Выберите готовый текст.", messageLabel: "Личное сообщение", messagePlaceholder: "Будем рады разделить этот день с вами!", optional: "Необязательно", skip: "Пропустить",
-    reviewTitle: "Так будет выглядеть ваше приглашение", reviewHelp: "Проверьте и оплатите.",
+    dateTitle: "Когда встречаемся?", dateLabel: "Дата события",
+    timeTitle: "Во сколько начало?", timeLabel: "Время начала",
+    venueTitle: "Где встретимся?", venueLabel: "Название места", venuePlaceholder: "Например: Villa Garden", addressLabel: "Адрес", addressPlaceholder: "Ташкент, улица Амира Темура",
+    messageTitle: "Оставим пожелание гостям?", messageLabel: "Личное сообщение", messagePlaceholder: "Будем рады разделить этот день с вами!", optional: "Необязательно", skip: "Пропустить",
+    reviewTitle: "Так будет выглядеть ваше приглашение", 
     share: "Создать ссылку", copy: "Скопировать ссылку", copied: "Ссылка скопирована", shareReady: "Ссылка на приглашение готова.", shareError: "Не удалось создать ссылку. Попробуйте сократить текст.",
     note: "Будем рады разделить этот день с вами",
-    ageTitle: "Сколько лет исполняется?", ageHelp: "Это число будет крупно на приглашении.", ageLabel: "Возраст", ageError: "Введите число от 1 до 120.", recentLabel: "Недавние места", readyLabel: "Готовые тексты",
+    ageTitle: "Сколько лет исполняется?", ageLabel: "Возраст", ageError: "Введите число от 1 до 120.", recentLabel: "Недавние места", readyLabel: "Готовые тексты",
     previewTitle: "Предпросмотр приглашения", edit: "Изменить", finish: "Готово!", finishHelp: "Отправьте ссылку близким. В этой версии данные приглашения хранятся прямо в ссылке.",
   },
   en: {
-    priceLabel: "Price", payHelp: "Transfer to the card and upload the receipt. Once it is confirmed, your invitation is published at a permanent link with a QR code.", payByCard: "Pay by card transfer", eventTypeLabel: "Event type", paying: "Opening the payment page…", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Payment is not available yet.", viewOrder: "View order",
+    priceLabel: "Price", payByCard: "Pay by card transfer", eventTypeLabel: "Event type", paying: "Opening the payment page…", checkoutOffline: "Could not start the payment. Check your connection and try again.", checkoutPaid: "This invitation is already paid.", checkoutUnavailable: "Payment is not available yet.", viewOrder: "View order",
     openPaid: "This invitation is already paid — open it", pending: "This invitation is awaiting payment.", resumePayment: "Continue payment", startNew: "Create a new one",
     back: "Back to templates", eyebrow: "ASTRON STUDIO", progress: "STEP", of: "OF", next: "Continue", previous: "Back",
     save: "Save draft", saved: "Draft saved", restored: "Draft restored", local: "Your draft saves automatically.",
     syncSaving: "Saving…", syncSaved: "Draft saved", syncOffline: "Server unavailable — draft kept on this device", syncLocked: "This invitation can no longer be edited", syncFailed: "Could not save this draft. Keep this page open and try again.",
     preview: "Live preview", showPreview: "View invitation", hidePreview: "Back to editing",
-    required: "Please complete this field.", hostsTitle: "Whose celebration is it?", hostsHelp: "Just type the name.", hostsLabel: "Celebrating",
+    required: "Please complete this field.", hostsTitle: "Whose celebration is it?", hostsLabel: "Celebrating",
     titleLabel: "Invitation headline",
-    dateTitle: "When is the celebration?", dateHelp: "Tap a day and a time.", dateLabel: "Event date",
-    timeLabel: "Start time",
-    venueTitle: "Where will we meet?", venueHelp: "Venue name and address.", venueLabel: "Venue name", venuePlaceholder: "For example: Villa Garden", addressLabel: "Address", addressPlaceholder: "City, street and building",
-    messageTitle: "A note for your guests?", messageHelp: "Pick a ready text.", messageLabel: "Personal message", messagePlaceholder: "We would love to celebrate with you!", optional: "Optional", skip: "Skip this step",
-    reviewTitle: "Your invitation is coming together", reviewHelp: "Check it and pay.",
+    dateTitle: "When is the celebration?", dateLabel: "Event date",
+    timeTitle: "What time does it start?", timeLabel: "Start time",
+    venueTitle: "Where will we meet?", venueLabel: "Venue name", venuePlaceholder: "For example: Villa Garden", addressLabel: "Address", addressPlaceholder: "City, street and building",
+    messageTitle: "A note for your guests?", messageLabel: "Personal message", messagePlaceholder: "We would love to celebrate with you!", optional: "Optional", skip: "Skip this step",
+    reviewTitle: "Your invitation is coming together", 
     share: "Create share link", copy: "Copy invitation link", copied: "Link copied", shareReady: "Your invitation link is ready.", shareError: "Could not create the link. Try shortening the text.",
     note: "We would love to celebrate with you",
-    ageTitle: "How old are they turning?", ageHelp: "The number shows big on the invitation.", ageLabel: "Age", ageError: "Enter a number from 1 to 120.", recentLabel: "Used before", readyLabel: "Ready-made texts",
+    ageTitle: "How old are they turning?", ageLabel: "Age", ageError: "Enter a number from 1 to 120.", recentLabel: "Used before", readyLabel: "Ready-made texts",
     previewTitle: "Invitation preview", edit: "Edit", finish: "All ready!", finishHelp: "Send the link to your guests. In this MVP, invitation details are stored in the link itself.",
   }
 } as const;
@@ -416,9 +416,8 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
   // Until the host types, the live preview shows sample names for this event type.
   const hostsValue = form.hosts || sampleDetails(toType(type), locale, form.subtype).hosts;
   const titleValue = form.title || titleSuggestions(answers, locale)[0]!;
-  const isOptional = step === "age" || step === "venue" || step === "message";
-  const stepHeading = { hosts: t.hostsTitle, age: t.ageTitle, date: t.dateTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
-  const stepHelp = { hosts: t.hostsHelp, age: t.ageHelp, date: t.dateHelp, venue: t.venueHelp, message: t.messageHelp, review: t.reviewHelp }[step];
+  const isOptional = step === "age" || step === "time" || step === "venue" || step === "message";
+  const stepHeading = { hosts: t.hostsTitle, age: t.ageTitle, date: t.dateTitle, time: t.timeTitle, venue: t.venueTitle, message: t.messageTitle, review: t.reviewTitle }[step];
 
   return (
     <main className={`guided-builder${step === "review" ? " is-review" : ""}`} data-kbd={keyboardOpen && !previewOpen ? "" : undefined}>
@@ -444,7 +443,7 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
             <p className="guided-notice">{t.pending}</p>
             <div className="guided-footer-actions"><button type="button" className="guided-next btn-sheen" onClick={resumePayment}>{t.resumePayment}</button><button type="button" className="guided-back" onClick={startNew}>{t.startNew}</button></div>
           </div>}
-          <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1><p>{stepHelp}</p></div>
+          <div className="guided-step-copy" key={step}><h1 id="guided-step-title">{stepHeading}</h1></div>
           {step === "hosts" && <div className="guided-fields"><label htmlFor="invitation-hosts">{t.hostsLabel}<span className="guided-required">*</span></label><input id="invitation-hosts" enterKeyHint="next" autoFocus value={form.hosts} onChange={(e) => update("hosts", e.target.value)} placeholder={hostsExample(answers, locale)} maxLength={70} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
             {type === "newyear" && <div className="guided-chips">{(["family", "corporate"] as const).map((kind) => <Chip key={kind} label={newYearKindNames[locale][kind]} chosen={form.subtype === kind} onPick={() => update("subtype", kind)} />)}</div>}
           </div>}
@@ -453,13 +452,15 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
             <input id="invitation-age" enterKeyHint="next" autoFocus inputMode="numeric" value={form.age} onChange={(e) => update("age", e.target.value.replace(/\D/g, "").slice(0, 3))} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
             <div className="guided-chips">{ageSuggestions(answers).map((age) => <Chip key={age} label={age} chosen={form.age === age} onPick={() => pickAndGo(() => update("age", age))} />)}</div>
           </div>}
-          {step === "date" && <div className="guided-fields guided-related-fields">
+          {step === "date" && <div className="guided-fields">
             <label htmlFor="invitation-date">{t.dateLabel}<span className="guided-required">*</span></label>
-            {today && <div className="guided-chips">{dateSuggestions(answers, today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${date.weekday.charAt(0).toUpperCase()}${date.weekday.slice(1)}, ${day}`} chosen={form.date === value} onPick={() => update("date", value)} />; })}</div>}
+            {today && <div className="guided-chips">{dateSuggestions(answers, today).map((value) => { const date = dateParts(value, locale)!; const day = locale === "uz" ? `${date.day}-${date.monthName}` : locale === "ru" ? `${date.day} ${date.monthName}` : `${date.monthName} ${date.day}`; return <Chip key={value} label={`${date.weekday.charAt(0).toUpperCase()}${date.weekday.slice(1)}, ${day}`} chosen={form.date === value} onPick={() => pickAndGo(() => update("date", value))} />; })}</div>}
             <input id="invitation-date" type="date" min={today || undefined} value={form.date} onChange={(e) => update("date", e.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "guided-error" : undefined} />
+          </div>}
+          {step === "time" && <div className="guided-fields">
             <label htmlFor="invitation-time">{t.timeLabel} <span className="guided-optional">· {t.optional}</span></label>
-            <div className="guided-chips">{timeSuggestions(answers).map((time) => <Chip key={time} label={time} chosen={form.time === time} onPick={() => update("time", form.time === time ? "" : time)} />)}</div>
-            <input id="invitation-time" type="time" value={form.time} onChange={(e) => update("time", e.target.value)} />
+            <div className="guided-chips">{timeSuggestions(answers).map((time) => <Chip key={time} label={time} chosen={form.time === time} onPick={() => pickAndGo(() => update("time", time))} />)}</div>
+            <input id="invitation-time" enterKeyHint="next" type="time" value={form.time} onChange={(e) => update("time", e.target.value)} />
           </div>}
           {step === "venue" && <div className="guided-fields guided-related-fields">
             <label htmlFor="invitation-venue">{t.venueLabel}</label><input id="invitation-venue" enterKeyHint="next" autoFocus value={form.venue} onChange={(e) => update("venue", e.target.value)} placeholder={t.venuePlaceholder} maxLength={80} /><label htmlFor="invitation-address">{t.addressLabel}</label><input id="invitation-address" enterKeyHint="next" value={form.address} onChange={(e) => update("address", e.target.value)} placeholder={t.addressPlaceholder} maxLength={140} />
@@ -476,7 +477,6 @@ export default function InvitationBuilder({ locale, initialType, initialSubtype,
             <dl><div><dt>{t.dateLabel}</dt><dd>{dateLabel || "—"}</dd></div><div><dt>{t.timeLabel}</dt><dd>{form.time || "—"}</dd></div><div><dt>{t.venueLabel}</dt><dd>{form.venue || "—"}</dd></div></dl>
             {offer && offer !== "loading" && offer.priceMinor !== null && <div className="guided-checkout">
               <div className="guided-price"><span>{t.priceLabel}</span><strong>{formatSum(offer.priceMinor, locale)}</strong></div>
-              <p className="guided-checkout-help">{t.payHelp}</p>
               {paidOrderId && <Link className="guided-order-link" href={`/${locale}/order/${paidOrderId}`}>{t.viewOrder} →</Link>}
             </div>}
             {shareUrl && <p className="guided-success" role="status">{notice}</p>}

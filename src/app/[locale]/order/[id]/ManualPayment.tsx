@@ -15,34 +15,34 @@ const keepFocus = (event: PointerEvent) => event.preventDefault();
 
 const copy = {
   uz: { progress: "QADAM", of: "/", previous: "Ortga", next: "Davom etish", paid: "To‘lov qildim", exit: "Shablonlarga qaytish", loading: "Yuklanmoqda…",
-    cardTitle: "Summa va karta", cardHelp: "Aynan shu summani quyidagi kartaga o‘tkazasiz. Avval karta raqamini nusxalang.",
+    cardTitle: "Summa va karta", 
     amount: "Aniq summa", card: "Karta raqami", holder: "Karta egasi", bank: "Bank", order: "Buyurtma raqami", copy: "Karta raqamini nusxalash", copied: "Nusxalandi", copyFailed: "Nusxalab bo‘lmadi. Qayta urinib ko‘ring.", copyRequired: "Davom etish uchun avval karta raqamini nusxalang.",
-    transferTitle: "Pulni o‘tkazing", transferHelp: "Bank ilovangizni oching va aynan shu summani nusxalangan kartaga o‘tkazing. Chek skrinshotini saqlab qo‘ying.",
-    receiptTitle: "Chekni yuklang", receiptHelp: "O‘tkazma chekining skrinshotini tanlang va yuboring.", pick: "Chek rasmini tanlang", pickHint: "Galereyadan skrinshot · JPG, PNG yoki WebP · 5 MB gacha", pickChange: "Boshqa rasm tanlash", upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
-    preparingTitle: "Havola tayyorlanmoqda", preparing: "Chekingiz qabul qilindi. Bir necha soniyadan so‘ng taklifnoma havolasi shu yerda ochiladi.",
-    reviewTitle: "Chek tekshirilmoqda", review: "Chekingiz qabul qilindi. Administrator pul tushganini tekshiradi. Bu sahifani keyinroq ham ochishingiz mumkin.",
-    rejected: "Chek rad etildi", retry: "To‘g‘ri chekni qayta yuklang.", tooLarge: "Fayl 5 MB dan katta.", type: "Faqat JPG, PNG yoki WebP rasm.", limit: "Juda ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring.", failed: "Yuklab bo‘lmadi. Qayta urinib ko‘ring." },
+    transferTitle: "Pulni o‘tkazing", 
+    receiptTitle: "Chekni yuklang", pick: "Chek rasmini tanlang", pickHint: "Galereyadan skrinshot · JPG, PNG yoki WebP · 5 MB gacha", pickChange: "Boshqa rasm tanlash", upload: "Chek skrinshoti (JPG, PNG yoki WebP, 5 MB gacha)", send: "Chekni yuborish", sending: "Chek tekshirilmoqda…",
+    preparingTitle: "Havola tayyorlanmoqda", 
+    reviewTitle: "Chek tekshirilmoqda", 
+    rejected: "Chek rad etildi", tooLarge: "Fayl 5 MB dan katta.", type: "Faqat JPG, PNG yoki WebP rasm.", limit: "Juda ko‘p urinish. Birozdan so‘ng qayta urinib ko‘ring.", failed: "Yuklab bo‘lmadi. Qayta urinib ko‘ring." },
   ru: { progress: "ШАГ", of: "ИЗ", previous: "Назад", next: "Продолжить", paid: "Я оплатил(а)", exit: "Вернуться к шаблонам", loading: "Загружаем…",
-    cardTitle: "Сумма и карта", cardHelp: "Переведите именно эту сумму на карту ниже. Сначала скопируйте номер карты.",
+    cardTitle: "Сумма и карта", 
     amount: "Точная сумма", card: "Номер карты", holder: "Получатель", bank: "Банк", order: "Номер заказа", copy: "Скопировать номер карты", copied: "Скопировано", copyFailed: "Не удалось скопировать. Повторите попытку.", copyRequired: "Сначала скопируйте номер карты, чтобы продолжить.",
-    transferTitle: "Переведите деньги", transferHelp: "Откройте банковское приложение и переведите именно эту сумму на скопированную карту. Сохраните скриншот чека.",
-    receiptTitle: "Загрузите чек", receiptHelp: "Выберите скриншот чека о переводе и отправьте его.", pick: "Выберите фото чека", pickHint: "Скриншот из галереи · JPG, PNG или WebP · до 5 МБ", pickChange: "Выбрать другое фото", upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
-    preparingTitle: "Готовим ссылку", preparing: "Чек получен. Через несколько секунд здесь откроется ссылка на приглашение.",
-    reviewTitle: "Чек на проверке", review: "Чек получен. Администратор проверит поступление денег. Эту страницу можно открыть позже.",
-    rejected: "Чек отклонён", retry: "Загрузите правильный чек.", tooLarge: "Файл больше 5 МБ.", type: "Только изображения JPG, PNG или WebP.", limit: "Слишком много попыток. Повторите позже.", failed: "Не удалось загрузить. Повторите попытку." },
+    transferTitle: "Переведите деньги", 
+    receiptTitle: "Загрузите чек", pick: "Выберите фото чека", pickHint: "Скриншот из галереи · JPG, PNG или WebP · до 5 МБ", pickChange: "Выбрать другое фото", upload: "Скриншот чека (JPG, PNG или WebP, до 5 МБ)", send: "Отправить чек", sending: "Проверяем чек…",
+    preparingTitle: "Готовим ссылку", 
+    reviewTitle: "Чек на проверке", 
+    rejected: "Чек отклонён", tooLarge: "Файл больше 5 МБ.", type: "Только изображения JPG, PNG или WebP.", limit: "Слишком много попыток. Повторите позже.", failed: "Не удалось загрузить. Повторите попытку." },
   en: { progress: "STEP", of: "OF", previous: "Back", next: "Continue", paid: "I have paid", exit: "Back to templates", loading: "Loading…",
-    cardTitle: "Amount and card", cardHelp: "Transfer exactly this amount to the card below. Copy the card number first.",
+    cardTitle: "Amount and card", 
     amount: "Exact amount", card: "Card number", holder: "Card holder", bank: "Bank", order: "Order number", copy: "Copy card number", copied: "Copied", copyFailed: "Could not copy. Please try again.", copyRequired: "Copy the card number first to continue.",
-    transferTitle: "Make the transfer", transferHelp: "Open your banking app and transfer exactly this amount to the copied card. Keep a screenshot of the receipt.",
-    receiptTitle: "Upload the receipt", receiptHelp: "Choose the screenshot of your transfer receipt and send it.", pick: "Choose receipt photo", pickHint: "Screenshot from your gallery · JPG, PNG or WebP · up to 5 MB", pickChange: "Choose another photo", upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
-    preparingTitle: "Preparing your link", preparing: "We got your receipt. Your invitation link will appear here in a few seconds.",
-    reviewTitle: "Your receipt is being reviewed", review: "We got your receipt. An administrator will confirm the money arrived. You can come back to this page later.",
-    rejected: "Receipt rejected", retry: "Please upload the correct receipt.", tooLarge: "The file is larger than 5 MB.", type: "Only JPG, PNG or WebP images.", limit: "Too many attempts. Try again later.", failed: "Upload failed. Please try again." },
+    transferTitle: "Make the transfer", 
+    receiptTitle: "Upload the receipt", pick: "Choose receipt photo", pickHint: "Screenshot from your gallery · JPG, PNG or WebP · up to 5 MB", pickChange: "Choose another photo", upload: "Receipt screenshot (JPG, PNG or WebP, up to 5 MB)", send: "Send receipt", sending: "Checking the receipt…",
+    preparingTitle: "Preparing your link", 
+    reviewTitle: "Your receipt is being reviewed", 
+    rejected: "Receipt rejected", tooLarge: "The file is larger than 5 MB.", type: "Only JPG, PNG or WebP images.", limit: "Too many attempts. Try again later.", failed: "Upload failed. Please try again." },
 } as const;
 
 export type ManualCard = { cardNumber: string; cardHolder: string; bank: string | null; orderNumber: string; amountMinor: number; testMode: boolean };
 type View = { status: string; reason: string | null; cardNumberCopied?: boolean };
-type Result = { title: string; help: string; content: ReactNode };
+type Result = { title: string; content: ReactNode };
 
 const isOpen = (status: string) => status === "pending_payment" || status === "rejected";
 const resumeStep = (view: View) => (!isOpen(view.status) || view.status === "rejected" ? 4 : view.cardNumberCopied ? 2 : 1);
@@ -159,10 +159,6 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
     : !view ? t.loading
     : step === 1 ? t.cardTitle : step === 2 ? t.transferTitle : step === 3 ? t.receiptTitle
     : rejected ? t.rejected : testMode ? t.preparingTitle : t.reviewTitle;
-  const help = result ? result.help
-    : !view ? ""
-    : step === 1 ? t.cardHelp : step === 2 ? t.transferHelp : step === 3 ? t.receiptHelp
-    : rejected ? t.retry : testMode ? t.preparing : t.review;
   const percent = (step / TOTAL) * 100;
   const cardNumber = card?.cardNumber.replace(/(.{4})(?=.)/g, "$1 ");
 
@@ -181,7 +177,7 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
           <form className="guided-step-form" noValidate onSubmit={submitStep}>
             <div className="guided-step-area" ref={stepArea}>
               <div className="guided-step-meta"><span>ASTRON STUDIO</span><span>0{step} / 0{TOTAL}</span></div>
-              <div className="guided-step-copy" key={step} aria-live="polite"><h1 id="guided-step-title">{heading}</h1>{help && <p>{help}</p>}</div>
+              <div className="guided-step-copy" key={step} aria-live="polite"><h1 id="guided-step-title">{heading}</h1></div>
               {result?.content}
               {!result && view && card && (step === 1 || step === 2) && <div className="guided-review-card">
                 <div><span>{t.amount}</span><strong>{formatSum(card.amountMinor, locale)}</strong></div>

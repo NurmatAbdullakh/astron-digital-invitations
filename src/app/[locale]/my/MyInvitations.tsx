@@ -13,11 +13,11 @@ import { getInvitationTemplate, isInvitationTemplateId } from "@/lib/invitations
 import { publicInvitationPath } from "@/lib/invitations/share-url";
 
 const copy = {
-  uz: { loading: "Yuklanmoqda…", emptyTitle: "Hozircha taklifnoma yo‘q", emptyHelp: "Shu qurilma va brauzerda yaratgan taklifnomalaringiz shu yerda ko‘rinadi.", cta: "Katalogdan dizayn tanlash", resume: "Davom ettirish", open: "Ochish", order: "Buyurtma", noDate: "Sana kiritilmagan", noName: "Ismsiz taklifnoma",
+  uz: { loading: "Yuklanmoqda…", emptyTitle: "Hozircha taklifnoma yo‘q", cta: "Katalogdan dizayn tanlash", resume: "Davom ettirish", open: "Ochish", order: "Buyurtma", noDate: "Sana kiritilmagan", noName: "Ismsiz taklifnoma",
     status: { draft: "Qoralama", pending_payment: "To‘lov kutilmoqda", paid: "To‘landi", published: "E’lon qilingan", cancelled: "Bekor qilingan", unknown: "Holatni tekshirib bo‘lmadi" } },
-  ru: { loading: "Загружаем…", emptyTitle: "Приглашений пока нет", emptyHelp: "Здесь появятся приглашения, созданные на этом устройстве и в этом браузере.", cta: "Выбрать дизайн в каталоге", resume: "Продолжить", open: "Открыть", order: "Заказ", noDate: "Дата не указана", noName: "Приглашение без имени",
+  ru: { loading: "Загружаем…", emptyTitle: "Приглашений пока нет", cta: "Выбрать дизайн в каталоге", resume: "Продолжить", open: "Открыть", order: "Заказ", noDate: "Дата не указана", noName: "Приглашение без имени",
     status: { draft: "Черновик", pending_payment: "Ожидает оплаты", paid: "Оплачено", published: "Опубликовано", cancelled: "Отменено", unknown: "Статус не удалось проверить" } },
-  en: { loading: "Loading…", emptyTitle: "No invitations yet", emptyHelp: "Invitations created on this device, in this browser, appear here.", cta: "Choose a design", resume: "Continue", open: "Open", order: "Order", noDate: "No date yet", noName: "Untitled invitation",
+  en: { loading: "Loading…", emptyTitle: "No invitations yet", cta: "Choose a design", resume: "Continue", open: "Open", order: "Order", noDate: "No date yet", noName: "Untitled invitation",
     status: { draft: "Draft", pending_payment: "Awaiting payment", paid: "Paid", published: "Published", cancelled: "Cancelled", unknown: "Status unavailable" } },
 } as const;
 
@@ -84,7 +84,6 @@ export default function MyInvitations({ locale }: { locale: InvitationLocale }) 
       <div className="cine-empty">
         <div className="cine-empty-art" aria-hidden="true"><span /><span /><span /></div>
         <h2>{t.emptyTitle}</h2>
-        <p>{t.emptyHelp}</p>
         <Link className="cine-btn cine-btn--main" href={`/${locale}/templates`}>{t.cta}</Link>
       </div>
     );

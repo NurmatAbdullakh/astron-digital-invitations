@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackToQuestion from "@/components/catalog/BackToQuestion";
 import Chips from "@/components/catalog/Chips";
+import OccasionArt from "@/components/catalog/OccasionArt";
 import OfferLine from "@/components/catalog/OfferLine";
 import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref } from "@/components/catalog/parts";
 import SearchView from "@/components/catalog/SearchView";
@@ -16,19 +17,19 @@ import { catalogueOrder, isInvitationTemplateId } from "@/lib/invitations/templa
 const copy = {
   uz: {
     title: "Taklifnomalar katalogi", description: "Bayramingizga mos raqamli taklifnoma dizaynini tanlang.",
-    question: "Qanday tadbir?", pickHelp: "Sarlavha tanlagan tadbiringizga mos bo‘ladi.", badge: "Tavsiya etamiz",
+    question: "Qanday tadbir?", badge: "Tavsiya etamiz",
     start: "Shu dizayn bilan boshlash", allDesigns: "Barcha dizaynlar", all: "Barchasi", back: "Tadbir turini o‘zgartirish",
     stepsTitle: "Qanday ishlaydi", steps: [["Dizaynni tanlang", "Tadbir turini ayting va tavsiya qilingan dizaynlardan birini tanlang."], ["Ma’lumotlarni kiriting", "Ismlar, sana va manzil — jonli ko‘rinish bilan."], ["Kartaga o‘tkazing va ulashing", "Kartaga o‘tkazma qilib, chekni yuklaysiz. Tasdiqlangach, doimiy havola va QR-kod olasiz."]],
   },
   ru: {
     title: "Каталог приглашений", description: "Выберите дизайн цифрового приглашения для вашего события.",
-    question: "Какое событие?", pickHelp: "Заголовок приглашения подойдёт выбранному событию.", badge: "Рекомендуем",
+    question: "Какое событие?", badge: "Рекомендуем",
     start: "Начать с этим дизайном", allDesigns: "Все дизайны", all: "Все", back: "Изменить тип события",
     stepsTitle: "Как это работает", steps: [["Выберите дизайн", "Назовите событие и выберите один из рекомендованных дизайнов."], ["Заполните детали", "Имена, дата и место — с живым предпросмотром."], ["Переведите на карту и поделитесь", "Переведите оплату на карту и загрузите чек. После подтверждения вы получите постоянную ссылку и QR-код."]],
   },
   en: {
     title: "Invitation catalogue", description: "Choose a digital invitation design for your celebration.",
-    question: "What’s the event?", pickHelp: "The headline will match the event you choose.", badge: "We recommend",
+    question: "What’s the event?", badge: "We recommend",
     start: "Start with this design", allDesigns: "All designs", all: "All", back: "Change event type",
     stepsTitle: "How it works", steps: [["Choose a design", "Tell us the event and pick one of the recommended designs."], ["Add your details", "Names, date and venue, with a live preview."], ["Transfer and share", "Pay by card transfer and upload the receipt. Once it is confirmed you get a permanent link and a QR code."]],
   },
@@ -78,7 +79,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
         <CatalogHeader locale={lang} path="templates" query="?q=" />
         <h1 className="cine-title">{ui.search}</h1>
         <SearchView locale={lang} initial={String(query.q).slice(0, 80)} />
-        <TabBar locale={lang} active="search" />
+        <TabBar locale={lang} />
       </main>
     );
   }
@@ -114,7 +115,6 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
                 </Link>
                 <div className="pick-copy">
                   <h2>{template.name[lang]}</h2>
-                  <p>{template.description[lang]}</p>
                   <Link className="pick-preview" href={previewHref(lang, template.id, type, src, subtype)}>{ui.view} →</Link>
                 </div>
                 <Link className="pick-start" href={createHref(lang, template.id, type, src, subtype)}>{t.start}</Link>
@@ -128,10 +128,9 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
           <section className="pick" aria-labelledby="pick-title">
             <h1 id="pick-title" className="pick-title">{t.question}</h1>
             <OfferLine locale={lang} />
-            {pick && <p className="pick-help">{t.pickHelp}</p>}
             <ul className="pick-events">
               {occasions.map((item) => (
-                <li key={occasionKey(item)}><Link href={pick ? createHref(lang, pick, item.type, src, item.subtype) : link({ type: item.type, subtype: item.subtype })}>{occasionName(item, lang)}<span aria-hidden="true">→</span></Link></li>
+                <li key={occasionKey(item)}><Link data-occasion={occasionKey(item)} href={pick ? createHref(lang, pick, item.type, src, item.subtype) : link({ type: item.type, subtype: item.subtype })}><OccasionArt occasion={occasionKey(item)} /><span>{occasionName(item, lang)}</span></Link></li>
               ))}
             </ul>
             <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>

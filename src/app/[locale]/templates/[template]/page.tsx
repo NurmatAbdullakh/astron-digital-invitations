@@ -10,9 +10,9 @@ import { eventTypeNames, invitationCopy, recommendedLabel, sampleDetails } from 
 import { getInvitationTemplate, invitationTemplates, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const labels = {
-  uz: { title: "Shablon ko‘rinishi", back: "Katalogga qaytish", use: "Shu shablonni tanlash", collection: "ASTRON SIGNATURE COLLECTION", helper: "Bu dizayn namunasi. Keyingi bosqichda o‘z ismlaringiz, sana va manzilni kiritasiz." },
-  ru: { title: "Предпросмотр шаблона", back: "Вернуться в каталог", use: "Выбрать этот шаблон", collection: "ASTRON SIGNATURE COLLECTION", helper: "Это пример оформления. На следующем шаге вы добавите свои имена, дату и место проведения." },
-  en: { title: "Template preview", back: "Back to catalogue", use: "Use this template", collection: "ASTRON SIGNATURE COLLECTION", helper: "This is a design sample. In the next step, you’ll add your names, date and venue." },
+  uz: { title: "Shablon ko‘rinishi", back: "Katalogga qaytish", use: "Shu shablonni tanlash", collection: "ASTRON SIGNATURE COLLECTION", },
+  ru: { title: "Предпросмотр шаблона", back: "Вернуться в каталог", use: "Выбрать этот шаблон", collection: "ASTRON SIGNATURE COLLECTION", },
+  en: { title: "Template preview", back: "Back to catalogue", use: "Use this template", collection: "ASTRON SIGNATURE COLLECTION", },
 } as const;
 
 export const viewport: Viewport = { themeColor: "#0d0b0a" };
@@ -65,11 +65,9 @@ export default async function TemplatePreviewPage({
           <span className="catalog-card-index">{t.collection} · {String(selected.order).padStart(2, "0")}</span>
           <h1>{selected.name[locale]}</h1>
           <OfferLine locale={locale} />
-          <p>{selected.description[locale]}</p>
           <ul className="template-chips" aria-label={recommendedLabel[locale]}>
             {recommended.map((type) => <li key={type} className={type === category ? "is-active" : undefined}>{eventTypeNames[locale][type]}</li>)}
           </ul>
-          <p className="template-detail-helper">{t.helper}</p>
           <Link className="template-detail-cta btn-sheen" href={createHref(locale, template, chosen, src, subtype)}>{t.use} <span aria-hidden="true">↗</span></Link>
           <Link className="template-detail-secondary" href={back}>{t.back}</Link>
         </div>
