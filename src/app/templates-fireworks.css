@@ -1,0 +1,141 @@
+/* Fireworks — "Midnight" (docs/design/INVITATION-TEMPLATE-COLLECTION.md §10.22).
+   Black lacquer, gold and champagne shells, a deco dial at 00:00 over a lit city. A New Year greeting.
+   Art: public/templates/fireworks/*.svg (original, generate-fireworks-art.mjs), all CSS backgrounds.
+   Motion is fully off with prefers-reduced-motion. */
+
+[data-template=fireworks]{
+  color-scheme:dark;
+  --fw-hair:color-mix(in srgb,var(--t-deco-1) 46%,transparent);
+  --fw-foil:linear-gradient(176deg,#FFF8E2 8%,#F4D78E 42%,#C9963B 62%,#FBE7AC 84%);
+}
+[data-template=fireworks] .tpl-root{background:linear-gradient(rgba(7,6,10,.6),rgba(7,6,10,.6)),url(/templates/fireworks/glitter.svg) 0 0/360px,#07060A}
+
+/* ───────────── Hero ───────────── */
+.tpl-hero--fireworks{background:radial-gradient(ellipse 90% 38% at 50% 30%,rgba(92,62,120,.34),transparent 70%),linear-gradient(180deg,#05050B 0,#0D0B1A 48%,#1C1428 74%,#07060A 100%)}
+.fw-stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.fw-glitter{position:absolute;inset:-12% 0 0;background:url(/templates/fireworks/glitter.svg) 0 0/360px;pointer-events:none}
+.fw-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fw-burst{position:absolute;left:var(--x);top:calc(var(--y) * var(--u));width:calc(var(--s) * var(--u));aspect-ratio:1;translate:-50% -50%;background:var(--art) center/contain no-repeat;opacity:var(--o,1)}
+.fw-burst--1{--x:50%;--y:172;--s:480;--o:.92;--art:url(/templates/fireworks/burst-gold.svg)}
+.fw-burst--2{--x:10%;--y:66;--s:190;--art:url(/templates/fireworks/burst-champagne.svg)}
+.fw-burst--3{--x:92%;--y:92;--s:170;--art:url(/templates/fireworks/burst-rose.svg)}
+.fw-burst--4{--x:94%;--y:440;--s:150;--o:.7;--art:url(/templates/fireworks/burst-champagne.svg)}
+.fw-burst--5{--x:4%;--y:500;--s:130;--o:.65;--art:url(/templates/fireworks/burst-gold.svg)}
+.fw-ribbons{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.fw-ribbons i{position:absolute;top:0;width:calc(96 * var(--u));aspect-ratio:240/460;background:url(/templates/fireworks/streamers.svg) 0 0/contain no-repeat}
+.fw-ribbons i:first-child{left:0}
+.fw-ribbons i:last-child{right:0;scale:-1 1}
+
+.fw-content::before{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:min(100%,640px);height:52%;translate:-50% 0;background:radial-gradient(closest-side,rgba(9,8,16,.84),rgba(9,8,16,.55) 55%,transparent);pointer-events:none}
+.fw-content{position:relative;z-index:2;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14 * var(--u));box-sizing:border-box;width:100%;padding:calc(36 * var(--u)) calc(24 * var(--u)) calc(8 * var(--u));text-align:center}
+.fw-clock{position:relative;flex:none;width:calc(236 * var(--u));aspect-ratio:1;margin-bottom:calc(6 * var(--u));border-radius:50%;filter:drop-shadow(0 0 22px rgba(240,190,90,.45))}
+.fw-clock i{position:absolute;inset:0;background:url(/templates/fireworks/dial.svg) center/contain no-repeat}
+.fw-clock span{position:absolute;left:50%;top:62%;translate:-50% 0;padding:calc(2 * var(--u)) calc(10 * var(--u));border:1px solid var(--fw-hair);border-radius:3px;background:#09080D;font:400 calc(23 * var(--u))/1.2 var(--t-font-heading);letter-spacing:.08em;font-variant-numeric:lining-nums tabular-nums;color:#FFF1C9}
+.tpl-hero--fireworks .tpl-kicker{display:flex;align-items:center;gap:calc(10 * var(--u));font-size:calc(11 * var(--u));letter-spacing:.34em;color:var(--t-hero-accent);text-shadow:0 0 8px #07060A}
+.tpl-hero--fireworks .tpl-kicker::before,.tpl-hero--fireworks .tpl-kicker::after{content:"";width:calc(28 * var(--u));height:1px;background:linear-gradient(90deg,transparent,var(--t-hero-accent))}
+.tpl-hero--fireworks .tpl-kicker::after{scale:-1 1}
+.fw-wish{--fs:46;max-width:calc(100cqi - 36 * var(--u));font-family:var(--t-font-heading);font-weight:300;font-size:min(calc(var(--fs) * var(--u)),calc((min(100cqi,520px) - 44 * var(--u)) / (var(--wlen) * .58)));line-height:1.12;text-wrap:balance;overflow-wrap:break-word;color:#F6DC98;background:var(--fw-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 8px rgba(5,4,10,.95));padding-bottom:.06em}
+.fw-wish[data-scale=s]{--fs:56}
+.fw-wish[data-scale=l]{--fs:34}
+.fw-rule{width:calc(150 * var(--u));height:calc(20 * var(--u));background:url(/templates/fireworks/divider.svg) center/contain no-repeat}
+.tpl-hero--fireworks .tpl-names{--fs-s:34;--fs-m:30;--fs-l:26;--cw:.56;--avail:calc(min(100cqi,520px) - 48 * var(--u));font-style:italic;font-weight:400;line-height:1.2;color:var(--t-hero-ink);text-shadow:0 2px 10px #07060A}
+.tpl-hero--fireworks .tpl-name,.tpl-hero--fireworks .tpl-joiner,.tpl-hero--fireworks .tpl-line2{display:inline}
+.tpl-hero--fireworks .tpl-joiner{color:var(--t-hero-accent)}
+
+.fw-city{position:relative;z-index:1;flex:none;width:100%;height:calc(190 * var(--u));margin-top:calc(-6 * var(--u));background:url(/templates/fireworks/skyline.svg) 64% 100%/auto 100% repeat-x;pointer-events:none}
+.fw-city::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(transparent,#07060A)}
+
+@container (min-width:1024px){
+  .tpl-hero--fireworks{--u:1.02px}
+  .fw-burst--1{--s:700;--y:250}
+  .fw-burst--2{--x:17%;--y:190;--s:440}
+  .fw-burst--3{--x:83%;--y:170;--s:400}
+  .fw-burst--4{--x:90%;--y:470;--s:260}
+  .fw-burst--5{--x:10%;--y:500;--s:240}
+  .fw-ribbons i{width:190px}
+  .fw-city{height:250px;margin-top:-70px}
+  .fw-content{padding-bottom:40px}
+  .fw-wish{--fs:70;max-width:760px;font-size:calc(var(--fs) * 1px)}
+  .fw-wish[data-scale=s]{--fs:82}
+  .fw-wish[data-scale=l]{--fs:48}
+  .tpl-hero--fireworks .tpl-names{--fs-s:40;--fs-m:36;--fs-l:30;--avail:700px}
+}
+
+/* Compact (catalogue card 3:4, builder preview 9:16): dial, wish and sender. */
+.tpl-hero--fireworks[data-mode=compact] .fw-wish{font-size:min(calc(40 * var(--u)),calc((100cqi - 44 * var(--u)) / (var(--wlen) * .58)))}
+.tpl-hero--fireworks[data-mode=compact] :is(.tpl-kicker,.fw-rule){display:none}
+.tpl-hero--fireworks[data-mode=compact] .fw-content{justify-content:flex-start;gap:calc(16 * var(--u));padding-top:calc(44 * var(--u))}
+.tpl-hero--fireworks[data-mode=compact] .fw-city{height:calc(150 * var(--u))}
+
+/* ───────────── Blocks ───────────── */
+[data-template=fireworks] .tpl-body{gap:40px;padding:52px 0 72px}
+.fw-mark{display:block;width:44px;height:44px;background:url(/templates/fireworks/burst-gold.svg) center/contain no-repeat}
+[data-template=fireworks] .tpl-head h2{font-weight:300;font-size:30px}
+.fw-divider span{display:block;width:264px;height:36px;background:url(/templates/fireworks/divider.svg) center/contain no-repeat}
+
+/* Message: a black lacquer card in a gold double frame with stepped deco corners, a shell above it. */
+[data-template=fireworks] .tpl-message{position:relative;isolation:isolate;margin-top:56px;padding:92px 28px 60px;border:1px solid var(--fw-hair);border-radius:var(--t-radius);background:radial-gradient(ellipse 80% 45% at 50% 0,rgba(232,195,106,.16),transparent 70%),linear-gradient(180deg,#17141E,#0E0C13);box-shadow:var(--t-shadow)}
+[data-template=fireworks] .tpl-message::before{content:"";position:absolute;inset:8px;border:1px solid var(--fw-hair);pointer-events:none}
+[data-template=fireworks] .tpl-message::after{content:"";position:absolute;inset:3px;pointer-events:none;--c:#E8C36A;--k:30px;background:
+  linear-gradient(var(--c),var(--c)) 0 0/var(--k) 2px,linear-gradient(var(--c),var(--c)) 0 0/2px var(--k),linear-gradient(var(--c),var(--c)) 100% 0/var(--k) 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--k),
+  linear-gradient(var(--c),var(--c)) 0 100%/var(--k) 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--k),linear-gradient(var(--c),var(--c)) 100% 100%/var(--k) 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--k);background-repeat:no-repeat}
+.fw-crown{position:absolute;top:-70px;left:50%;width:164px;height:164px;margin-left:-82px;background:url(/templates/fireworks/burst-gold.svg) center/contain no-repeat;pointer-events:none}
+[data-template=fireworks] .tpl-message-text{font:italic 300 24px/1.55 var(--t-font-heading)}
+
+/* Closing: two coupes clinking under a shell. */
+[data-template=fireworks] .tpl-closing{gap:12px}
+.fw-toast{order:-1;display:block;width:min(100%,280px);aspect-ratio:300/230;margin-bottom:8px;background:url(/templates/fireworks/toast.svg) center/contain no-repeat,url(/templates/fireworks/burst-champagne.svg) 50% 0/62% no-repeat;filter:drop-shadow(0 0 18px rgba(232,185,90,.3))}
+[data-template=fireworks] .tpl-closing-line{font-weight:300;font-size:30px;line-height:1.25;color:var(--t-accent);text-wrap:balance}
+[data-template=fireworks] .tpl-signature{font-style:italic;font-size:26px}
+
+/* Footer: the city again, small. */
+[data-template=fireworks] .tpl-footer{border:0}
+.fw-footer-city{display:block;align-self:stretch;height:120px;margin-bottom:8px;background:url(/templates/fireworks/skyline.svg) 30% 100%/auto 100% repeat-x}
+[data-template=fireworks] .tpl-footer-inner{width:100%;padding-top:0}
+
+/* ───────────── Intro: a minute to midnight ─────────────
+   A black sky and a gold dial; on opening three shells burst, gold flies and the night clears. */
+[data-template=fireworks] .envelope-intro.is-sealed .envelope-card{opacity:1;transform:none}
+[data-template=fireworks] .envelope-card{transition:none}
+[data-template=fireworks] .envelope--fireworks{--t-focus:#FFE7A6;inset:0;left:0;top:0;width:auto;aspect-ratio:auto;transform:none;overflow:hidden}
+.envelope-intro.is-opening .envelope--fireworks{animation:none}
+.fw-night{position:absolute;inset:0;background:url(/templates/fireworks/skyline.svg) 50% 100%/auto 190px repeat-x,url(/templates/fireworks/glitter.svg) 0 0/360px,radial-gradient(ellipse 80% 45% at 50% 46%,#221A34,#05050A 75%)}
+.fw-shells i{position:absolute;left:var(--x);top:var(--y);width:min(var(--s),720px);aspect-ratio:1;translate:-50% -50%;background:var(--art) center/contain no-repeat;scale:.1;opacity:0;pointer-events:none}
+.fw-shells i:nth-child(1){--x:50%;--y:44%;--s:150vw;--art:url(/templates/fireworks/burst-gold.svg)}
+.fw-shells i:nth-child(2){--x:18%;--y:20%;--s:90vw;--art:url(/templates/fireworks/burst-champagne.svg)}
+.fw-shells i:nth-child(3){--x:84%;--y:68%;--s:80vw;--art:url(/templates/fireworks/burst-rose.svg)}
+.fw-sparks{position:absolute;left:50%;top:44%;pointer-events:none}
+.fw-sparks i{position:absolute;width:7px;height:11px;background:var(--c);opacity:0}
+[data-template=fireworks] .envelope--fireworks .envelope-seal{top:44%;width:212px;height:212px;margin:-106px 0 0 -106px;border:0;border-radius:50%;background:radial-gradient(circle,#0B0910 0 25%,#E8C36A 25.5% 26.5%,transparent 27%),url(/templates/fireworks/dial.svg) center/100% no-repeat;box-shadow:0 0 60px -6px rgba(240,190,90,.55);font-size:23px;color:#FFF1C9;animation:none;transition:opacity .45s ease,scale .6s ease}
+[data-template=fireworks] .envelope--fireworks .envelope-seal::before,[data-template=fireworks] .envelope--fireworks .envelope-seal::after{display:none}
+[data-template=fireworks] .envelope--fireworks .envelope-hint{top:calc(44% + 134px);left:50%;translate:-50% 0;width:max-content;max-width:90vw;font:400 14px/1.4 var(--t-font-body);letter-spacing:.24em;text-transform:uppercase;color:#F7E3B5;opacity:1;animation:none;transition:opacity .3s ease}
+.envelope-intro.is-opening .envelope--fireworks .envelope-seal{opacity:0;scale:1.35}
+.envelope-intro.is-opening .envelope--fireworks .envelope-hint{opacity:0}
+.envelope-intro.is-opening .fw-night{animation:fw-clear 2s ease both}
+.envelope-intro.is-opening .fw-shells i{animation:fw-boom 1.3s cubic-bezier(.15,.7,.3,1) both}
+.envelope-intro.is-opening .fw-shells i:nth-child(2){animation-delay:.25s}
+.envelope-intro.is-opening .fw-shells i:nth-child(3){animation-delay:.45s}
+.envelope-intro.is-opening .fw-sparks i{animation:fw-spark 1.6s cubic-bezier(.2,.7,.4,1) var(--delay) both}
+
+/* ───────────── Motion ───────────── */
+@keyframes fw-clear{0%,55%{opacity:1}100%{opacity:0}}
+@keyframes fw-boom{0%{scale:.08;opacity:0}20%{opacity:1}65%{opacity:1}100%{scale:1;opacity:0}}
+@keyframes fw-spark{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
+@keyframes fw-bloom{from{scale:.12;opacity:0}30%{opacity:1}to{scale:1;opacity:var(--o,1)}}
+@keyframes fw-glimmer{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(.62);transform:scale(1.035)}}
+@keyframes fw-strike{0%{opacity:0;transform:rotate(-30deg) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes fw-unfurl{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -2% 0)}}
+@keyframes fw-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--fireworks[data-mode=page] .fw-burst{animation:fw-bloom 1.5s cubic-bezier(.15,.7,.3,1) calc(var(--d0) + var(--n,0) * .3s) both,fw-glimmer 3.6s ease-in-out calc(3s + var(--n,0) * .7s) infinite}
+  .tpl-hero--fireworks .fw-burst--2{--n:2}
+  .tpl-hero--fireworks .fw-burst--3{--n:3}
+  .tpl-hero--fireworks .fw-burst--4{--n:4}
+  .tpl-hero--fireworks .fw-burst--5{--n:5}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--fireworks[data-mode=page] .fw-clock{animation:fw-strike 1.2s var(--ease-paper) var(--d0) both}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--fireworks[data-mode=page] .fw-ribbons i{animation:fw-unfurl 1.8s var(--ease-paper) var(--d0) both}
+  .tpl-page:not(:has(.is-sealed)) .tpl-hero--fireworks[data-mode=page] .fw-content>:not(.fw-clock){animation:fw-rise 1.1s var(--ease-paper) calc(var(--d0) + .6s) both}
+  .tpl-hero--fireworks.is-offscreen .fw-burst{animation-play-state:paused!important}
+  [data-template=fireworks] .tpl-root[data-reveal] :is(.tpl-body>*,.tpl-footer){transition:opacity 1s var(--ease-paper),transform 1s var(--ease-paper)}
+  [data-template=fireworks] .tpl-root[data-reveal] :is(.tpl-body>*,.tpl-footer):not(.is-in){opacity:0;transform:translateY(24px) scale(.97)}
+}

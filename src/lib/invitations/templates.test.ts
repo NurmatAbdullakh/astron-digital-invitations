@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 16 templates in catalogue order", () => {
+test("the registry holds the 22 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 16);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 16 }, (_, index) => index + 1));
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh cloudlet balloons lullaby frost archa cake neon carnival fireworks snowglobe teddy bowtie".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 22);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), Array.from({ length: 22 }, (_, index) => index + 1));
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -38,9 +38,9 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
   assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
-  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake"]);
-  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
-  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
+  assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "neon", "carnival"]);
+  assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa", "fireworks", "snowglobe"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "teddy", "bowtie"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -132,6 +132,11 @@ test("other text pairs used by the templates meet AA", () => {
     ["frost names on the sky", "#122A45", "#C6DAEC", 4.5],
     ["frost seal initials", "#FFFFFF", "#2E5882", 4.5],
     ["frost hint on the pane", "#12304F", "#96B8D6", 4.5],
+    // snowglobe: amber wish and pale kicker on the night, sender on the brass plate, hint
+    ["snowglobe amber on the night", "#FFC871", "#3B2A46", 4.5],
+    ["snowglobe kicker on the night", "#F4DDB0", "#17244F", 4.5],
+    ["snowglobe name on brass", "#2B1A08", "#BF9346", 4.5],
+    ["snowglobe joiner on brass", "#5A3A10", "#DDBA72", 4.5],
     // nikoh: champagne ink on the lace white and the seal
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
@@ -157,10 +162,42 @@ test("other text pairs used by the templates meet AA", () => {
     ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
     ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
     ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
+    // teddy: the label, buttons, footer link and intro hint
+    ["teddy ink on felt", "#4A3024", "#FFF9F0", 4.5],
+    ["teddy toffee on felt", "#87491F", "#FFF9F0", 4.5],
+    ["teddy cream footer", "#FFF3E2", "#553523", 4.5],
+    ["teddy footer link", "#FFD9A8", "#553523", 4.5],
+    // fireworks: clock time on its plate, names on the lightest sky, card text, seal initials
+    ["fireworks time on the plate", "#FFF1C9", "#09080D", 4.5],
+    ["fireworks names on low sky", "#F7EEDC", "#1C1428", 4.5],
+    ["fireworks gold on low sky", "#E8C36A", "#1C1428", 4.5],
+    ["fireworks muted on card", "#BDB29C", "#17141E", 4.5],
+    ["fireworks seal initials", "#FFF1C9", "#0B0910", 4.5],
     // cake: cream on the raspberry date pill and doily, ink on the cream cards, links on the soft footer
     ["cake cream on raspberry", "#FFF8F0", "#A81E50", 4.5],
     ["cake raspberry on cream card", "#A81E50", "#FFFCF7", 4.5],
     ["cake raspberry on soft", "#A81E50", "#FFE6DA", 4.5],
+    // neon: card text and labels on the two card tints, amber and cyan lettering, the intro initials
+    ["neon muted on card", "#C8B5DD", "#281346", 4.5],
+    ["neon cyan on card", "#9EF3FF", "#281346", 4.5],
+    ["neon amber on marquee", "#FFE7B0", "#1B0C30", 4.5],
+    ["neon muted on marquee", "#C8B5DD", "#1B0C30", 4.5],
+    ["neon seal initials", "#FFF3FA", "#140822", 4.5],
+    // carnival: cream on the teal ribbon and the red date badge, the yellow ticket, links on the soft footer
+    ["carnival cream on teal", "#FFF6E0", "#0B5652", 4.5],
+    ["carnival cream on red", "#FFF6E0", "#B3251E", 4.5],
+    ["carnival ink on the yellow ticket", "#17313B", "#F7BE35", 4.5],
+    ["carnival ink on the ticket seal", "#17313B", "#F2B21B", 4.5],
+    // bowtie: inks on both halves of the split tone, gold foil stops, footer, date tag
+    ["bowtie ink on blue half", "#1E2748", "#DDE9F6", 4.5],
+    ["bowtie rose on blue half", "#9E3359", "#DDE9F6", 4.5],
+    ["bowtie muted on blue half", "#565E7C", "#DDE9F6", 4.5],
+    ["bowtie muted on blush half", "#565E7C", "#FBE7EB", 4.5],
+    ["bowtie gold foil on blush", "#7A581A", "#FBE7EB", 4.5],
+    ["bowtie gold foil on blue", "#7A581A", "#DDE9F6", 4.5],
+    ["bowtie cream on navy", "#FFF4E8", "#1E2748", 4.5],
+    ["bowtie pink link on navy", "#F5BCCB", "#1E2748", 4.5],
+    ["bowtie seal mark", "#1E2748", "#E8CD86", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],
@@ -199,12 +236,13 @@ test("templateStyle exposes the token contract as CSS custom properties", () => 
   assert.equal(style["--t-env-seal-ink"], "#17233F");
 });
 
-test("each offered event type has 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
+test("each offered event type has at least 5 designs and 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
   for (const type of offeredEventTypes) {
     const ids = recommendedOrder[type];
     assert.equal(new Set(ids).size, 3, type);
     for (const id of ids) assert.equal(getInvitationTemplate(id).occasion, type, `${type}: ${id}`);
     assert.deepEqual(catalogueOrder(type).slice(0, 3).map((template) => template.id), ids);
     assert.ok(catalogueOrder(type).every((template) => template.occasion === type), type);
+    assert.ok(catalogueOrder(type).length >= 5, `${type}: at least 5 designs (PO 2026-12-26)`);
   }
 });

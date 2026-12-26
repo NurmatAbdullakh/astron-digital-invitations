@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ageFromTitle, dateParts, longestWord, mapsSearchUrl, nameScale, splitHosts, startsAt, timePhrase } from "./content";
+import { ageFromTitle, dateParts, withTurnedCommaFallback, longestWord, mapsSearchUrl, nameScale, splitHosts, startsAt, timePhrase } from "./content";
 import { designCount, sampleDetails, unitWord } from "./invitation-copy";
 import { invitationEventTypes, invitationLocales, validateInvitationDraft } from "./draft";
 
@@ -87,4 +87,10 @@ test("sample content is valid invitation data in every locale", () => {
       assert.equal(result.ok, true, `${eventType}/${locale}`);
     }
   }
+});
+
+test("the U+02BB fallback keeps fields an older link left out", () => {
+  const details = withTurnedCommaFallback({ hosts: "Oʻgʻiloy", age: undefined as unknown as string });
+  assert.equal(details.hosts, "O‘g‘iloy");
+  assert.equal(details.age, undefined);
 });
