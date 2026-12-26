@@ -24,6 +24,7 @@ import "./templates-frost.css";
 import "./templates-cake.css";
 import "./templates-neon.css";
 import "./templates-carnival.css";
+import "./templates-bowtie.css";
 import "./telegram.css";
 import "./mobile.css";
 import { templateFontVariables } from "./template-fonts";

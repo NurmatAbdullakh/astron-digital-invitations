@@ -1430,3 +1430,30 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 | 9 | 9 | 9 | 8 | 9 | 8 | 9 |
 
 **Screenshots:** `docs/design/screenshots/templates-v2/carnival-{390,1280}.jpg`.
+
+### 10.22 `bowtie`: «Bow or bow tie?» (Bantik va galstuk / Бантик и бабочка) — TASK-ASTRON-TEMPLATE-BOWTIE-001
+
+| | |
+|---|---|
+| Mood | A chic, graphic fashion card for a gender reveal: «Bantikmi yoki kapalak galstukmi?» / «Бантик или бабочка?». |
+| Concept | A split tone, blush with swiss dots on the left and powder blue with pinstripes on the right. A satin pink bow faces a woven navy bow tie; gold foil lettering and a double foil frame. Unlike `cloudlet`, `balloons` and `lullaby` there is no sky, balloon or nursery motif. |
+| Signature moment | A split gift wrap with the bow above and the tie below; a gold «?» button. The halves part up and down and small foil and fabric pieces rise. |
+| Composition, 390 px | Ribbon swag (pink and navy) → bow «?» tie with captions → kicker, names, question → month, day, weekday → time and venue. |
+| Composition, 1280 px | The bow and the tie flank a narrow centre column, each on its own half. |
+| Ambient motion | The bow and tie sway slowly; paused off screen. All motion is off with `prefers-reduced-motion`. |
+
+**Palette** (contrast in `templates.test.ts`): blush `#FBE7EB`, powder blue `#DDE9F6`, ivory `#FDF8F4`; navy `#1E2748` (ink, 12:1), rose `#9E3359` (accent), muted `#565E7C`; gold foil text stops `#6A4A10`–`#96722A` (large text only for the lightest stop). Art only: pink `#EFA3B8`, blue `#8FB3DC`, gold `#C9A252`.
+
+**Type:** Playfair at its large optical size (names, numerals, headings; italic for the question and captions) with Manrope; ‘ stands in for U+02BB.
+
+**Art:** `docs/design/templates-v2/generate-bowtie-art.mjs` → `public/templates/bowtie/`, about 110 KB raw.
+
+**Sections:** message on a foil-framed card with the pair on its edge; a split date card; countdown as four swatch tags topped by bows and ties; place card; the pair and signature; navy footer with a pink and blue edge.
+
+**Self-critique** (2 rounds): 1 — uneven date rules, loose space between art and names, desktop art ran into the date; 2 — larger bow, tie and names, a foil rule over the kicker, narrower desktop column.
+
+| Richness | Originality | Emotion | Typography | Composition | Craft | Mobile |
+|---|---|---|---|---|---|---|
+| 8 | 9 | 8 | 9 | 8 | 8 | 9 |
+
+**Screenshots:** `docs/design/screenshots/templates-v2/bowtie-{390,1280}.jpg`.

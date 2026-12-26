@@ -40,7 +40,7 @@ test("designs are not shared: each belongs to exactly one event type", () => {
   assert.deepEqual(templatesFor("wedding").map((template) => template.id), ["botanical", "minimal", "heritage", "atlas", "nikoh"]);
   assert.deepEqual(templatesFor("birthday").map((template) => template.id), ["editorial", "confetti", "cake", "carnival", "neon"]);
   assert.deepEqual(templatesFor("newyear").map((template) => template.id), ["night", "frost", "archa"]);
-  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby"]);
+  assert.deepEqual(templatesFor("genderparty").map((template) => template.id), ["cloudlet", "balloons", "lullaby", "bowtie"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -172,6 +172,16 @@ test("other text pairs used by the templates meet AA", () => {
     ["carnival cream on red", "#FFF6E0", "#B3251E", 4.5],
     ["carnival ink on the yellow ticket", "#17313B", "#F7BE35", 4.5],
     ["carnival ink on the ticket seal", "#17313B", "#F2B21B", 4.5],
+    // bowtie: inks on both halves of the split tone, gold foil stops, footer, date tag
+    ["bowtie ink on blue half", "#1E2748", "#DDE9F6", 4.5],
+    ["bowtie rose on blue half", "#9E3359", "#DDE9F6", 4.5],
+    ["bowtie muted on blue half", "#565E7C", "#DDE9F6", 4.5],
+    ["bowtie muted on blush half", "#565E7C", "#FBE7EB", 4.5],
+    ["bowtie gold foil on blush", "#7A581A", "#FBE7EB", 4.5],
+    ["bowtie gold foil on blue", "#7A581A", "#DDE9F6", 4.5],
+    ["bowtie cream on navy", "#FFF4E8", "#1E2748", 4.5],
+    ["bowtie pink link on navy", "#F5BCCB", "#1E2748", 4.5],
+    ["bowtie seal mark", "#1E2748", "#E8CD86", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

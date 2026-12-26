@@ -394,6 +394,26 @@ export const invitationTemplates = [
     shape: { radius: "16px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 20px 36px -26px rgba(84,40,8,.5)" },
     envelope: { paper: "#FFF4D6", paperDeep: "#EDD6A2", flap: "#D8342A", seal: "#F2B21B", sealDeep: "#C0820B", sealInk: "#17313B", sealShape: "round" },
   },
+  {
+    id: "bowtie", order: 22,
+    name: { uz: "Bantik va galstuk", ru: "Бантик и бабочка", en: "Bow or Bow Tie" },
+    description: {
+      uz: "Atlas pushti bantik va to‘q ko‘k kapalak galstuk, oltin harflar — «Bantikmi yoki kapalak galstukmi?»",
+      ru: "Розовый атласный бант и синяя бабочка, золотые буквы — «Бантик или бабочка?»",
+      en: "A satin pink bow and a navy bow tie with gold foil lettering — bows or bow ties?",
+    },
+    occasion: "genderparty",
+    fonts: { heading: "playfairCut", body: "manrope" },
+    // "Fashion card" (spec §10.22): blush left, powder blue right. deco: pink, blue, gold (art), navy.
+    tokens: {
+      bg: "#FDF8F4", surface: "#FFFDFB", soft: "#F8ECEC", ink: "#1E2748", muted: "#565E7C",
+      accent: "#9E3359", accentInk: "#FFF8F6", line: "#EAD9D2",
+      heroBg: "#FBE7EB", heroInk: "#1E2748", heroAccent: "#9E3359",
+      deco: ["#EFA3B8", "#8FB3DC", "#C9A252", "#26356B"],
+    },
+    shape: { radius: "4px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 46px -30px rgba(30,39,72,.45)" },
+    envelope: { paper: "#FBE7EB", paperDeep: "#F5D3DB", flap: "#DEE9F6", seal: "#E8CD86", sealDeep: "#A8842F", sealInk: "#1E2748", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
