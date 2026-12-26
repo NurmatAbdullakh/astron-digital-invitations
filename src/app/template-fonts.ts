@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Forum, Caveat, Great_Vibes, IBM_Plex_Mono, Noto_Serif_Display, Nunito, Oranienbaum, Playfair, Prata, Spectral, EB_Garamond, Alumni_Sans, Comforter, Yeseva_One } from "next/font/google";
 
 // Invitation template fonts (spec §3.4). Self-hosted at build time (CSP font-src 'self'),
 // Latin + Cyrillic (Latin covers the Uzbek ‘ and ʻ). Not preloaded: a browser downloads
@@ -76,4 +76,9 @@ export const oranienbaum = Oranienbaum({
   subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-oranienbaum", display: "swap", preload: false,
 });
 
-export const templateFontVariables = [oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable].join(" ");
+// Archa: Yeseva One for the New Year wish (Latin, Cyrillic incl. Ў Қ Ғ Ҳ).
+export const yeseva = Yeseva_One({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: "400", variable: "--font-yeseva", display: "swap", preload: false,
+});
+
+export const templateFontVariables = [oranienbaum.variable, cormorant.variable, greatVibes.variable, elMessiri.variable, prata.variable, ebGaramond.variable, alumniSans.variable, plexMono.variable, playfairDisplayCut.variable, forum.variable, spectral.variable, nunito.variable, caveat.variable, notoSerifDisplay.variable, comforter.variable, yeseva.variable].join(" ");

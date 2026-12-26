@@ -8,6 +8,7 @@ import "./motion.css";
 import "./templates.css";
 import "./templates-botanical.css";
 import "./templates-nikoh.css";
+import "./templates-archa.css";
 import "./templates-heritage.css";
 import "./templates-night.css";
 import "./templates-minimal.css";

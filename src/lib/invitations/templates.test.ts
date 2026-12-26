@@ -14,11 +14,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("the registry holds the 10 templates in catalogue order", () => {
+test("the registry holds the 11 templates in catalogue order", () => {
   assert.deepEqual(invitationTemplates.map((template) => template.id),
-    "botanical editorial minimal night heritage confetti summit campus atlas nikoh".split(" "));
-  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 10);
-  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    "botanical editorial minimal night heritage confetti summit campus atlas nikoh archa".split(" "));
+  assert.equal(new Set(invitationTemplates.map((template) => template.id)).size, 11);
+  assert.deepEqual(invitationTemplates.map((template) => template.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15]);
 });
 
 test("every template has names and descriptions in uz, ru and en and recommended event types", () => {
@@ -127,6 +127,10 @@ test("other text pairs used by the templates meet AA", () => {
     ["nikoh champagne ink on lace", "#775C2B", "#FFFDF7", 4.5],
     ["nikoh seal initials", "#775C2B", "#FFFDF8", 4.5],
     ["nikoh champagne ink on seal edge", "#775C2B", "#E9DCBE", 4.5],
+    // archa: the greeting card is cream with its own dark inks; seal initials on the red bauble
+    ["archa ink on the card", "#3A1A12", "#FBF1DC", 4.5],
+    ["archa red on the card", "#8E1B22", "#FBF1DC", 4.5],
+    ["archa seal initials", "#FFF3D0", "#B4232C", 4.5],
     // botanical v2: gold ink (deco-3) for kickers and labels, wax-seal initials
     ["botanical gold ink on bg", "#7F6036", "#F7F2EA", 4.5],
     ["botanical gold ink on surface", "#7F6036", "#FFFDF8", 4.5],

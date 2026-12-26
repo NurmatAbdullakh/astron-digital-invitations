@@ -1210,3 +1210,28 @@ A new wedding template (TASK-ASTRON-TEMPLATE-ATLAS-001), made at the same level 
 |---|---|---|
 | 1 | White bar across the second ring (path shortener); rings too small; date crowding the title | — |
 | 2 | Doubled ornament above section titles; on desktop the garland fell below the first screen and the side trails were clipped | Richness 9, Originality 8, Emotion 8, Typography 8, Composition 9, Craft 8, Mobile 9 |
+
+### 10.16 `archa`: "New Year by the fir" (Archa / Ёлка / Fir tree)
+
+**Concept.** A warm family New Year card: fir boughs heavy with glass baubles, a gold garland of lights, pine cones, rowan berries and wrapped gifts in a snow drift. It is a greeting (`newyear` only): sender and text, no date or venue. Unlike `night` (a sky with lanterns) it is indoors, close and tactile.
+
+**Palette.** fir `#0F2B21` (page), surface `#163627`, soft `#0B231A`, cream text `#FBF0D8`, muted `#C3CBB4`, gold `#F0C46A`, bauble red `#B4232C`, jade `#1F7A5A`. The message card is cream `#FBF1DC` with ink `#3A1A12` (13:1) and red `#8E1B22` (≥ 4.5:1). Token pairs are covered by the contrast test.
+
+**Type.** Yeseva One (the wish, message and closing line), Great Vibes (sender names), Manrope (labels). All Latin and Cyrillic. The turned comma U+02BB falls back to U+2018.
+
+**Hero.** The wish (title) is the headline and the sender signs under it. 390 px: the fir swag with hanging baubles and lights on top, the wish in gold foil, the signature, then boughs and gifts. 1280 px: the swag repeats across the width, with corner boughs at both sides of the gifts. Short screens scale the whole column by height.
+
+**Intro (signature moment).** A dark evening: the glow comes up around a red glass bauble with the sender's initial, swaying on its thread. It is drawn up and the warm room appears while snow and gold flecks fall.
+
+**Motion.** The swag drops in, the text rises line by line, the two light layers twinkle in turn and pause off screen. All off with `prefers-reduced-motion`.
+
+**Sections.** A cream greeting card with a gold double frame, a bauble and a fir bough; sprig dividers; the monogram in a fir wreath with a red bow; three baubles in the footer. Date, countdown and place never render for a greeting.
+
+**Art.** `docs/design/templates-v2/generate-archa-art.mjs` → `public/templates/archa/`.
+
+**Self-critique** (390 × 844 and 1280 × 800).
+
+| Round | Fixed | Scores after |
+|---|---|---|
+| 1 | Wish too small for a headline; short screens cut the gifts; the bough crowded the message | — |
+| 2 | Mirrored corners had baubles hanging upwards; the gift bed had hard edges on desktop | Richness 9, Originality 8, Emotion 9, Typography 8, Composition 8, Craft 8, Mobile 9 |

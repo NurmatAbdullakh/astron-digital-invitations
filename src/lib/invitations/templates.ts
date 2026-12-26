@@ -3,7 +3,7 @@ import type { InvitationEventType, InvitationLocale } from "./draft";
 // The only place that knows about invitation templates (spec: docs/design/INVITATION-TEMPLATE-COLLECTION.md §3.1).
 // draft.ts (server validation) imports this file, so it must stay free of React and next/font.
 
-export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum";
+export type TemplateFontKey = "manrope" | "playfair" | "cormorant" | "greatVibes" | "elMessiri" | "prata" | "ebGaramond" | "alumni" | "plexMono" | "playfairCut" | "forum" | "spectral" | "nunito" | "caveat" | "notoDisplay" | "comforter" | "oranienbaum" | "yeseva";
 
 export type TemplateTokens = {
   bg: string; surface: string; soft: string; ink: string; muted: string;
@@ -234,6 +234,26 @@ export const invitationTemplates = [
     shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 24px 54px -38px rgba(92,72,34,.5)" },
     envelope: { paper: "#FFFDF8", paperDeep: "#F1EADB", flap: "#F5EFE2", seal: "#FFFDF8", sealDeep: "#E9DCBE", sealInk: "#775C2B", sealShape: "round" },
   },
+  {
+    id: "archa", order: 15,
+    name: { uz: "Archa", ru: "Ёлка", en: "Fir tree" },
+    description: {
+      uz: "Archa shoxlari, shisha o‘yinchoqlar va oltin chiroqlar — iliq Yangi yil tabrigi",
+      ru: "Еловые ветви, стеклянные шары и золотые огни — тёплое новогоднее поздравление",
+      en: "Fir boughs, glass baubles and golden lights — a warm New Year greeting",
+    },
+    occasion: "newyear",
+    fonts: { heading: "yeseva", body: "manrope", script: "greatVibes" },
+    // "New Year by the fir" (spec §10.16). deco: gold, red, jade, snow (art only).
+    tokens: {
+      bg: "#0F2B21", surface: "#163627", soft: "#0B231A", ink: "#FBF0D8", muted: "#C3CBB4",
+      accent: "#F0C46A", accentInk: "#2A1A05", line: "#3D5A41",
+      heroBg: "#0C241B", heroInk: "#FBF0D8", heroAccent: "#F0C46A",
+      deco: ["#F0C46A", "#B4232C", "#1F7A5A", "#FFF8E6"],
+    },
+    shape: { radius: "18px", controlRadius: "999px", border: "1px solid var(--t-line)", shadow: "0 26px 50px -30px rgba(0,0,0,.8)" },
+    envelope: { paper: "#0C241B", paperDeep: "#061610", flap: "#163627", seal: "#B4232C", sealDeep: "#5C0A12", sealInk: "#FFF3D0", sealShape: "round" },
+  },
 ] as const satisfies readonly InvitationTemplate[];
 
 export type InvitationTemplateId = (typeof invitationTemplates)[number]["id"];
@@ -263,7 +283,7 @@ export const recommendedOrder: Readonly<Record<InvitationEventType, readonly Inv
   family: ["heritage", "botanical", "minimal"],
   corporate: ["summit"],
   graduation: ["campus"],
-  newyear: ["night"],
+  newyear: ["night", "archa"],
   genderparty: [],
 };
 
@@ -292,6 +312,7 @@ const fontStacks: Record<TemplateFontKey, string> = {
   nunito: 'var(--font-nunito), "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
   notoDisplay: 'var(--font-noto-display), "Noto Serif Display", Georgia, serif',
   comforter: 'var(--font-comforter), "Comforter", var(--font-cormorant), Georgia, cursive',
+  yeseva: 'var(--font-yeseva), "Yeseva One", Georgia, "Times New Roman", serif',
   oranienbaum: 'var(--font-oranienbaum), "Oranienbaum", Georgia, "Times New Roman", serif',
   caveat: 'var(--font-caveat), "Caveat", "Bradley Hand", cursive',
   plexMono: 'var(--font-plex-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace',
