@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { invitationEventTypes, invitationLocales } from "./draft";
+import { invitationEventTypes, invitationLocales, offeredEventTypes } from "./draft";
 import { catalogueOrder, getInvitationTemplate, invitationTemplates, isInvitationTemplateId, recommendedOrder, templatesFor, templateStyle } from "./templates";
 
 // WCAG 2.x relative luminance and contrast ratio.
@@ -27,17 +27,16 @@ test("every template has names and descriptions in uz, ru and en and recommended
       assert.ok(template.name[locale].trim(), `${template.id} name.${locale}`);
       assert.ok(template.description[locale].trim(), `${template.id} description.${locale}`);
     }
-    assert.ok(template.recommendedFor.length > 0, `${template.id} recommendedFor`);
+    assert.ok(invitationEventTypes.includes(template.occasion), `${template.id} occasion`);
   }
 });
 
-test("every event type is recommended by at least 2 templates (the catalogue filter shows ≥ 3 in practice)", () => {
-  for (const type of invitationEventTypes) {
-    assert.ok(templatesFor(type).length >= 2, type);
-  }
-  assert.equal(templatesFor("corporate").length, 4);
-  assert.equal(templatesFor("all").length, 10);
-  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["minimal", "confetti", "campus"]);
+test("designs are not shared: each belongs to exactly one event type", () => {
+  const owned = invitationEventTypes.flatMap((type) => templatesFor(type).map((template) => template.id));
+  assert.equal(owned.length, invitationTemplates.length);
+  assert.equal(new Set(owned).size, invitationTemplates.length);
+  assert.deepEqual(templatesFor("corporate").map((template) => template.id), ["summit"]);
+  assert.deepEqual(templatesFor("graduation").map((template) => template.id), ["campus"]);
 });
 
 test("colour tokens are 6-digit hex values", () => {
@@ -166,12 +165,12 @@ test("templateStyle exposes the token contract as CSS custom properties", () => 
   assert.equal(style["--t-env-seal-ink"], "#17233F");
 });
 
-test("each event type has 3 distinct recommended designs made for it", () => {
-  for (const type of invitationEventTypes) {
+test("each offered event type has 3 distinct recommended designs of its own, and only its own in the catalogue", () => {
+  for (const type of offeredEventTypes) {
     const ids = recommendedOrder[type];
     assert.equal(new Set(ids).size, 3, type);
-    for (const id of ids) assert.ok(templatesFor(type).some((template) => template.id === id), `${type}: ${id}`);
+    for (const id of ids) assert.equal(getInvitationTemplate(id).occasion, type, `${type}: ${id}`);
     assert.deepEqual(catalogueOrder(type).slice(0, 3).map((template) => template.id), ids);
-    assert.equal(new Set(catalogueOrder(type)).size, invitationTemplates.length);
+    assert.ok(catalogueOrder(type).every((template) => template.occasion === type), type);
   }
 });

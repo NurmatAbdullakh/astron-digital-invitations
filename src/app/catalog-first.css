@@ -449,3 +449,5 @@ body:has(.template-detail-page){background:#0d0b0a}
 
 /* Black text cursor in every builder input (PO request 2026-12-26). */
 .guided-fields input,.guided-fields textarea,.guided-step-form input,.guided-step-form textarea,.guided-checkout input{caret-color:#000}
+.cine-occasion+.cine-occasion{margin-top:18px}
+.cine-occasion-title{margin:14px 0 0;padding:0 var(--pad);font-size:20px;font-weight:700}

@@ -36,9 +36,9 @@ export const newYearKindNames: Record<InvitationLocale, { family: string; corpor
 const sideTemplates: Record<string, readonly InvitationTemplateId[]> = {
   guests: ["atlas", "botanical", "heritage"],
   bride: ["nikoh", "botanical", "atlas"],
-  groom: ["heritage", "atlas", "night"],
+  groom: ["heritage", "atlas", "minimal"],
   bridesmaids: ["botanical", "nikoh", "minimal"],
-  groomsmen: ["heritage", "night", "minimal"],
+  groomsmen: ["heritage", "minimal", "atlas"],
 };
 
 /** The three designs for an occasion. */
@@ -47,9 +47,9 @@ export function occasionTemplates({ type, subtype }: Occasion): InvitationTempla
   return side ? side.map(getInvitationTemplate) : recommendedTemplates(type);
 }
 
-/** The occasion a design is shown as when the guest has not chosen one: never a hidden type. */
+/** The occasion a design is shown as: its own, or birthday for a design of a hidden type. */
 export function showcaseType(template: InvitationTemplateEntry): InvitationEventType {
-  return (template.recommendedFor as readonly InvitationEventType[]).find(isOffered) ?? "birthday";
+  return isOffered(template.occasion) ? template.occasion : "birthday";
 }
 
 /** New Year's Eve of the year of `today` (`YYYY-MM-DD`): what a greeting is stored with. */

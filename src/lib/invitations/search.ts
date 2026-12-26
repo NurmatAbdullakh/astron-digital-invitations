@@ -13,7 +13,7 @@ export type SearchHit = { template: InvitationTemplateEntry; type: InvitationEve
 export function searchTemplates(query: string): SearchHit[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return invitationTemplates.flatMap((template: InvitationTemplateEntry) => {
-    const recommended = offeredEventTypes.filter((type) => (template.recommendedFor as readonly InvitationEventType[]).includes(type));
+    const recommended = offeredEventTypes.filter((type) => template.occasion === type);
     const typeText = (type: InvitationEventType) => normalize(invitationLocales.map((lang) => eventTypeNames[lang][type]).join(" "));
     const text = [...invitationLocales.flatMap((lang) => [template.name[lang], template.description[lang]].map(normalize)), ...recommended.map(typeText)].join(" ");
     if (!words.every((word) => text.includes(word))) return [];

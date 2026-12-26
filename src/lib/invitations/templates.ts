@@ -25,7 +25,8 @@ export type InvitationTemplate = {
   order: number;
   name: Localized;
   description: Localized;
-  recommendedFor: readonly InvitationEventType[];
+  /** The one event type this design is made for: designs are not shared between occasions (PO 2026-12-26). */
+  occasion: InvitationEventType;
   fonts: { heading: TemplateFontKey; body: TemplateFontKey; mono?: TemplateFontKey; script?: TemplateFontKey };
   tokens: TemplateTokens;
   shape: TemplateShape;
@@ -41,7 +42,7 @@ export const invitationTemplates = [
       ru: "Акварельные цветы, эвкалипт и золото — для романтичной свадьбы",
       en: "Watercolour roses, eucalyptus and gold — for a romantic wedding",
     },
-    recommendedFor: ["wedding", "family", "genderparty"],
+    occasion: "wedding",
     fonts: { heading: "cormorant", body: "manrope", script: "greatVibes" },
     // v2 "Garden letter" (spec: v2 art direction). deco-3 is the gold ink for small caps text (checked in the tests); deco-4 is foil only.
     tokens: {
@@ -61,7 +62,7 @@ export const invitationTemplates = [
       ru: "Как обложка журнала: крупный шрифт и строгая сетка",
       en: "Like a magazine cover: big type and a strict grid",
     },
-    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
+    occasion: "birthday",
     fonts: { heading: "playfair", body: "manrope", script: "playfairCut" },
     // v2 «Журнал» (spec §10.8): ink, paper and one vermilion. deco: the brighter vermilion of the art, never small text.
     tokens: {
@@ -81,7 +82,7 @@ export const invitationTemplates = [
       ru: "Хлопковая бумага, тиснёная монограмма, тонкий рисунок и фольга",
       en: "Cotton paper, a blind-embossed monogram, one fine drawing and foil",
     },
-    recommendedFor: ["wedding", "family", "corporate", "graduation", "genderparty"],
+    occasion: "wedding",
     fonts: { heading: "spectral", body: "manrope" },
     // v2 "Letterpress" (spec §10.10): linen desk, cotton sheet, ink, cinnabar stamp. deco: foil gold (art only).
     tokens: {
@@ -102,7 +103,7 @@ export const invitationTemplates = [
       en: "A gold crescent, lanterns and constellations — for an evening celebration",
     },
     // v2 "Lantern sky" (spec §10.9). deco: gold, cream, flame.
-    recommendedFor: ["wedding", "birthday", "corporate", "newyear"],
+    occasion: "newyear",
     fonts: { heading: "forum", script: "cormorant", body: "manrope" },
     tokens: {
       bg: "#0C1030", surface: "#141A42", soft: "#1A2150", ink: "#F6EDDA", muted: "#BDBAD4",
@@ -121,7 +122,7 @@ export const invitationTemplates = [
       ru: "Синие изразцовые врата, цветы сюзане и гранат — для свадьбы и семейного торжества",
       en: "A blue tiled gate, suzani blooms and pomegranates — for weddings and family feasts",
     },
-    recommendedFor: ["family", "wedding"],
+    occasion: "wedding",
     fonts: { heading: "prata", body: "manrope", script: "elMessiri" },
     // v2 "The blue gate" (spec §10.7). deco: saffron, turquoise, pomegranate, cobalt. Saffron is never text on ivory.
     tokens: {
@@ -141,7 +142,7 @@ export const invitationTemplates = [
       ru: "Бумажные шары, торт и конфетти из хлопушки — для весёлого праздника",
       en: "Paper-cut balloons, a cake and a burst of confetti — for a joyful party",
     },
-    recommendedFor: ["birthday", "graduation", "newyear", "genderparty"],
+    occasion: "birthday",
     fonts: { heading: "nunito", script: "caveat", body: "manrope" },
     // v2 "Paper party" (spec §10.11). accent is the coral ink for text; deco: coral, mint, sunflower, lilac (art).
     tokens: {
@@ -161,7 +162,7 @@ export const invitationTemplates = [
       ru: "Архитектура, шампанский металл и программа вечера — для события компании",
       en: "Architecture, champagne metal and a programme — for company events",
     },
-    recommendedFor: ["corporate"],
+    occasion: "corporate",
     fonts: { heading: "manrope", script: "notoDisplay", body: "manrope" },
     // v2 "Summit" (spec §10.12): graphite and champagne. deco: champagne, light, deep (art).
     tokens: {
@@ -181,7 +182,7 @@ export const invitationTemplates = [
       ru: "Герб, взлетающие шапочки и свиток диплома — для выпускного",
       en: "A crest, caps in the air and a diploma scroll — for graduation",
     },
-    recommendedFor: ["graduation"],
+    occasion: "graduation",
     fonts: { heading: "ebGaramond", script: "alumni", body: "ebGaramond" },
     // v2 "Campus" (spec §10.13): navy, old gold, parchment and oxblood. deco: gold, light gold, bronze, oxblood.
     tokens: {
@@ -201,7 +202,7 @@ export const invitationTemplates = [
       ru: "Маргиланский хан-атлас, слоновая кость и золото — для современной узбекской свадьбы",
       en: "Margilan khan-atlas silk, ivory and gold — for a modern Uzbek wedding",
     },
-    recommendedFor: ["wedding"],
+    occasion: "wedding",
     fonts: { heading: "oranienbaum", body: "manrope" },
     // v2 "Margilan silk" (spec §10.14). deco: saffron, emerald, gold ink (text on ivory), gold foil (art only).
     tokens: {
@@ -221,7 +222,7 @@ export const invitationTemplates = [
       ru: "Свадебное кружево, жемчуг, золотые кольца и белые цветы — для светлой свадьбы",
       en: "Bridal lace, pearls, gold rings and white blooms — for a classic ivory wedding",
     },
-    recommendedFor: ["wedding"],
+    occasion: "wedding",
     fonts: { heading: "oranienbaum", body: "manrope", script: "comforter" },
     // "Ivory lace" (spec §10.14). accent: dark champagne ink; deco: champagne, lace ivory, gold, white (art only).
     tokens: {
@@ -247,32 +248,33 @@ export function getInvitationTemplate(id: string | undefined): InvitationTemplat
   return invitationTemplates.find((template) => template.id === id) ?? invitationTemplates[0];
 }
 
-/** The registry in catalogue order, filtered by recommended event type. */
+/** The registry in catalogue order: every design, or only the designs made for one event type. */
 export function templatesFor(eventType: InvitationEventType | "all"): InvitationTemplateEntry[] {
   return [...invitationTemplates]
-    .filter((template) => eventType === "all" || (template.recommendedFor as readonly InvitationEventType[]).includes(eventType))
+    .filter((template) => eventType === "all" || template.occasion === eventType)
     .sort((a, b) => a.order - b.order);
 }
 
 /** The three designs shown first for each event ("Tavsiya etamiz"), in the order the Product Owner chose. */
 export const recommendedOrder: Readonly<Record<InvitationEventType, readonly InvitationTemplateId[]>> = {
   wedding: ["atlas", "botanical", "heritage"],
-  birthday: ["confetti", "night", "editorial"],
+  birthday: ["confetti", "editorial"],
+  // Hidden types are no longer offered; old drafts of them keep these designs.
   family: ["heritage", "botanical", "minimal"],
-  corporate: ["summit", "minimal", "editorial"],
-  graduation: ["campus", "confetti", "minimal"],
-  newyear: ["night", "confetti", "editorial"],
-  genderparty: ["confetti", "minimal", "botanical"],
+  corporate: ["summit"],
+  graduation: ["campus"],
+  newyear: ["night"],
+  genderparty: [],
 };
 
 export function recommendedTemplates(eventType: InvitationEventType): InvitationTemplateEntry[] {
   return recommendedOrder[eventType].map(getInvitationTemplate);
 }
 
-/** Every design once; the recommended ones for the event come first. */
+/** The designs of one event type, recommended first; without a type, every design. */
 export function catalogueOrder(eventType?: InvitationEventType): InvitationTemplateEntry[] {
-  const first = eventType ? recommendedTemplates(eventType) : [];
-  return [...first, ...templatesFor("all").filter((template) => !first.includes(template))];
+  const first = eventType ? recommendedTemplates(eventType).filter((template) => template.occasion === eventType) : [];
+  return [...first, ...templatesFor(eventType ?? "all").filter((template) => !first.includes(template))];
 }
 
 const fontStacks: Record<TemplateFontKey, string> = {

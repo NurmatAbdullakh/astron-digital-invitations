@@ -9,10 +9,10 @@ import { Art, CatalogHeader, catalogCopy, createHref, glow, Poster, previewHref 
 import SearchView from "@/components/catalog/SearchView";
 import TabBar from "@/components/mobile/TabBar";
 import { offeredEventTypes } from "@/lib/invitations/draft";
-import { newYearOpen, occasionKey, occasionName, occasions, occasionTemplates, showcaseType, weddingSides, type Occasion } from "@/lib/invitations/occasions";
+import { newYearOpen, occasionKey, occasionName, occasions, occasionTemplates, weddingSides, type Occasion } from "@/lib/invitations/occasions";
 import { queryString, toEventType, toSourceCode, toSubtype } from "@/lib/invitations/entry-link";
 import { designCount, eventTypeNames } from "@/lib/invitations/invitation-copy";
-import { catalogueOrder, isInvitationTemplateId } from "@/lib/invitations/templates";
+import { catalogueOrder, getInvitationTemplate, isInvitationTemplateId } from "@/lib/invitations/templates";
 
 const copy = {
   uz: {
@@ -74,6 +74,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
   const src = toSourceCode(query.src);
   const showAll = query.view === "all";
   const pick = isInvitationTemplateId(query.pick) ? query.pick : undefined;
+  const shownTypes = offeredEventTypes.filter((item) => seasonal || item !== "newyear");
   const link = (params: Record<string, string | undefined>) => `/${lang}/templates${queryString({ ...params, src })}`;
 
   const askSide = type === "wedding" && !subtype;
@@ -105,15 +106,21 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
       {showAll ? (
         <section className="cine-filtered" aria-labelledby="all-title">
           <BackToQuestion href={link({})} label={t.back} />
-          <div className="cine-row-head"><h1 id="all-title" className="pick-title">{t.allDesigns}</h1><span>{designCount(catalogueOrder().length, lang)}</span></div>
+          <div className="cine-row-head"><h1 id="all-title" className="pick-title">{t.allDesigns}</h1><span>{designCount((type ? [type] : shownTypes).reduce((sum, item) => sum + catalogueOrder(item).length, 0), lang)}</span></div>
           <OfferLine locale={lang} />
           <Chips label={t.question} active={type ?? "all"}>
             <Link href={link({ view: "all" })} replace scroll={false} aria-current={type ? undefined : "page"}>{t.all}</Link>
-            {offeredEventTypes.filter((item) => seasonal || item !== "newyear").map((item) => (
+            {shownTypes.map((item) => (
               <Link key={item} href={link({ view: "all", type: item })} replace scroll={false} aria-current={type === item ? "page" : undefined}>{eventNames[item]}</Link>
             ))}
           </Chips>
-          <ul className="cine-grid">{catalogueOrder(type).map((template) => <Poster key={template.id} template={template} locale={lang} type={type ?? showcaseType(template)} chosen={type} src={src} />)}</ul>
+          {/* Every event has its own designs: one list per event, never mixed (PO 2026-12-26). */}
+          {(type ? [type] : shownTypes).map((item) => (
+            <section key={item} className="cine-occasion" aria-label={eventNames[item]}>
+              {type ? null : <h2 className="cine-occasion-title">{eventNames[item]}</h2>}
+              <ul className="cine-grid">{catalogueOrder(item).map((template) => <Poster key={template.id} template={template} locale={lang} type={item} chosen={item} src={src} />)}</ul>
+            </section>
+          ))}
         </section>
       ) : askSide ? (
         <section className="pick" aria-labelledby="pick-title">
@@ -149,7 +156,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
           <section className="pick" aria-labelledby="pick-title">
             <h1 id="pick-title" className="pick-title">{t.question}</h1>
             <OfferLine locale={lang} />
-            <ul className="pick-events">{occasions.filter((item) => seasonal || item.type !== "newyear").map(tile)}</ul>
+            <ul className="pick-events">{occasions.filter((item) => (seasonal || item.type !== "newyear") && (!pick || getInvitationTemplate(pick).occasion === item.type)).map(tile)}</ul>
             <Link className="pick-all" href={link({ view: "all" })}>{t.allDesigns} →</Link>
           </section>
           <section className="cine-steps" id="how" aria-labelledby="catalog-steps-title">
