@@ -446,3 +446,6 @@ body:has(.template-detail-page){background:#0d0b0a}
 .payment-hint{margin:-4px 0 14px;font:500 14px/1.45 var(--sans);color:#354032}
 .payment-trust{margin:14px 0 0;font:400 12.5px/1.5 var(--sans);color:#6f776b}
 .support-link{color:#354032;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* Black text cursor in every builder input (PO request 2026-12-26). */
+.guided-fields input,.guided-fields textarea,.guided-step-form input,.guided-step-form textarea,.guided-checkout input{caret-color:#000}
