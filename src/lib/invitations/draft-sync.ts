@@ -94,10 +94,10 @@ export function readAccessToken(invitationId: string) {
 
 export type CheckoutStart =
   | { ok: true; invitationId: string; payUrl: string; manual: boolean }
-  | { ok: false; reason: "phone" | "incomplete" | "paid" | "unavailable" | "offline" };
+  | { ok: false; reason: "incomplete" | "paid" | "unavailable" | "offline" };
 
 /** Saves the latest draft, opens an order at the server price and returns the payment link. */
-export async function startCheckout(key: string, draft: InvitationDraftInput, provider: "click" | "payme" | "manual", phone: string): Promise<CheckoutStart> {
+export async function startCheckout(key: string, draft: InvitationDraftInput, provider: "click" | "payme" | "manual"): Promise<CheckoutStart> {
   const saved = await syncDraft(key, draft);
   if (saved !== "saved" && saved !== "locked") return { ok: false, reason: "offline" };
   const ref = readServerRef(key);
@@ -111,7 +111,7 @@ export async function startCheckout(key: string, draft: InvitationDraftInput, pr
     const response = await fetch(`/api/invitations/${ref.id}/checkout`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${ref.token}` },
-      body: JSON.stringify({ provider, contact: { phone } }),
+      body: JSON.stringify({ provider }),
       cache: "no-store",
     });
     if (response.status === 201) {
@@ -121,7 +121,7 @@ export async function startCheckout(key: string, draft: InvitationDraftInput, pr
     if (response.status === 409) return { ok: false, reason: "paid" };
     if (response.status === 422) {
       const body = (await response.json().catch(() => ({}))) as { field?: string; error?: string };
-      return { ok: false, reason: body.error === "invitation_incomplete" ? "incomplete" : "phone" };
+      return { ok: false, reason: body.error === "invitation_incomplete" ? "incomplete" : "offline" };
     }
     if (response.status === 503) {
       const body = (await response.json().catch(() => ({}))) as { error?: string };

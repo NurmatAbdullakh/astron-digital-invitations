@@ -192,7 +192,12 @@ export default function ManualPayment({ locale, invitationId, card, result, offl
                   <div><dt>{t.order}</dt><dd>{card.orderNumber}</dd></div>
                 </dl>
               </div>}
-              {!result && view && step === 1 && <button type="button" className="guided-pay payment-copy btn-sheen" onClick={() => void copyCard()}>{copied ? `✓ ${t.copied}` : t.copy}</button>}
+              {!result && view && step === 1 && <button type="button" className={`guided-pay payment-copy btn-sheen${copied ? " is-copied" : ""}`} onClick={() => void copyCard()}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {copied ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></>}
+                </svg>
+                <span aria-live="polite">{copied ? t.copied : t.copy}</span>
+              </button>}
               {!result && view && step === 1 && testMode && !view.cardNumberCopied && <p className="guided-notice" role="status">{t.copyRequired}</p>}
               {rejected && step === 4 && view?.reason && <p className="guided-error" role="alert">{view.reason}</p>}
               {!result && picking && <div className="receipt-picker">

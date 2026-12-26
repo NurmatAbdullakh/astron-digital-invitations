@@ -105,7 +105,7 @@ The builder autosaves about 1.5 s after the guest stops typing: first to `localS
 
 ## Checkout and publishing (Issue #6, Phases 3–4)
 
-The review step shows the server price, asks for a phone number and offers the configured providers. Payment is confirmed only by the provider's server-to-server call; the return to the site never marks anything paid.
+The review step shows the server price and offers the configured providers (no phone number is asked; the API still accepts and validates one). Payment is confirmed only by the provider's server-to-server call; the return to the site never marks anything paid.
 
 - `GET /api/checkout` — `{ available, priceMinor, currency, providers }`. Checkout is off unless `INVITATION_PRICE_UZS`, an HTTPS `NEXT_PUBLIC_SITE_URL` (production) and at least one provider's credentials are set.
 - `POST /api/invitations/{id}/checkout` (Bearer token) — body `{ provider: "click" | "payme", contact: { phone, name?, email? } }`. Opens or reuses the invitation's single pending order at the current server price and returns `{ orderNumber, amountMinor, payUrl }`. `409` once paid, `422` for an incomplete invitation or bad phone, `503` when checkout is off.
